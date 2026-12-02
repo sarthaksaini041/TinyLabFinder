@@ -34,8 +34,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const m = getView((await params).slug);
   if (!m) return {};
   const { image } = await getModelMarket(m.slug);
-  const title = `${m.shortName} specs, used price & upgrades: RAM, NVMe, PCIe`;
-  const description = `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
+  // Searchers for this model usually need specs and an upgrade check, not a PCIe claim.
+  const isOptiPlex3080Micro = m.slug === "dell-optiplex-3080-micro";
+  const title = isOptiPlex3080Micro
+    ? "Dell OptiPlex 3080 Micro Specs & RAM / SSD Upgrades"
+    : `${m.shortName} specs, used price & upgrades: RAM, NVMe, PCIe`;
+  const description = isOptiPlex3080Micro
+    ? "Check Dell OptiPlex 3080 Micro CPU options, DDR4 RAM upgrades, M.2 NVMe storage and the 2.5-inch bay. See what to check before buying one used."
+    : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
   return {
     title,
     description,
@@ -188,7 +194,7 @@ export default async function ModelPage({ params }: Props) {
           </ul>
           <p><Link href="/guides/check-a-used-mini-pc-listing">Full listing checklist →</Link></p>
 
-          <h2>Find one</h2>
+          <h2 id="where-to-buy">Find one</h2>
           <ListingLinks model={m} />
           <AffiliateDisclosure />
           <p>

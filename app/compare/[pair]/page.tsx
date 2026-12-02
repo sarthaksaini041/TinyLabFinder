@@ -6,6 +6,7 @@ import { CompareTable, differences } from "../../../components/CompareTable";
 import { COMPARISONS, comparisonsFor } from "../../../data/comparisons";
 import { useCasesFor } from "../../../data/usecases";
 import { ShareLinks } from "../../../components/ShareLinks";
+import { ListingLinks } from "../../../components/ListingLinks";
 import { absoluteUrl } from "../../../lib/site";
 import { getView } from "../../../lib/catalog";
 
@@ -61,14 +62,12 @@ export default async function PairPage({ params }: Props) {
               <h3 style={{ marginTop: 0 }}><Link href={`/models/${m.slug}`}>{m.shortName}</Link></h3>
               {uses.length ? <ul className="chips">{uses.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul> : <p className="small muted">Meets none of our use-case criteria on its own; best as a light single-purpose server.</p>}
               <p className="small">Upgrades: {m.ram.slots}× {m.ram.type}-{m.ram.speedMTs} SODIMM (max {m.ram.maxOfficialGB} GB official), {m.storage.m2Nvme}× M.2 2280 NVMe{m.storage.sata25 ? ` + ${m.storage.sata25}× 2.5" SATA` : ""}{m.extraNicOption ? `, ${m.extraNicOption}` : ""}.</p>
+              <ListingLinks model={m} market="EBAY_US" placement="comparison" />
+              <p className="small" style={{ marginBottom: 0 }}><Link href={`/models/${m.slug}#where-to-buy`}>More markets and buying checks</Link></p>
             </div>
           );
         })}
       </div>
-      <p className="btn-row">
-        <Link className="btn" href={`/models/${a.slug}`}>{a.shortName} details</Link>
-        <Link className="btn" href={`/models/${b.slug}`}>{b.shortName} details</Link>
-      </p>
       <h2>Share this comparison</h2>
       <ShareLinks url={absoluteUrl(`/compare/${c.slug}`)} title={`${c.title}: ${c.question}`} />
       {others.length > 0 && (
