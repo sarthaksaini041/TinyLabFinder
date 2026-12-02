@@ -62,20 +62,11 @@ export default async function PairPage({ params }: Props) {
               <h3 style={{ marginTop: 0 }}><Link href={`/models/${m.slug}`}>{m.shortName}</Link></h3>
               {uses.length ? <ul className="chips">{uses.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul> : <p className="small muted">Meets none of our use-case criteria on its own; best as a light single-purpose server.</p>}
               <p className="small">Upgrades: {m.ram.slots}× {m.ram.type}-{m.ram.speedMTs} SODIMM (max {m.ram.maxOfficialGB} GB official), {m.storage.m2Nvme}× M.2 2280 NVMe{m.storage.sata25 ? ` + ${m.storage.sata25}× 2.5" SATA` : ""}{m.extraNicOption ? `, ${m.extraNicOption}` : ""}.</p>
+              <ListingLinks model={m} market="EBAY_US" placement="comparison" />
+              <p className="small" style={{ marginBottom: 0 }}><Link href={`/models/${m.slug}#where-to-buy`}>More markets and buying checks</Link></p>
             </div>
           );
         })}
-      </div>
-      <h2>Find one used</h2>
-      <p className="small muted">Compare asking prices on eBay US. Check the exact CPU, RAM, SSD and whether the power adapter is included before buying.</p>
-      <div className="grid-2">
-        {[a, b].map((m) => (
-          <section className="panel" key={m.slug}>
-            <h3 style={{ marginTop: 0 }}><Link href={`/models/${m.slug}`}>{m.shortName}</Link></h3>
-            <ListingLinks model={m} market="EBAY_US" placement="comparison" />
-            <p className="small" style={{ marginBottom: 0 }}><Link href={`/models/${m.slug}#where-to-buy`}>More markets and buying checks</Link></p>
-          </section>
-        ))}
       </div>
       <h2>Share this comparison</h2>
       <ShareLinks url={absoluteUrl(`/compare/${c.slug}`)} title={`${c.title}: ${c.question}`} />
