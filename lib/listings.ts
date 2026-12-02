@@ -13,18 +13,24 @@ export function searchQuery(model: Model): string {
   return model.name.replace(/^(Lenovo|Dell|HP) /, "$1 ").replace(" Tiny", "");
 }
 
-export function ebaySearchUrl(model: Model, market: MarketplaceId = "EBAY_US"): string {
+export type ListingPlacement = "model" | "comparison";
+
+function affiliateCampaign() {
+  return process.env.NEXT_PUBLIC_EPN_CAMPAIGN_ID?.trim();
+}
+
+export function ebaySearchUrl(model: Model, market: MarketplaceId = "EBAY_US", placement: ListingPlacement = "model"): string {
   const mk = MARKETPLACES[market];
   const params = new URLSearchParams({ _nkw: searchQuery(model), _sacat: "0" });
-  const campaign = process.env.NEXT_PUBLIC_EPN_CAMPAIGN_ID;
+  const campaign = affiliateCampaign();
   if (campaign) {
     params.set("mkcid", "1");
     params.set("mkrid", mk.mkrid);
     params.set("campid", campaign);
     params.set("toolid", "10001");
-    params.set("customid", model.slug);
+    params.set("customid", placement === "comparison" ? `compare-${model.slug}` : model.slug);
   }
   return `https://${mk.host}/sch/i.html?${params.toString()}`;
 }
 
-export const isAffiliate = () => Boolean(process.env.NEXT_PUBLIC_EPN_CAMPAIGN_ID);
+export const isAffiliate = () => Boolean(affiliateCampaign());

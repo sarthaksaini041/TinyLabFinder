@@ -6,6 +6,7 @@ import { CompareTable, differences } from "../../../components/CompareTable";
 import { COMPARISONS, comparisonsFor } from "../../../data/comparisons";
 import { useCasesFor } from "../../../data/usecases";
 import { ShareLinks } from "../../../components/ShareLinks";
+import { ListingLinks } from "../../../components/ListingLinks";
 import { absoluteUrl } from "../../../lib/site";
 import { getView } from "../../../lib/catalog";
 
@@ -65,10 +66,17 @@ export default async function PairPage({ params }: Props) {
           );
         })}
       </div>
-      <p className="btn-row">
-        <Link className="btn" href={`/models/${a.slug}`}>{a.shortName} details</Link>
-        <Link className="btn" href={`/models/${b.slug}`}>{b.shortName} details</Link>
-      </p>
+      <h2>Find one used</h2>
+      <p className="small muted">Compare asking prices on eBay US. Check the exact CPU, RAM, SSD and whether the power adapter is included before buying.</p>
+      <div className="grid-2">
+        {[a, b].map((m) => (
+          <section className="panel" key={m.slug}>
+            <h3 style={{ marginTop: 0 }}><Link href={`/models/${m.slug}`}>{m.shortName}</Link></h3>
+            <ListingLinks model={m} market="EBAY_US" placement="comparison" />
+            <p className="small" style={{ marginBottom: 0 }}><Link href={`/models/${m.slug}#where-to-buy`}>More markets and buying checks</Link></p>
+          </section>
+        ))}
+      </div>
       <h2>Share this comparison</h2>
       <ShareLinks url={absoluteUrl(`/compare/${c.slug}`)} title={`${c.title}: ${c.question}`} />
       {others.length > 0 && (

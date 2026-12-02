@@ -100,7 +100,7 @@ Traffic sources, top pages, returning visitors and search traffic come from the 
 The site renders one labelled slot after a full guide and its related links. Finder, model, comparison, account and quiz pages have no ad placements. Vercel previews omit live ads. Google serves ads after the site is approved and eligible inventory is available.
 
 ## Other monetization already wired up
-- **eBay Partner Network:** set `NEXT_PUBLIC_EPN_CAMPAIGN_ID`. Links then become `rel="sponsored"` and show a disclosure.
+- **eBay Partner Network:** use an approved EPN campaign for this site and set `NEXT_PUBLIC_EPN_CAMPAIGN_ID`; redeploy after changing this public build-time variable. Web links become `rel="sponsored"` and display a disclosure. Open a model and a head-to-head comparison in the preview and inspect (without clicking) the eBay links for the intended `campid`. EPN Custom ID reporting uses the model slug for model-page links and `compare-<model-slug>` for links on comparison pages. Without a campaign the links remain direct, untagged eBay searches.
 - **Possible paid tier for alerts:** more alerts per email (the limit is 5 today), more marketplaces, sold-price history. Sold-price history needs eBay Marketplace Insights API approval.
 
 ## Testing done
