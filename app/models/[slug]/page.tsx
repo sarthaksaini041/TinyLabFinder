@@ -136,6 +136,12 @@ export default async function ModelPage({ params }: Props) {
 
           <h2>Specifications</h2>
           <SpecSheet m={m} />
+          {m.storage.sataAssembly && (
+            <p className="small prose">
+              <strong>2.5-inch drive assembly.</strong> {m.storage.sataAssembly.note}{" "}
+              <a href={m.storage.sataAssembly.guideUrl}>Dell’s 2.5-inch drive installation guide</a>.
+            </p>
+          )}
           {m.sources.length > 0 && (
             <p className="small muted">
               Checked against:{" "}
@@ -184,12 +190,12 @@ export default async function ModelPage({ params }: Props) {
             <Link href="/guides/quick-sync-generations-plex-jellyfin">our Quick Sync generations guide</Link>.
           </p>
 
-          <h2>Before you buy one used</h2>
+          <h2 id="buying-checks">Before you buy one used</h2>
           <ul className="prose">
             <li>Confirm the exact CPU model in the listing photos or System Information screenshot, not just &quot;Core i5&quot;.</li>
             <li>Check that a power adapter of the right wattage is included{m.psuW ? ` (${m.psuW.map((w) => `${w} W`).join(" or ")})` : ""}. Many ex-office units ship without one.</li>
             <li>Ask whether the BIOS is unlocked. Ex-corporate machines sometimes keep an admin password.</li>
-            {m.storage.sata25 > 0 && <li>A 2.5&quot; drive needs the caddy and cable, which are often missing when a unit shipped with only an M.2 SSD.</li>}
+            {m.storage.sata25 > 0 && !m.storage.sataAssembly && <li>A 2.5&quot; drive needs the caddy and cable, which are often missing when a unit shipped with only an M.2 SSD.</li>}
             {m.pcieSlot !== "none" && <li>The PCIe riser is usually not included. Budget for it separately.</li>}
           </ul>
           <p><Link href="/guides/check-a-used-mini-pc-listing">Full listing checklist →</Link></p>

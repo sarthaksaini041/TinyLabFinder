@@ -1,5 +1,5 @@
 import type { ModelView } from "../lib/catalog";
-import { genRange, idleLabel, networkingLabel, pcieLabel } from "../lib/catalog";
+import { genRange, idleLabel, networkingLabel, nvmeStorageLabel, pcieLabel } from "../lib/catalog";
 
 export function SpecSheet({ m }: { m: ModelView }) {
   const rows: [string, string][] = [
@@ -7,14 +7,15 @@ export function SpecSheet({ m }: { m: ModelView }) {
     ["Typical CPUs", m.cpuList.map((c) => `${c.name} (${c.cores}C/${c.threads}T, ${c.tdpW} W)`).join("; ")],
     ["Chipset", m.chipset ?? "Not listed"],
     ["Memory", `${m.ram.slots}× ${m.ram.type} SO-DIMM, up to ${m.ram.speedMTs} MT/s, ${m.ram.maxOfficialGB} GB official maximum`],
-    ["M.2 NVMe slots (storage)", String(m.storage.m2Nvme)],
+    ["M.2 NVMe (storage)", nvmeStorageLabel(m.storage)],
+    ...(m.storage.wifiM2 ? [["Wi-Fi expansion", m.storage.wifiM2] as [string, string]] : []),
     ['2.5" SATA bays', String(m.storage.sata25)],
     ["PCIe expansion", pcieLabel(m.pcieSlot)],
     ["Onboard Ethernet", m.nic ?? "Not listed"],
     ["Extra NIC option", m.extraNicOption ?? "None (USB adapter only)"],
     ["Faster networking", (m.lanUpgrades ?? []).length ? networkingLabel(m) : "No 2.5/10GbE path beyond USB adapters"],
     ["vPro / AMT", m.vpro === "some-skus" ? "On vPro CPU configurations" : m.vpro === "no" ? "No" : "Not listed"],
-    ["Power adapters", m.psuW ? m.psuW.map((w) => `${w} W`).join(" or ") : "Not listed"],
+    ["Power adapters", m.adapterNote ?? (m.psuW ? m.psuW.map((w) => `${w} W`).join(" or ") : "Not listed")],
     ["Idle power (measured)", idleLabel(m)],
   ];
   return (

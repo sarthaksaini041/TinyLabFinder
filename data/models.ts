@@ -52,12 +52,21 @@ export interface Model {
   chipset: string | null;
   cpus: string[]; // ids from data/cpus.ts (common configurations, not exhaustive)
   ram: { slots: number; type: "DDR4" | "DDR5"; maxOfficialGB: number; speedMTs: number };
-  storage: { m2Nvme: number; sata25: number };
+  storage: {
+    m2Nvme: number;
+    sata25: number;
+    /** Alternative device lengths for the same SSD slot(s), not extra slots. */
+    m2FormFactors?: number[];
+    wifiM2?: string;
+    sataAssembly?: { note: string; guideUrl: string };
+  };
   pcieSlot: "none" | "riser-x8" | "riser" | "gpu-option";
   nic: string | null; // onboard Ethernet chip
   extraNicOption: string | null; // e.g. HP Flex IO, Lenovo riser NIC
   vpro: "some-skus" | "no" | null;
   psuW: number[] | null;
+  /** Variant-qualified adapter information when no model-wide rating is recorded. */
+  adapterNote?: string;
   idleW: number | null; // measured wall draw at idle; null = not measured yet
   confidence: "high" | "check";
   searchAliases: string[];
@@ -267,11 +276,24 @@ export const MODELS: Model[] = [
     released: 2020, chipset: "B460",
     cpus: ["i3-10100t", "i5-10500t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2666 },
-    storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
+    storage: {
+      m2Nvme: 1,
+      sata25: 1,
+      m2FormFactors: [2230, 2280],
+      wifiM2: "Separate M.2 2230 slot for Wi-Fi/Bluetooth; not an SSD slot.",
+      sataAssembly: {
+        note: "The 2.5-inch caddy slides into a connector on the system board. If buying an M.2-only unit, ask for an inside photo to check that the slide-in assembly is included.",
+        guideUrl: "https://www.dell.com/support/resources/en-ca/3dviewer/ca0600m3080001502a/how-to-replace-the-hard-drive-25-inch-on-a-optiplex-micro-3080",
+      },
+    }, pcieSlot: "none",
     nic: "Realtek RTL8111HSD", extraNicOption: null, vpro: "no", psuW: null,
+    adapterNote: "Dell lists a 65 W, 4.5 mm adapter for its i3-10100T and i5-10500T configurations. Check the adapter against the label or service tag of the unit you are buying.",
     idleW: null, confidence: "high", searchAliases: ["3080 micro", "optiplex 3080"],
     notes: ["A common beginner pick in 2026: 10th-gen i5 with Hyper-Threading at a low used price."],
-    sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual40950501-optiplex-3080-micro-setup-and-specifications.pdf?language=en-us" }],
+    sources: [
+      { label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual40950501-optiplex-3080-micro-setup-and-specifications.pdf?language=en-us" },
+      { label: "Dell 65 W adapter compatibility", url: "https://www.dell.com/en-in/shop/dell-65w-45mm-ac-adapter/apd/450-ajwr/pc-accessories" },
+    ],
   }),
   m({
     slug: "dell-optiplex-7080-micro",
