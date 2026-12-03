@@ -64,6 +64,11 @@ export function pcieLabel(p: Model["pcieSlot"]): string {
   return { none: "None", "riser-x8": "PCIe x8 via riser", riser: "Riser expansion", "gpu-option": "PCIe (dGPU option)" }[p];
 }
 
+export function nvmeStorageLabel({ m2Nvme, m2FormFactors }: Model["storage"]): string {
+  const label = `${m2Nvme} M.2 NVMe ${m2Nvme === 1 ? "slot" : "slots"}`;
+  return m2FormFactors?.length ? `${label} (${m2FormFactors.join(" or ")})` : label;
+}
+
 export function genRange(v: ModelView): string {
   const gens = [...new Set(v.cpuList.map((c) => c.generation))];
   return gens.join(" / ");

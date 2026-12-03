@@ -6,9 +6,9 @@ import { CompareTable, differences } from "../../../components/CompareTable";
 import { COMPARISONS, comparisonsFor } from "../../../data/comparisons";
 import { useCasesFor } from "../../../data/usecases";
 import { ShareLinks } from "../../../components/ShareLinks";
-import { ListingLinks } from "../../../components/ListingLinks";
+import { ComparisonListingLinks, ComparisonMarketplace } from "../../../components/ComparisonMarketplace";
 import { absoluteUrl } from "../../../lib/site";
-import { getView } from "../../../lib/catalog";
+import { getView, nvmeStorageLabel } from "../../../lib/catalog";
 
 type Props = { params: Promise<{ pair: string }> };
 export const dynamicParams = false;
@@ -54,20 +54,22 @@ export default async function PairPage({ params }: Props) {
         <p className="notice small">At least one of these models has specs we have not fully verified against the official manual. Confirm slot counts for the exact machine type before buying.</p>
       )}
       <h2>Which one for which job</h2>
-      <div className="grid-2">
-        {[a, b].map((m) => {
-          const uses = useCasesFor(m);
-          return (
-            <div key={m.slug} className="panel">
-              <h3 style={{ marginTop: 0 }}><Link href={`/models/${m.slug}`}>{m.shortName}</Link></h3>
-              {uses.length ? <ul className="chips">{uses.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul> : <p className="small muted">Meets none of our use-case criteria on its own; best as a light single-purpose server.</p>}
-              <p className="small">Upgrades: {m.ram.slots}× {m.ram.type}-{m.ram.speedMTs} SODIMM (max {m.ram.maxOfficialGB} GB official), {m.storage.m2Nvme}× M.2 2280 NVMe{m.storage.sata25 ? ` + ${m.storage.sata25}× 2.5" SATA` : ""}{m.extraNicOption ? `, ${m.extraNicOption}` : ""}.</p>
-              <ListingLinks model={m} market="EBAY_US" placement="comparison" />
-              <p className="small" style={{ marginBottom: 0 }}><Link href={`/models/${m.slug}#where-to-buy`}>More markets and buying checks</Link></p>
-            </div>
-          );
-        })}
-      </div>
+      <ComparisonMarketplace>
+        <div className="grid-2">
+          {[a, b].map((m) => {
+            const uses = useCasesFor(m);
+            return (
+              <div key={m.slug} className="panel">
+                <h3 style={{ marginTop: 0 }}><Link href={`/models/${m.slug}`}>{m.shortName}</Link></h3>
+                {uses.length ? <ul className="chips">{uses.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul> : <p className="small muted">Meets none of our use-case criteria on its own; best as a light single-purpose server.</p>}
+                <p className="small">Upgrades: {m.ram.slots}× {m.ram.type}-{m.ram.speedMTs} SODIMM (max {m.ram.maxOfficialGB} GB official), {nvmeStorageLabel(m.storage)}{m.storage.sata25 ? ` + ${m.storage.sata25}× 2.5" SATA` : ""}{m.extraNicOption ? `, ${m.extraNicOption}` : ""}.</p>
+                <ComparisonListingLinks model={m} />
+                <p className="small" style={{ marginBottom: 0 }}><Link href={`/models/${m.slug}#buying-checks`}>Buying checks</Link></p>
+              </div>
+            );
+          })}
+        </div>
+      </ComparisonMarketplace>
       <h2>Share this comparison</h2>
       <ShareLinks url={absoluteUrl(`/compare/${c.slug}`)} title={`${c.title}: ${c.question}`} />
       {others.length > 0 && (
