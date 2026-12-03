@@ -57,10 +57,13 @@ export interface Model {
     sata25: number;
     /** Alternative device lengths for the same SSD slot(s), not extra slots. */
     m2FormFactors?: number[];
+    /** Different length support on individual SSD slots. */
+    m2Layout?: string;
     wifiM2?: string;
     sataAssembly?: { note: string; guideUrl: string };
   };
   pcieSlot: "none" | "riser-x8" | "riser" | "gpu-option";
+  pcieNote?: { note: string; sourceUrl: string };
   nic: string | null; // onboard Ethernet chip
   extraNicOption: string | null; // e.g. HP Flex IO, Lenovo riser NIC
   vpro: "some-skus" | "no" | null;
@@ -301,10 +304,26 @@ export const MODELS: Model[] = [
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
-    storage: { m2Nvme: 2, sata25: 1 }, pcieSlot: "gpu-option",
+    storage: {
+      m2Nvme: 2, sata25: 1,
+      m2Layout: "one 2230/2280 slot and one 2280-only slot",
+      wifiM2: "Separate M.2 2230 slot for Wi-Fi/Bluetooth; not an SSD slot.",
+      sataAssembly: {
+        note: "The 2.5-inch assembly slides into the system-board connector. If the unit only comes with an M.2 SSD, ask the seller whether the slide-in drive assembly is included.",
+        guideUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-25-in-hard-drive-assembly?guid=guid-27670789-bfea-4833-b013-3d6e963e8cc0&lang=en-us",
+      },
+    }, pcieSlot: "gpu-option",
+    pcieNote: {
+      note: "Half-height PCIe Gen3 x8. Dell documents the slot for discrete graphics; a factory graphics card uses this connector. Ask for an inside photo before buying an expansion card.",
+      sourceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-graphics-card?guid=guid-e4143e8e-bbd6-4a47-b8c9-cb00cd29b3ff&lang=en-us",
+    },
     nic: "Intel I219-LM", extraNicOption: "Half-height PCIe x8 slot (Dell lists it for discrete graphics)", vpro: "some-skus", psuW: [90, 130, 180],
     idleW: null, confidence: "high", searchAliases: ["7080 micro", "optiplex 7080"],
-    notes: ["Two M.2 SSD slots (one 2230/2280, one 2280) plus a 2.5\" bay, per Dell's specifications. Rare in this class."],
+    adapterNote: {
+      note: "Dell lists 90 W or 130 W (4.5 × 2.9 mm) for 35 W CPUs, and 180 W (7.4 × 5.1 mm) for 65 W CPU configurations with discrete graphics. Match the adapter to the exact unit.",
+      sourceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/power-adapter?guid=guid-01262469-b09d-48e0-8ab4-fdbeee523023&lang=en-us",
+    },
+    notes: [],
     sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/topics/pdf/optiplex-7080-desktop_owners-manual2_en-us.pdf" }],
   }),
 

@@ -11,7 +11,9 @@ export function SpecSheet({ m }: { m: ModelView }) {
     ["M.2 NVMe (storage)", nvmeStorageLabel(m.storage)],
     ...(m.storage.wifiM2 ? [["Wi-Fi expansion", m.storage.wifiM2] as [string, string]] : []),
     ['2.5" SATA bays', String(m.storage.sata25)],
-    ["PCIe expansion", pcieLabel(m.pcieSlot)],
+    ["PCIe expansion", m.pcieNote
+      ? <>{m.pcieNote.note} <a href={m.pcieNote.sourceUrl}>Dell’s PCIe service guide</a>.</>
+      : pcieLabel(m.pcieSlot)],
     ["Onboard Ethernet", m.nic ?? "Not listed"],
     ["Extra NIC option", m.extraNicOption ?? "None (USB adapter only)"],
     ["Faster networking", (m.lanUpgrades ?? []).length ? networkingLabel(m) : "No 2.5/10GbE path beyond USB adapters"],

@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { useId, useState } from "react";
+import { comparisonHref, PCIE_SHORTLIST_MAX, toggleShortlist } from "../lib/shortlist";
+
+type Option = { slug: string; name: string };
+
+export function PcieShortlist({ options }: { options: Option[] }) {
+  const id = useId();
+  const [selected, setSelected] = useState<string[]>([]);
+  const href = comparisonHref(selected);
+  return (
+    <section aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>Compare your PCIe shortlist</h2>
+      <fieldset className="shortlist-options" aria-describedby={`${id}-status`}>
+        <legend className="small">Choose two or three models from this list.</legend>
+        <div className="shortlist-options__grid">
+          {options.map(({ slug, name }) => {
+            const checked = selected.includes(slug);
+            return (
+              <label className="check" key={slug}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={!checked && selected.length >= PCIE_SHORTLIST_MAX}
+                  onChange={() => setSelected((current) => toggleShortlist(current, slug))}
+                />
+                {name}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <div className="btn-row shortlist-actions">
+        {href ? <Link className="btn btn--primary" href={href}>Compare selected models</Link>
+          : <button className="btn btn--primary" type="button" disabled>Compare selected models</button>}
+        <span id={`${id}-status`} className="small muted" aria-live="polite">{selected.length} of {PCIE_SHORTLIST_MAX} selected</span>
+        {selected.length > 0 && <button className="btn" type="button" onClick={() => setSelected([])}>Clear selection</button>}
+      </div>
+    </section>
+  );
+}

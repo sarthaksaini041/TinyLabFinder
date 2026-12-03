@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../components/Breadcrumbs";
 import { ModelTable } from "../../../components/ModelTable";
+import { PcieShortlist } from "../../../components/PcieShortlist";
 import { GUIDES } from "../../../data/guides";
 import { PUBLISHED_USE_CASES, getUseCase, matches } from "../../../data/usecases";
 import { SITE, absoluteUrl } from "../../../lib/site";
@@ -49,6 +50,9 @@ export default async function UseCasePage({ params }: Props) {
           <p className="lede">{u.context}</p>
           <p className="notice small"><strong>Criteria:</strong> {u.criteria} {list.length} of our models match. Data last reviewed {SITE.dataUpdated}.</p>
           <ModelTable models={list} cols={["released", "gen", "why"]} why={u.why} caption={u.title} />
+          {u.slug === "mini-pcs-with-pcie-slot" && (
+            <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />
+          )}
           {u.finderQuery && <p><Link href={`/${u.finderQuery}`}>Open this filter in the finder →</Link></p>}
           {guides.length > 0 && (
             <>
