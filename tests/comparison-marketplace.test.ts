@@ -20,7 +20,8 @@ test("3080 Micro's two form factors describe one SSD slot, not two", () => {
   const model = getView("dell-optiplex-3080-micro")!;
   assert.equal(nvmeStorageLabel(model.storage), "1 M.2 NVMe slot (2230 or 2280)");
   assert.match(model.storage.wifiM2!, /not an SSD slot/);
-  assert.match(model.adapterNote!, /65 W, 4.5 mm/);
+  assert.match(model.adapterNote!.note, /65 W, 4.5 mm/);
+  assert.equal(new URL(model.adapterNote!.sourceUrl).hostname, "www.dell.com");
   assert.match(model.storage.sataAssembly!.note, /slides into a connector/);
   assert.equal(new URL(model.storage.sataAssembly!.guideUrl).hostname, "www.dell.com");
 });

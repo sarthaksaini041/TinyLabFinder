@@ -66,7 +66,7 @@ export interface Model {
   vpro: "some-skus" | "no" | null;
   psuW: number[] | null;
   /** Variant-qualified adapter information when no model-wide rating is recorded. */
-  adapterNote?: string;
+  adapterNote?: { note: string; sourceUrl: string };
   idleW: number | null; // measured wall draw at idle; null = not measured yet
   confidence: "high" | "check";
   searchAliases: string[];
@@ -287,13 +287,13 @@ export const MODELS: Model[] = [
       },
     }, pcieSlot: "none",
     nic: "Realtek RTL8111HSD", extraNicOption: null, vpro: "no", psuW: null,
-    adapterNote: "Dell lists a 65 W, 4.5 mm adapter for its i3-10100T and i5-10500T configurations. Check the adapter against the label or service tag of the unit you are buying.",
+    adapterNote: {
+      note: "Dell lists a 65 W, 4.5 mm adapter for its i3-10100T and i5-10500T configurations. Check the adapter against the label or service tag of the unit you are buying.",
+      sourceUrl: "https://www.dell.com/en-in/shop/dell-65w-45mm-ac-adapter/apd/450-ajwr/pc-accessories",
+    },
     idleW: null, confidence: "high", searchAliases: ["3080 micro", "optiplex 3080"],
     notes: ["A common beginner pick in 2026: 10th-gen i5 with Hyper-Threading at a low used price."],
-    sources: [
-      { label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual40950501-optiplex-3080-micro-setup-and-specifications.pdf?language=en-us" },
-      { label: "Dell 65 W adapter compatibility", url: "https://www.dell.com/en-in/shop/dell-65w-45mm-ac-adapter/apd/450-ajwr/pc-accessories" },
-    ],
+    sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual40950501-optiplex-3080-micro-setup-and-specifications.pdf?language=en-us" }],
   }),
   m({
     slug: "dell-optiplex-7080-micro",
