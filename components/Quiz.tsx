@@ -33,6 +33,7 @@ export function Quiz() {
             ))}
           </fieldset>
         ))}
+        <div className="btn-row"><button className="btn" type="button" onClick={() => setA(DEFAULT_ANSWERS)}>Reset answers</button></div>
       </form>
       <section id="quiz-results" aria-live="polite" aria-label="Results">
         <h2 style={{ marginTop: 0 }}>{r.matches.length ? `${r.matches.length} ${r.matches.length === 1 ? "model fits" : "models fit"}` : "No model meets every requirement"}</h2>

@@ -32,7 +32,8 @@ export function ComparePicker({ items }: { items: ModelView[] }) {
 
   return (
     <div>
-      <div className="two-col" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
+      {chosen.length > 0 && <p className="btn-row"><button className="btn" type="button" onClick={() => setSlugs([])}>Clear comparison</button></p>}
+      <div className="two-col" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))" }}>
         {Array.from({ length: MAX }).map((_, i) => (
           <div className="field" key={i}>
             <label htmlFor={`cmp-${i}`}>Model {i + 1}</label>
