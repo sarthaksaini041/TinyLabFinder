@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { connection } from "next/server";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { ComparePicker } from "../../components/ComparePicker";
 import { COMPARISONS } from "../../data/comparisons";
@@ -12,15 +12,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/compare" },
 };
 
-export default function ComparePage() {
+export default async function ComparePage() {
+  // Render the query-driven picker in the first HTML instead of replacing a small fallback after hydration.
+  await connection();
   return (
     <>
       <Breadcrumbs items={[{ name: "Compare", href: "/compare" }]} />
       <h1>Compare used mini PCs</h1>
       <p className="lede">Pick up to three models. Rows that differ are highlighted.</p>
-      <Suspense fallback={<p className="muted">Loading comparison…</p>}>
-        <ComparePicker items={CATALOG} />
-      </Suspense>
+      <ComparePicker items={CATALOG} />
       <h2>Popular head-to-heads</h2>
       {(["curated", "cross-brand", "successor", "tier"] as const).map((kind) => (
         <section key={kind}>
