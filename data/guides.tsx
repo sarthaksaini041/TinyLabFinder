@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MediaTable } from "../components/MediaTable";
+import { MediaCheck } from "../components/MediaCheck";
+import { MEDIA } from "../lib/media";
 import { CATALOG, type ModelView } from "../lib/catalog";
 import { NEW_GUIDES } from "./guides-more";
 
@@ -33,8 +35,8 @@ export const GUIDES: Guide[] = [
     slug: "quick-sync-generations-plex-jellyfin",
     category: "workloads",
     title: "Which used mini PCs can transcode 4K for Plex and Jellyfin?",
-    description: "Intel Quick Sync and AMD VCN capabilities by generation, and what they mean for 4K HEVC, HDR and AV1 files on a used mini PC media server.",
-    updated: "2026-09-25",
+    description: "Check the exact CPU in a used mini PC listing for hardware 10-bit HEVC, AV1 and H.264 support, and verify what Plex or Jellyfin actually plays.",
+    updated: "2026-12-04",
     models: (m) => m.vendor === "Intel",
     related: [{ href: "/guides/jellyfin-direct-play-vs-transcoding", label: "Diagnose Direct Play and transcoding in Jellyfin" }, { href: "/best/best-mini-pc-for-plex-4k", label: "Best used mini PCs for Plex 4K" }, { href: "/best/mini-pcs-with-av1-decode", label: "Mini PCs with AV1 decode" }, { href: "/?media=av1", label: "Filter the finder for AV1 decode" }],
     body: () => (
@@ -44,31 +46,32 @@ export const GUIDES: Guide[] = [
           inside the processor&apos;s integrated graphics does the work. The key question is whether it can decode the
           formats in your library in hardware.
         </p>
+        <MediaCheck models={CATALOG.map(({ slug, name, cpus }) => ({ slug, name, cpus }))} />
         <MediaTable families={["intel-gen9", "intel-gen9.5", "intel-xe", "amd-vcn1", "amd-vcn2"]} />
         <h2>The practical rules</h2>
         <ul>
-          <li><strong>6th gen (Skylake), e.g. i5-6500T:</strong> fine for 1080p H.264. It cannot fully decode 10-bit HEVC in hardware, which is what most 4K HDR files use, so those fall back to the CPU and stutter.</li>
+          <li><strong>6th gen (Skylake), e.g. i5-6500T:</strong> fine for 1080p H.264. It cannot fully decode 10-bit HEVC in hardware, which is what most 4K HDR files use, so a server that has to convert those may decode on the CPU. Direct Play does not depend on the server’s video engine.</li>
           <li><strong>7th–10th gen (Kaby Lake to Comet Lake), e.g. i5-8500T, i5-10500T:</strong> hardware-decode 10-bit HEVC and VP9. This is the sweet spot on price in used 1-litre PCs. No AV1 decode.</li>
-          <li><strong>11th gen and newer, e.g. i5-11500T, i5-12500T:</strong> add AV1 decode. Buy this if your library or your sources are moving to AV1.</li>
+          <li><strong>11th gen and newer, e.g. i5-11500T, i5-12500T:</strong> add AV1 decode. That adds hardware decoding for AV1 sources; the listed Intel Xe families do not hardware-encode AV1.</li>
           <li><strong>AMD Ryzen PRO APUs:</strong> they work with Jellyfin via VA-API, but encoder quality and media-server support are behind Intel Quick Sync. Buy AMD for CPU cores, not for transcoding.</li>
         </ul>
-        <h2>Plex vs Jellyfin</h2>
-        <p>
-          Plex requires a Plex Pass subscription to use hardware transcoding; Jellyfin supports it for free. Jellyfin&apos;s
-          hardware-selection documentation has removed Intel 7th–10th gen from its recommended list because Intel deprecated
-          its media toolkit for those generations. They still decode 10-bit HEVC today, but newer generations are the
-          longer-term choice.
-        </p>
-        <h2>Avoid transcoding in the first place</h2>
-        <p>
-          The best transcode is none at all. If your TVs and phones can play your files directly (&quot;direct play&quot;),
-          even an old 6th-gen box works. Transcoding is mostly needed for remote streaming at lower bitrates and for
-          clients that do not support HEVC.
-        </p>
-        <h2>Models by transcoding capability</h2>
+        <h2>Check what the server is doing first</h2>
+        <dl>
+          <dt><strong>Direct Play or remux?</strong></dt>
+          <dd>If the display app supports the file’s video, audio, and container, it can Direct Play without video conversion. If only the container or audio is incompatible, the server can sometimes repack the file or convert just the audio. Neither alone means the video was transcoded.</dd>
+          <dt><strong>Test subtitles separately</strong></dt>
+          <dd>Try the same scene with subtitles off, then on. If the client cannot draw a subtitle track, such as a PGS image track, the server may have to burn it into the video. That turns an otherwise compatible stream into a video transcode.</dd>
+          <dt><strong>Check hardware acceleration is actually enabled</strong></dt>
+          <dd>Plex requires Plex Pass for hardware-accelerated streaming. Jellyfin does not charge for hardware acceleration, but you still need the right driver and acceleration option. If the server runs in a Linux container, follow the <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/">Jellyfin hardware setup</a> for GPU access and permissions.</dd>
+          <dt><strong>Verify HDR separately when the client is SDR</strong></dt>
+          <dd>Decoding 10-bit HEVC does not prove hardware HDR-to-SDR tone mapping works. Check <a href="https://support.plex.tv/articles/hdr-to-sdr-tone-mapping/">Plex’s tone-mapping requirements</a> for your OS and GPU, and use an HDR sample on the actual SDR client.</dd>
+          <dt><strong>Confirm it during playback</strong></dt>
+          <dd>Start a file that forces video conversion, then expand the stream in the Plex Dashboard. Plex shows <code>(hw)</code> beside a stage it accelerates. In Jellyfin, check playback information and the FFmpeg transcode log if hardware acceleration is unclear. See <a href="https://support.plex.tv/articles/115002178853-using-hardware-accelerated-streaming/">Plex’s hardware playback guide</a>.</dd>
+        </dl>
+        <h2>Listed CPUs with 10-bit HEVC hardware decode</h2>
         <ul>
           {CATALOG.filter((m) => m.hevc10).map((m) => (
-            <li key={m.slug}><Link href={`/models/${m.slug}`}>{m.name}</Link> ({m.cpuList.map((c) => c.name).join(", ")})</li>
+            <li key={m.slug}><Link href={`/models/${m.slug}`}>{m.name}</Link> ({m.cpuList.filter((c) => MEDIA[c.igpuFamily].decode.hevc10).map((c) => c.name).join(", ")})</li>
           ))}
         </ul>
         <p><Link href="/?media=hevc10">Filter the finder to 4K HEVC-capable models →</Link></p>
