@@ -83,7 +83,7 @@ export const GUIDES: Guide[] = [
     category: "buying",
     title: "How to check a used mini PC listing before you buy",
     description: "A practical checklist for buying an ex-office ThinkCentre Tiny, OptiPlex Micro or EliteDesk Mini: CPU, RAM, power adapter, drive caddies, BIOS locks and fair prices.",
-    updated: "2026-09-25",
+    updated: "2026-12-04",
     models: () => true,
     related: [
       { href: "/which-mini-pc", label: "Which mini PC is right for me? (quiz)" },
@@ -101,7 +101,8 @@ export const GUIDES: Guide[] = [
         <h2>4. Storage: what is included, and what is missing</h2>
         <ul>
           <li>&quot;No SSD&quot; or &quot;no OS&quot; listings are common and fine if priced accordingly.</li>
-          <li>A 2.5&quot; drive needs the caddy and SATA cable. Units that shipped with only an M.2 SSD often lack both.</li>
+          <li>If an NVMe SSD is included, <Link href="/guides/check-used-nvme-ssd-health">check its SMART health during the return window</Link> before trusting it with data.</li>
+          <li>For a 2.5&quot; SATA drive, ask for an inside photo showing the caddy and how it connects. Check whether the exact model uses a separate cable or a connector on the board. The Dell OptiPlex <a href="https://www.dell.com/support/manuals/en-us/optiplex-3080-micro/optiplex3080_micro_sm/installing-the-25-in-hard-drive-assembly?guid=guid-27670789-bfea-4833-b013-3d6e963e8cc0&amp;lang=en-us">3080 Micro</a> and <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-25-in-hard-drive-assembly?guid=guid-27670789-bfea-4833-b013-3d6e963e8cc0&amp;lang=en-us">7080 Micro</a> use a slide-in assembly that mates directly with the board; don&apos;t buy a separate SATA cable for these bays.</li>
           <li>Check how many M.2 NVMe slots the model has. The <Link href="/compare/m920q-vs-m920x">M920q vs M920x</Link> mix-up is the classic mistake.</li>
         </ul>
         <h2>5. BIOS and management locks</h2>
