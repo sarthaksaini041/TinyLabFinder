@@ -14,6 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (memLimited(`prices:${clientIp(req)}`, 60, 60_000)) return NextResponse.json({ error: "Too many requests." }, { status: 429 });
 
   const status = priceStatus();
+  const historyMarketplace = priceMarkets()[0];
   let latest: Awaited<ReturnType<typeof latestFor>> = [];
   let history: Awaited<ReturnType<typeof historyFor>> = [];
   let degraded = false;
@@ -21,14 +22,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   try {
     latest = await latestFor(slug);
     image = (await latestImages())[slug] ?? null;
-    history = await historyFor(slug, priceMarkets()[0]);
+    history = await historyFor(slug, historyMarketplace);
   } catch (e) {
     degraded = true;
     reportError(e, { where: "api/prices", slug });
   }
   const freshAfter = Date.now() - PRICE_FRESH_HOURS * 3600_000;
   return NextResponse.json(
-    { status, degraded, image, latest: latest.map((s) => ({ ...s, fresh: Date.parse(s.observedAt) > freshAfter })), history },
+    { status, degraded, image, historyMarketplace, latest: latest.map((s) => ({ ...s, fresh: Date.parse(s.observedAt) > freshAfter })), history },
     { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
   );
 }
