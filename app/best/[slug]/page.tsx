@@ -49,6 +49,9 @@ export default async function UseCasePage({ params }: Props) {
           <h1>{u.title}</h1>
           <p className="lede">{u.context}</p>
           <p className="notice small"><strong>Criteria:</strong> {u.criteria} {list.length} of our models match. Data last reviewed {SITE.dataUpdated}.</p>
+          {u.slug === "best-mini-pc-for-plex-4k" && (
+            <p className="small">Before buying for 4K, <Link href="/guides/jellyfin-direct-play-vs-transcoding">check whether Jellyfin is converting the video</Link>. Direct Play, a container remux, or audio-only conversion does not require hardware video transcoding.</p>
+          )}
           <ModelTable models={list} cols={["released", "gen", "why"]} why={u.why} caption={u.title} />
           {u.slug === "mini-pcs-with-pcie-slot" && (
             <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />

@@ -195,7 +195,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC NVMe SSD upgrade guide: slots, sizes and the 2.5\" bay",
     description: "How many NVMe SSDs each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini holds, which M.2 slots are for storage versus Wi-Fi, and what you need for the 2.5\" bay.",
-    updated: UPDATED,
+    updated: "2026-12-04",
     models: () => true,
     related: [
       { href: "/guides/check-used-nvme-ssd-health", label: "Check the health of a used NVMe SSD" },
@@ -209,9 +209,9 @@ export const NEW_GUIDES: Guide[] = [
         <ModelTable models={byGen} cols={["released", "nvme", "drives", "pcie"]} caption="Storage slots" />
         <h2>What to buy</h2>
         <ul>
-          <li><strong>M.2 2280 NVMe</strong> is the size these storage slots take. Shorter 2230/2242 drives need an adapter or a screw position that may not exist.</li>
-          <li><strong>The small M.2 2230 slot is usually for Wi-Fi</strong> (E-key), not storage. It does not count as an SSD slot.</li>
-          <li><strong>2.5&quot; SATA</strong> needs the model&apos;s caddy and SATA cable, which are often missing from units sold with only an M.2 SSD.</li>
+          <li><strong>M.2 2280 NVMe</strong> is a common size. Use a shorter 2230 or 2242 drive only if the exact model lists it for storage and has the matching mount. For example, the <Link href="/models/dell-optiplex-3080-micro">Dell OptiPlex 3080 Micro</Link> accepts a 2230 or 2280 SSD in the same storage slot.</li>
+          <li><strong>The separate WLAN slot</strong> is for Wi-Fi, not an SSD. A connector or drive length marked 2230 doesn&apos;t tell you what the slot supports; check its purpose in the service manual.</li>
+          <li><strong>2.5&quot; SATA:</strong> make sure the model&apos;s drive caddy and any required cable or adapter are included. Some units connect the drive to the board directly; see the <Link href="/guides/check-a-used-mini-pc-listing">used mini PC buying checklist</Link> for examples.</li>
         </ul>
         <h2>Common mix-ups</h2>
         <ul>
@@ -302,7 +302,7 @@ export const NEW_GUIDES: Guide[] = [
         <ModelTable models={CATALOG.filter((m) => m.totalDrives >= 3)} cols={["drives", "pcie", "network"]} caption="Models with three drive positions" />
         <h2>Good fits</h2>
         <ul>
-          <li>An all-SSD NAS for documents and photos, mirrored across two NVMe drives.</li>
+          <li>An all-SSD NAS for documents and photos, mirrored across two NVMe drives. If either drive is used, <Link href="/guides/check-used-nvme-ssd-health">read its NVMe SMART health log</Link> before adding it to the pool.</li>
           <li>A backup target or a Nextcloud / Immich server with the bulk data on SSD.</li>
           <li>A 2.5GbE or 10GbE path helps: a single SATA SSD already outruns 1 GbE.</li>
         </ul>
