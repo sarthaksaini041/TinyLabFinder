@@ -16,9 +16,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map((path) => ({ url: absoluteUrl(path) })),
     ...BRAND_COLLECTIONS.map(({ slug }) => ({ url: absoluteUrl(`/brands/${slug}`) })),
     ...PUBLISHED_USE_CASES.map(({ slug }) => ({ url: absoluteUrl(`/best/${slug}`), lastModified: SITE.dataUpdated })),
-    ...CATALOG.map(({ slug }) => ({
+    ...CATALOG.map(({ slug, pageUpdated }) => ({
       url: absoluteUrl(`/models/${slug}`),
-      lastModified: SITE.dataUpdated,
+      lastModified: pageUpdated ?? SITE.dataUpdated,
       ...(images[slug] ? { images: [images[slug].imageUrl] } : {}),
     })),
     ...COMPARISONS.map(({ slug }) => ({ url: absoluteUrl(`/compare/${slug}`), lastModified: SITE.dataUpdated })),

@@ -36,11 +36,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { image } = await getModelMarket(m.slug);
   // Searchers for this model usually need specs and an upgrade check, not a PCIe claim.
   const isOptiPlex3080Micro = m.slug === "dell-optiplex-3080-micro";
+  const isM75qGen2 = m.slug === "lenovo-thinkcentre-m75q-gen-2";
+  const isM90qGen1 = m.slug === "lenovo-thinkcentre-m90q-gen-1";
   const title = isOptiPlex3080Micro
     ? "Dell OptiPlex 3080 Micro Specs & RAM / SSD Upgrades"
+    : isM75qGen2 ? "Lenovo ThinkCentre M75q Gen 2 Tiny: RAM & SSD Upgrades"
+    : isM90qGen1 ? "Lenovo ThinkCentre M90q Gen 1 Tiny: Dual NVMe & PCIe Riser"
     : `${m.shortName} specs, used price & upgrades: RAM, NVMe, PCIe`;
   const description = isOptiPlex3080Micro
     ? "Check Dell OptiPlex 3080 Micro CPU options, DDR4 RAM upgrades, M.2 NVMe storage and the 2.5-inch bay. See what to check before buying one used."
+    : isM75qGen2 ? "Check the M75q Gen 2 Tiny’s 64 GB DDR4 ceiling, single M.2 NVMe slot, Lenovo-listed 2242 and 2280 SSDs, and optional 2.5-inch drive."
+    : isM90qGen1 ? "Check the M90q Gen 1 Tiny’s two M.2 NVMe SSD slots, 64 GB DDR4 ceiling, and PCIe riser trade-off before buying one used."
     : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
   return {
     title,
@@ -70,7 +76,7 @@ export default async function ModelPage({ params }: Props) {
       "@type": "WebPage",
       name: `${m.name} specifications`,
       url: absoluteUrl(`/models/${m.slug}`),
-      dateModified: SITE.dataUpdated,
+      dateModified: m.pageUpdated ?? SITE.dataUpdated,
       about: { "@type": "Thing", name: m.name, manufacturer: { "@type": "Organization", name: m.brand } },
     },
     ...(price ? [{
