@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ModelView } from "../lib/catalog";
 import { VERDICT_TEXT } from "../lib/media";
 import { track } from "./analytics/track";
@@ -85,6 +85,7 @@ type Img = { imageUrl: string; listingUrl: string | null };
 export function Finder({ items, initialPrices = {}, initialImages = {} }: { items: ModelView[]; initialPrices?: Record<string, Price>; initialImages?: Record<string, Img> }) {
   const [f, setF] = useState<Filters>(DEFAULTS);
   const [searchText, setSearchText] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const compare = useCompare();
@@ -152,13 +153,17 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
         <div className="finder-search__controls">
           <input
             id="finder-search"
+            ref={searchInput}
             type="search"
             maxLength={80}
             placeholder="Try M920q or i5-8500T"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}
           />
-          {hasSearch && <button className="btn" type="button" onClick={() => setSearchText("")}>Clear search</button>}
+          {hasSearch && <button className="btn finder-search__clear" aria-label="Clear search" type="button" onClick={() => {
+            setSearchText("");
+            searchInput.current?.focus();
+          }}><span aria-hidden="true">×</span></button>}
         </div>
         <button type="button" className="btn filters-toggle" aria-expanded={open} aria-controls="filters-body" onClick={() => setOpen(!open)}>
           <span className="filters-toggle__label">
