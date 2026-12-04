@@ -700,12 +700,13 @@ select option { background: var(--card); color: var(--ink); }
   margin: 0;
 }
 .finder-search label { grid-column: 1 / -1; margin: 0; }
-.finder-search__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.finder-search__controls { position: relative; min-width: 0; }
 .finder-search__controls input {
-  flex: 1 1 168px;
+  width: 100%;
   min-width: 0;
   min-height: 48px;
   padding: 8px 12px;
+  padding-inline-end: 48px;
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
   background: var(--card);
@@ -713,6 +714,19 @@ select option { background: var(--card); color: var(--ink); }
   font: inherit;
 }
 .finder-search__controls input::placeholder { color: var(--muted); }
+.finder-search__controls input::-webkit-search-cancel-button { appearance: none; }
+.finder-search__clear.btn {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+}
 .finder-search .filters-toggle { width: auto; min-height: 48px; padding-inline: 12px; align-self: start; }
 .finder-search .filters-toggle[aria-expanded="true"] .filters-toggle__chev { transform: rotate(-135deg) translateY(-2px); }
 .finder-search .filters-toggle__label { gap: 5px; }
