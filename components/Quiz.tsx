@@ -12,7 +12,7 @@ const QUESTIONS: [Q<"use">, Q<"ram">, Q<"drives">, Q<"network">, Q<"media">, Q<"
   { key: "drives", label: "How many internal drives?", options: [[1, "One is fine"], [2, "Two (mirror or boot + data)"], [3, "Three"]] },
   { key: "network", label: "Networking?", options: [["1g", "One 1 GbE port is fine"], ["second-port", "A second port without USB"], ["2.5g", "2.5GbE or faster"], ["10g", "10GbE"]] },
   { key: "media", label: "Hardware video transcoding?", options: [["none", "Not needed / not sure"], ["hevc", "4K HEVC (most 4K HDR files)"], ["av1", "AV1 too"]] },
-  { key: "priority", label: "Sort results by", options: [["cost", "Lowest cost first (older generations are usually cheaper)"], ["newest", "Newest first"]] },
+  { key: "priority", label: "Sort results by", options: [["cost", "Older models first (not ranked by price)"], ["newest", "Newest first"]] },
 ];
 
 export function Quiz() {

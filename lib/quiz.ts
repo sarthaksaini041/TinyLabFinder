@@ -20,11 +20,10 @@ export function rulesFor(a: Answers): Rule[] {
   const r: Rule[] = [];
   if (a.use === "proxmox") r.push({ label: "6+ CPU threads for several VMs", test: (m) => m.maxThreads >= 6 });
   if (a.use === "media" && a.media === "none") r.push({ label: "Hardware 4K HEVC decode (Intel Quick Sync)", test: (m) => m.hevc10 && m.vendor === "Intel" });
-  if (a.use === "router") r.push({ label: "Internal second network port option (PCIe or vendor module)", test: (m) => m.pcieSlot !== "none" || m.extraNicOption !== null });
-  if (a.use === "storage") r.push({ label: "At least 2 internal drives", test: (m) => m.totalDrives >= 2 });
+  if (a.use === "router" || a.network === "second-port") r.push({ label: "Internal second network port option (PCIe or vendor module)", test: (m) => m.pcieSlot !== "none" || m.extraNicOption !== null });
   if (a.ram > 16) r.push({ label: `${a.ram} GB RAM officially supported`, test: (m) => m.ram.maxOfficialGB >= a.ram });
-  if (a.drives > 1) r.push({ label: `${a.drives}+ internal drives`, test: (m) => m.totalDrives >= a.drives });
-  if (a.network === "second-port") r.push({ label: "Internal second network port option", test: (m) => m.pcieSlot !== "none" || m.extraNicOption !== null });
+  const minDrives = Math.max(a.drives, a.use === "storage" ? 2 : 1);
+  if (minDrives > 1) r.push({ label: `${minDrives}+ internal drives`, test: (m) => m.totalDrives >= minDrives });
   if (a.network === "2.5g") r.push({ label: "2.5GbE or faster without USB", test: fasterThanGigabit });
   if (a.network === "10g") r.push({ label: "10GbE via a PCIe card", test: (m) => hasLan(m, "10GbE") });
   if (a.media === "hevc") r.push({ label: "Hardware 10-bit HEVC decode", test: (m) => m.hevc10 });

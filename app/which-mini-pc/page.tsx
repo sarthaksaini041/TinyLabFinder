@@ -13,7 +13,7 @@ export default function QuizPage() {
     <>
       <Breadcrumbs items={[{ name: "Which mini PC?", href: "/which-mini-pc" }]} />
       <h1>Which used mini PC is right for me?</h1>
-      <p className="lede">Six questions. Every answer becomes a plain yes/no requirement, and each result shows exactly which requirements it meets. No scores, no sponsored picks.</p>
+      <p className="lede">Six questions. Pick what you need and see which requirements each model meets. Results are sorted by age, not price. No scores or sponsored picks.</p>
       <Quiz />
     </>
   );
