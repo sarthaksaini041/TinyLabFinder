@@ -1,13 +1,14 @@
 /** Minimal SVG line chart of stored daily lowest asking prices. Renders only real points. */
-export function PriceChart({ points }: { points: { day: string; minPrice: number; currency: string }[] }) {
+export function PriceChart({ points, marketplace }: { marketplace?: string; points: { day: string; minPrice: number; currency: string }[] }) {
   if (points.length < 2) return null;
   const W = 520, H = 140, P = 28;
   const ys = points.map((p) => p.minPrice);
   const lo = Math.min(...ys), hi = Math.max(...ys);
   const span = hi - lo || 1;
-  const x = (i: number) => P + (i * (W - 2 * P)) / (points.length - 1);
+  const firstDay = Date.parse(points[0].day), lastDay = Date.parse(points.at(-1)!.day);
+  const x = (day: string) => P + (Date.parse(day) - firstDay) * (W - 2 * P) / (lastDay - firstDay || 1);
   const y = (v: number) => H - P - ((v - lo) / span) * (H - 2 * P);
-  const d = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.minPrice).toFixed(1)}`).join(" ");
+  const d = points.map((p, i) => `${i ? "L" : "M"}${x(p.day).toFixed(1)},${y(p.minPrice).toFixed(1)}`).join(" ");
   const cur = points[0].currency;
   return (
     <figure className="price-chart">
@@ -19,7 +20,7 @@ export function PriceChart({ points }: { points: { day: string; minPrice: number
         <text x={P} y={y(hi) - 6} className="price-chart__label">{hi} {cur}</text>
         <text x={W - P} y={y(lo) - 8} textAnchor="end" className="price-chart__label">{lo} {cur}</text>
       </svg>
-      <figcaption className="small muted">Lowest daily asking price (stored observations only).</figcaption>
+      <figcaption className="small muted">Historical asking prices{marketplace ? ` on ${marketplace}` : ""}. Lowest observed price on each recorded day; not a sale price.</figcaption>
     </figure>
   );
 }

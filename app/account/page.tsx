@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SavedModels } from "../../components/auth/SavedModels";
 import { AlertList, LogoutButton, type AlertView } from "../../components/auth/AccountActions";
 import { getModel } from "../../data/models";
 import { getSessionUser } from "../../lib/auth/session";
@@ -31,10 +32,7 @@ export default async function AccountPage() {
       {alerts.length > 0 && alerts.length < MAX_ALERTS_PER_USER && <p><Link href="/alerts">+ Add another alert</Link></p>}
       <h2>Saved models ({saved.length})</h2>
       {saved.length ? (
-        <>
-          <ul>{saved.map((m) => <li key={m.slug}><Link href={`/models/${m.slug}`}>{m.name}</Link> · <Link href={`/alerts?model=${m.slug}`}>set price alert</Link></li>)}</ul>
-          {saved.length > 1 && <p><Link href={`/compare?m=${saved.slice(0, 3).map((m) => m.slug).join(",")}`}>Compare saved models →</Link></p>}
-        </>
+        <SavedModels models={saved.map(({ slug, name }) => ({ slug, name }))} />
       ) : (
         <p className="muted">Use &quot;Save model&quot; on any model page to keep a shortlist here.</p>
       )}
