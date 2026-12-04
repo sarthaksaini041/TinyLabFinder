@@ -24,7 +24,8 @@ export function MediaCheck({ models }: { models: Choice[] }) {
           <label htmlFor="media-model">Mini PC model</label>
           <select id="media-model" value={slug} onChange={(event) => {
             setSlug(event.currentTarget.value);
-            setCpuId("");
+            const next = models.find((item) => item.slug === event.currentTarget.value);
+            setCpuId(next?.cpus.length === 1 ? next.cpus[0] : "");
           }}>
             <option value="">Choose a model</option>
             {models.map((option) => <option key={option.slug} value={option.slug}>{option.name}</option>)}

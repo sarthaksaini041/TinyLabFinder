@@ -111,15 +111,19 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
   }, [initialPrices]);
 
   useEffect(() => {
-    setF(fromQuery(new URLSearchParams(window.location.search), brands));
+    const query = new URLSearchParams(window.location.search);
+    setF(fromQuery(query, brands));
+    setSearchText((query.get("q") ?? "").slice(0, 80));
     setHydrated(true);
   }, [brands]);
   useEffect(() => {
     if (!hydrated) return;
     const { pathname, search, hash } = window.location;
-    const query = toQuery(f);
+    const params = new URLSearchParams(toQuery(f));
+    if (searchText.trim()) params.set("q", searchText.trim());
+    const query = params.size ? `?${params.toString()}` : "";
     if (query !== search) window.history.replaceState(null, "", `${pathname}${query}${hash}`);
-  }, [f, hydrated]);
+  }, [f, hydrated, searchText]);
 
   const searchIndex = useMemo(() => items.map((model) => ({
     model,
@@ -149,6 +153,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           <input
             id="finder-search"
             type="search"
+            maxLength={80}
             placeholder="Try M920q or i5-8500T"
             value={searchText}
             onChange={(event) => setSearchText(event.target.value)}

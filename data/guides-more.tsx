@@ -1,3 +1,4 @@
+import { NasMirror } from "../components/NasMirror";
 import Link from "next/link";
 import { ModelTable } from "../components/ModelTable";
 import { CATALOG } from "../lib/catalog";
@@ -283,7 +284,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "workloads",
     title: "Can a used mini PC be a NAS? Drive limits and better options",
     description: "How much storage a used 1-litre PC can really hold, when a mini PC NAS makes sense, why USB drive enclosures are a compromise, and which models hold the most drives.",
-    updated: UPDATED,
+    updated: "2026-12-04",
     models: (m) => m.totalDrives >= 2,
     related: [
       { href: "/best/mini-pcs-with-two-nvme-slots", label: "Mini PCs with two NVMe slots" },
@@ -295,6 +296,8 @@ export const NEW_GUIDES: Guide[] = [
           The honest answer: a 1-litre PC makes a good small SSD NAS, not a big hard-drive NAS. The most any model here holds is
           three internal drives (two NVMe and one 2.5&quot;), and there is no room for 3.5&quot; hard drives.
         </p>
+        <NasMirror />
+        <p className="small">See the <a href="https://www.truenas.com/docs/references/zfs-primer/">TrueNAS ZFS primer</a> for how mixed drive sizes and mirror failures affect a pool.</p>
         <h2>Models that hold the most drives</h2>
         <ModelTable models={CATALOG.filter((m) => m.totalDrives >= 3)} cols={["drives", "pcie", "network"]} caption="Models with three drive positions" />
         <h2>Good fits</h2>
