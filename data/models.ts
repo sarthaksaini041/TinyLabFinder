@@ -49,6 +49,8 @@ export interface Model {
   name: string; // full display name
   shortName: string;
   released: number; // year
+  /** Date of the last significant model-page spec or buying guidance update. */
+  pageUpdated?: string;
   chipset: string | null;
   cpus: string[]; // ids from data/cpus.ts (common configurations, not exhaustive)
   ram: { slots: number; type: "DDR4" | "DDR5"; maxOfficialGB: number; speedMTs: number };
@@ -165,13 +167,14 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m75q-gen-2",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M75q Gen 2 Tiny", shortName: "M75q Gen 2",
+    pageUpdated: "2026-12-04",
     released: 2020, chipset: "AMD PRO 500",
     cpus: ["r5-4650ge", "r7-4750ge"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200 },
-    storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
+    storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "none",
     nic: "Realtek RTL8111FP or RTL8111HN", extraNicOption: null, vpro: null, psuW: [65, 90],
     idleW: null, confidence: "high", searchAliases: ["m75q gen 2", "m75q-2"],
-    notes: ["6–8 Zen 2 cores at 35 W: one of the strongest CPUs in this class for VMs and containers."],
+    notes: ["Lenovo lists 2242 and 2280 NVMe formats for the single SSD slot; the other M.2 connector is for WLAN. Check the mounting point on a used unit before ordering a shorter drive.", "6–8 Zen 2 cores at 35 W: one of the strongest CPUs in this class for VMs and containers."],
     sources: [{ label: "Lenovo PSREF spec sheet", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Gen_2/ThinkCentre_M75q_Gen_2_Spec.pdf" }],
   }),
   m({
@@ -189,13 +192,14 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m90q-gen-1",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M90q Gen 1 Tiny", shortName: "M90q Gen 1",
+    pageUpdated: "2026-12-04",
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
-    storage: { m2Nvme: 2, sata25: 1 }, pcieSlot: "riser-x8",
+    storage: { m2Nvme: 2, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "riser-x8",
     nic: "Intel I219-LM", extraNicOption: "PCIe 3.0 x8 low-profile slot (uses the 2.5\" bay space)", vpro: "some-skus", psuW: [65, 90, 135, 230],
     idleW: null, confidence: "high", searchAliases: ["m90q", "m90q gen 1"],
-    notes: ["Two M.2 slots plus 10th-gen CPUs with Hyper-Threading: a strong Proxmox node if priced near an M920q."],
+    notes: ["Lenovo lists both 2242 and 2280 NVMe drive options, and two SSD slots. Before buying a shorter drive, check its mounting point; the third M.2 connector is for WLAN.", "Two M.2 slots plus 10th-gen CPUs with Hyper-Threading: a strong Proxmox node if priced near an M920q."],
     lanUpgrades: [{ speed: "10GbE", via: "Low-profile PCIe network card in the riser slot (riser and bracket bought separately)", basis: "community" }],
     sources: [{ label: "Lenovo PSREF spec sheet", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.pdf" }],
   }),

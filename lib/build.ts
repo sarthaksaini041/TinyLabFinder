@@ -26,12 +26,15 @@ export function buildList(m: Model): BuildItem[] {
     compatibility: `${m.ram.slots} SODIMM slots, ${m.ram.maxOfficialGB} GB official maximum. ${m.ram.type === "DDR5" ? "DDR5 only: DDR4 modules do not fit." : "DDR4 laptop-size modules (not desktop DIMMs, not DDR5)."}`,
     keywords: `${m.ram.slots * perStick}GB (${m.ram.slots}x${perStick}GB) ${m.ram.type} ${m.ram.speedMTs} SODIMM`,
   });
+  const nvmeLengths = m.storage.m2FormFactors?.length ? m.storage.m2FormFactors : [2280];
+  const nvmeLengthText = nvmeLengths.join(" or ");
+  const commonLength = nvmeLengths.includes(2280) ? 2280 : nvmeLengths[0];
   items.push({
     id: "nvme",
     label: m.storage.m2Nvme > 1 ? `${m.storage.m2Nvme} × NVMe SSD` : "NVMe SSD",
-    spec: "M.2 2280 NVMe SSD (PCIe), e.g. 1 TB with DRAM cache or HMB for VM storage",
-    compatibility: `${m.storage.m2Nvme} M.2 2280 storage ${m.storage.m2Nvme === 1 ? "slot" : "slots"}.${m.storage.m2Nvme > 1 ? " Two drives allow a ZFS mirror or separate boot and VM storage." : ""}`,
-    keywords: "1TB M.2 2280 NVMe SSD",
+    spec: `M.2 ${nvmeLengthText} NVMe SSD (PCIe), e.g. 1 TB with DRAM cache or HMB for VM storage`,
+    compatibility: `${m.storage.m2Nvme} M.2 storage ${m.storage.m2Nvme === 1 ? "slot" : "slots"}.${nvmeLengths.length > 1 ? " Check the mounting point for the chosen SSD length." : ""}${m.storage.m2Nvme > 1 ? " Two drives allow a ZFS mirror or separate boot and VM storage." : ""}`,
+    keywords: `1TB M.2 ${commonLength} NVMe SSD`,
   });
   if (m.storage.sata25 > 0) {
     items.push({
