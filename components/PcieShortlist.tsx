@@ -35,7 +35,7 @@ export function PcieShortlist({ options }: { options: Option[] }) {
       <div className="btn-row shortlist-actions">
         {href ? <Link className="btn btn--primary" href={href}>Compare selected models</Link>
           : <button className="btn btn--primary" type="button" disabled>Compare selected models</button>}
-        <span id={`${id}-status`} className="small muted" aria-live="polite">{selected.length} of {PCIE_SHORTLIST_MAX} selected</span>
+        <span id={`${id}-status`} className="small muted" aria-live="polite">{selected.length} of {PCIE_SHORTLIST_MAX} selected{selected.length === 1 ? " · Select one more to compare" : selected.length === PCIE_SHORTLIST_MAX ? " · Remove one to choose another" : ""}</span>
         {selected.length > 0 && <button className="btn" type="button" onClick={() => setSelected([])}>Clear selection</button>}
       </div>
     </section>

@@ -13,6 +13,7 @@ export function AlertForm({ models, email }: { models: Option[]; email: string }
   const params = useSearchParams();
   const router = useRouter();
   const preset = models.some((m) => m.slug === params.get("model")) ? params.get("model")! : "";
+  const [market, setMarket] = useState<MarketplaceId>("EBAY_US");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -24,7 +25,7 @@ export function AlertForm({ models, email }: { models: Option[]; email: string }
     const local: Record<string, string> = {};
     if (!body.modelSlug) local.modelSlug = "Choose a model.";
     const p = Number(body.maxPrice);
-    if (!Number.isFinite(p) || p < 20 || p > 5000) local.maxPrice = "Enter a price between 20 and 5000.";
+    if (!Number.isInteger(p) || p < 20 || p > 5000) local.maxPrice = `Enter a whole-number price between 20 and 5000 ${MARKETPLACES[market].currency}.`;
     setErrors(local);
     if (Object.keys(local).length) return;
 
@@ -76,7 +77,8 @@ export function AlertForm({ models, email }: { models: Option[]; email: string }
           <DropdownSelect
             id="marketplace"
             name="marketplace"
-            defaultValue="EBAY_US"
+            value={market}
+            onChange={(id) => { setMarket(id); setErrors((previous) => ({ ...previous, maxPrice: "" })); }}
             options={(Object.keys(MARKETPLACES) as MarketplaceId[]).map((id) => ({
               value: id,
               label: `${MARKETPLACES[id].label} (${MARKETPLACES[id].currency})`,
@@ -84,7 +86,7 @@ export function AlertForm({ models, email }: { models: Option[]; email: string }
           />
         </div>
         <div className="field">
-          <label htmlFor="maxPrice">Maximum price</label>
+          <label htmlFor="maxPrice">Maximum price ({MARKETPLACES[market].currency})</label>
           <input id="maxPrice" name="maxPrice" type="number" inputMode="numeric" min={20} max={5000} step={1} placeholder="e.g. 150" aria-invalid={!!errors.maxPrice} aria-describedby={errors.maxPrice ? "e-price" : undefined} />
           {errors.maxPrice && <p className="field-error" id="e-price">{errors.maxPrice}</p>}
         </div>
