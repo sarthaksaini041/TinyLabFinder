@@ -1,3 +1,4 @@
+import { PowerCostCalculator } from "../components/PowerCostCalculator";
 import { NasMirror } from "../components/NasMirror";
 import Link from "next/link";
 import { ModelTable } from "../components/ModelTable";
@@ -99,8 +100,8 @@ export const NEW_GUIDES: Guide[] = [
     slug: "mini-pc-power-consumption",
     category: "buying",
     title: "Mini PC power consumption for a 24/7 home server: how to measure and reduce it",
-    description: "How to measure the real idle power of a used mini PC home server, what makes it higher or lower, and how to turn watts into a yearly electricity cost. No made-up numbers.",
-    updated: UPDATED,
+    description: "Measure mini PC power at the wall and compare monthly and yearly electricity cost for two setups using your own hours and rate per kWh.",
+    updated: "2026-12-05",
     models: () => true,
     related: [
       { href: "/best/low-power-mini-pc-home-server", label: "Models with a measured idle of 15 W or less" },
@@ -109,8 +110,8 @@ export const NEW_GUIDES: Guide[] = [
     body: () => (
       <>
         <p>
-          Idle power is the number that matters for a home server, because it sits idle most of the day. It is also the number
-          most often guessed. We publish a model&apos;s idle figure only with its source, configuration and method; until then the
+          An idle reading is useful for comparing lightly loaded home servers. For your electricity bill, use average wall power over a typical mix of idle and active use.
+          We publish a model&apos;s idle figure only with its source, configuration and method; until then the
           model page says &quot;Not measured yet&quot;. The published readings so far are collected on{" "}
           <Link href="/best/low-power-mini-pc-home-server">the low-power list</Link>.
         </p>
@@ -119,23 +120,24 @@ export const NEW_GUIDES: Guide[] = [
           <li><strong>BIOS power settings:</strong> deep CPU package C-states and PCIe ASPM enabled make the biggest difference. Some ex-office units ship with performance profiles.</li>
           <li><strong>Drives and cards:</strong> each NVMe SSD, 2.5&quot; drive and especially a 10GBASE-T card adds idle draw.</li>
           <li><strong>The operating system:</strong> Linux with <code>powertop --auto-tune</code> applied usually idles lower than a default install.</li>
-          <li><strong>The power adapter:</strong> a higher-wattage brick is not less efficient at idle by default, but a failing third-party adapter can be.</li>
+          <li><strong>The power adapter:</strong> the wattage printed on the adapter is its rated output capacity, not the PC&apos;s measured consumption. CPU TDP is not whole-system wall draw either.</li>
           <li><strong>Displays and USB devices:</strong> measure headless if the server will run headless.</li>
         </ul>
         <h2>How to measure it properly</h2>
         <ol>
           <li>Use a plug-in wall meter between the adapter and the socket (this measures what you pay for).</li>
           <li>Boot into the real OS and workload (e.g. Proxmox with your VMs idle) and wait 10 minutes to settle.</li>
-          <li>Note the lowest stable reading over a few minutes, plus CPU, RAM, drives, OS, BIOS settings and mains voltage.</li>
+          <li>For an idle comparison, record a stable reading along with CPU, RAM, drives, OS, BIOS settings and mains voltage.</li>
+          <li>For the bill, record total kWh over a representative day or longer with the usual drives, peripherals and workload. An idle reading on its own misses transcodes, backups and other busy periods.</li>
         </ol>
         <p>
           Measured one? <Link href="/contact">Send us the reading with those details</Link> and we will add it to the model
           page with credit, labelled as a community measurement.
         </p>
+        <PowerCostCalculator />
         <h2>From watts to cost</h2>
         <p>
-          Yearly energy = watts × 24 × 365 ÷ 1000 kWh. So every 1 W of continuous draw is 8.76 kWh per year. Multiply by your
-          electricity price per kWh: for example, a 10 W difference at 0.30 per kWh is about 26 per year in your currency.
+          Yearly energy in kWh = watts × daily hours × 365 ÷ 1,000. A continuous 1 W draw uses 8.76 kWh per year. Multiply by the per-kWh rate on your bill; a flat-rate estimate will not match a tariff that varies by time or usage. See the <a href="https://www.eia.gov/energyexplained/electricity/measuring-electricity.php">EIA guide to watts and kilowatt-hours</a>.
         </p>
         <h2>Official sources to check</h2>
         <p>
