@@ -209,8 +209,8 @@ export const NEW_GUIDES: Guide[] = [
         <ModelTable models={byGen} cols={["released", "nvme", "drives", "pcie"]} caption="Storage slots" />
         <h2>What to buy</h2>
         <ul>
-          <li><strong>M.2 2280 NVMe</strong> is the size these storage slots take. Shorter 2230/2242 drives need an adapter or a screw position that may not exist.</li>
-          <li><strong>The small M.2 2230 slot is usually for Wi-Fi</strong> (E-key), not storage. It does not count as an SSD slot.</li>
+          <li><strong>M.2 2280 NVMe</strong> is a common size. Use a shorter 2230 or 2242 drive only if the exact model lists it for storage and has the matching mount. For example, the <Link href="/models/dell-optiplex-3080-micro">Dell OptiPlex 3080 Micro</Link> accepts a 2230 or 2280 SSD in the same storage slot.</li>
+          <li><strong>The separate WLAN slot</strong> is for Wi-Fi, not an SSD. A connector or drive length marked 2230 doesn&apos;t tell you what the slot supports; check its purpose in the service manual.</li>
           <li><strong>2.5&quot; SATA:</strong> make sure the model&apos;s drive caddy and any required cable or adapter are included. Some units connect the drive to the board directly; see the <Link href="/guides/check-a-used-mini-pc-listing">used mini PC buying checklist</Link> for examples.</li>
         </ul>
         <h2>Common mix-ups</h2>
