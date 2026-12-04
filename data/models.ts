@@ -93,15 +93,21 @@ export const MODELS: Model[] = [
     slug: "lenovo-thinkcentre-m710q",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M710q Tiny", shortName: "M710q",
     released: 2017, chipset: "B250",
+    pageUpdated: "2026-12-04",
     cpus: ["i3-7100t", "i5-7500t", "i5-6500t", "i7-7700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2400 },
     storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
-    nic: "Intel I219-V", extraNicOption: null, vpro: "no", psuW: [65],
+    nic: "Intel I219-V", extraNicOption: null, vpro: "no", psuW: [65, 90],
     idleW: null, confidence: "check", searchAliases: ["m710q", "m710 tiny"],
     notes: [
       "7th-gen CPUs are the better pick here: they add hardware decode for 10-bit HEVC.",
+      "The M.2 storage slot takes PCIe NVMe; the separate M.2 Wi-Fi slot is not a second SSD slot. For a 2.5-inch SATA drive in a bare unit, check that the mounting bracket and drive cable are included.",
+      "Lenovo lists a 65 W adapter for the standard Tiny and a 90 W adapter for configurations with the external I/O box. Check the original adapter label if the I/O box is included.",
     ],
-    sources: [],
+    sources: [
+      { label: "Lenovo M710 Tiny platform specifications (PSREF)", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M710_Tiny/ThinkCentre_M710_Tiny_Spec.pdf" },
+      { label: "Lenovo M710q Hardware Maintenance Manual", url: "https://download.lenovo.com/pccbbs/thinkcentre_pdf/m710q_10yc_hmm.pdf" },
+    ],
   }),
   m({
     slug: "lenovo-thinkcentre-m720q",
