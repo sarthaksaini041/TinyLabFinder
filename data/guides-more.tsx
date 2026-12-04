@@ -282,8 +282,8 @@ export const NEW_GUIDES: Guide[] = [
   {
     slug: "mini-pc-for-nas",
     category: "workloads",
-    title: "Can a used mini PC be a NAS? Drive limits and better options",
-    description: "How much storage a used 1-litre PC can really hold, when a mini PC NAS makes sense, why USB drive enclosures are a compromise, and which models hold the most drives.",
+    title: "Used mini PC for NAS: Drive limits and mirror calculator",
+    description: "Estimate usable storage with two SSDs, compare used mini PCs by drive slots, and see when a dedicated NAS is a better fit.",
     updated: "2026-12-04",
     models: (m) => m.totalDrives >= 2,
     related: [
@@ -297,6 +297,10 @@ export const NEW_GUIDES: Guide[] = [
           three internal drives (two NVMe and one 2.5&quot;), and there is no room for 3.5&quot; hard drives.
         </p>
         <NasMirror />
+        <p>
+          For example, a 1 TB SSD and a 2 TB SSD give you about 1 TB (0.91 TiB) before formatting, not 3 TB.
+          For more space, check which models can take two matching data drives and still leave room for a separate boot drive.
+        </p>
         <p className="small">See the <a href="https://www.truenas.com/docs/references/zfs-primer/">TrueNAS ZFS primer</a> for how mixed drive sizes and mirror failures affect a pool.</p>
         <h2>Models that hold the most drives</h2>
         <ModelTable models={CATALOG.filter((m) => m.totalDrives >= 3)} cols={["drives", "pcie", "network"]} caption="Models with three drive positions" />
