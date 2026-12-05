@@ -98,6 +98,8 @@ test("public sitemap serves XML with the same cache policy and revalidation peri
     const response = await getSitemap();
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("Content-Type"), "application/xml");
+    assert.equal(response.headers.get("Content-Disposition"), 'inline; filename="sitemap.xml"');
+    assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
     assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
     assert.equal(sitemapRevalidate, 21600);
     const xml = await response.text();

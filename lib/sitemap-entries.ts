@@ -6,7 +6,7 @@ import { CATALOG } from "./catalog";
 import { getAllMarket } from "../lib/prices/server";
 import { SITE, absoluteUrl } from "../lib/site";
 
-export async function sitemapEntries() {
+export async function sitemapEntries(): Promise<SitemapEntry[]> {
   const { images } = await getAllMarket();
   return [
     ...["/", "/compare", "/guides", "/alerts", "/best", "/which-mini-pc", "/about", "/privacy", "/cookies", "/terms", "/contact"]

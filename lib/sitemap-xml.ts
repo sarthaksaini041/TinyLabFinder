@@ -1,4 +1,4 @@
-type SitemapEntry = {
+export type SitemapEntry = {
   url: string;
   lastModified?: string;
   images?: readonly string[];
