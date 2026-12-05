@@ -5,7 +5,7 @@ import { Breadcrumbs } from "../../../components/Breadcrumbs";
 import { ListingLinks } from "../../../components/ListingLinks";
 import { MediaTable } from "../../../components/MediaTable";
 import { SpecSheet } from "../../../components/SpecSheet";
-import { CATALOG, alternatives, getView } from "../../../lib/catalog";
+import { CATALOG, alternatives, getView, onlyGraphicsExpansionDocumented } from "../../../lib/catalog";
 import { MEDIA, VERDICT_TEXT } from "../../../lib/media";
 import { SITE, absoluteUrl } from "../../../lib/site";
 import { BRAND_COLLECTIONS } from "../../../data/brands";
@@ -109,7 +109,7 @@ export default async function ModelPage({ params }: Props) {
             A {m.released} {m.family} {m.chipset ? `on the ${m.chipset} chipset ` : ""}with {m.storage.m2Nvme} M.2 NVMe{" "}
             {m.storage.m2Nvme === 1 ? "slot" : "slots"}, {m.storage.sata25} 2.5&quot; bay and up to {m.ram.maxOfficialGB} GB of
             RAM (official).{" "}
-            {m.pcieSlot !== "none" ? "It can take a PCIe card, which is rare in this size." : m.extraNicOption ? "It has a vendor slot for a second network port." : "It has no internal expansion slot."}
+            {onlyGraphicsExpansionDocumented(m) ? "Dell documents a graphics-card option; other PCIe cards are not verified." : m.pcieSlot !== "none" ? "It can take a PCIe card, which is rare in this size." : m.extraNicOption ? "It has a vendor slot for a second network port." : "It has no internal expansion slot."}
           </p>
           <p style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
             <SaveButton slug={m.slug} />

@@ -2,7 +2,7 @@ import { PowerCostCalculator } from "../components/PowerCostCalculator";
 import { NasMirror } from "../components/NasMirror";
 import Link from "next/link";
 import { ModelTable } from "../components/ModelTable";
-import { CATALOG } from "../lib/catalog";
+import { hasInternalSecondEthernet, CATALOG } from "../lib/catalog";
 import type { Guide } from "./guides";
 
 // Guides written around recurring questions in r/homelab, r/selfhosted, r/Proxmox and the
@@ -253,8 +253,8 @@ export const NEW_GUIDES: Guide[] = [
     category: "workloads",
     title: "Using a used mini PC as an OPNsense or pfSense router",
     description: "Which used 1-litre PCs make good OPNsense or pfSense routers, how to get a second (or fourth) network port without USB, and what to avoid.",
-    updated: UPDATED,
-    models: (m) => m.pcieSlot !== "none" || m.extraNicOption !== null,
+    updated: "2026-12-05",
+    models: hasInternalSecondEthernet,
     related: [
       { href: "/best/mini-pcs-for-opnsense-router", label: "Mini PCs that work as a router" },
       { href: "/guides/mini-pc-10gbe-network-card", label: "Adding a 10GbE card" },
@@ -262,8 +262,7 @@ export const NEW_GUIDES: Guide[] = [
     body: () => (
       <>
         <p>
-          A router needs at least two network ports: WAN and LAN. These PCs have one. The quality of the second port matters more
-          than the CPU: every Intel Core CPU in this list is fast enough to route a typical home gigabit connection.
+          For separate physical WAN and LAN links, look for a real second Ethernet option rather than just a spare-looking slot. A single port can also carry separate VLANs with a managed switch.
         </p>
         <h2>Ways to get a second port, best first</h2>
         <ol>
@@ -272,7 +271,12 @@ export const NEW_GUIDES: Guide[] = [
           <li><strong>USB adapter:</strong> works, especially with VLANs on a managed switch (&quot;router on a stick&quot;), but is the least robust option for a firewall.</li>
         </ol>
         <h2>Models with an internal second-port option</h2>
-        <ModelTable models={CATALOG.filter((m) => m.pcieSlot !== "none" || m.extraNicOption !== null)} cols={["gen", "pcie", "network"]} why={(m) => m.extraNicOption ?? ""} caption="Router-friendly models" />
+        <p>
+          The <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920x_Tiny/ThinkCentre_M920x_Tiny_Spec.PDF#page=5">M920x</a> and{" "}
+          <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.PDF#page=5">M90q Gen 1</a> list an Intel I350-T4 network card in Lenovo’s specs.{" "}
+          <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-graphics-card?guid=guid-e4143e8e-bbd6-4a47-b8c9-cb00cd29b3ff&amp;lang=en-us">Dell’s 7080 Micro manual</a> documents a graphics-card option, so the 7080 is not counted here as a verified internal Ethernet choice.
+        </p>
+        <ModelTable models={CATALOG.filter(hasInternalSecondEthernet)} cols={["gen", "pcie", "network"]} why={(m) => m.extraNicOption ?? ""} caption="Router-friendly models" />
         <h2>Tips</h2>
         <ul>
           <li>Intel NICs have the best driver support in FreeBSD, which OPNsense and pfSense are based on.</li>

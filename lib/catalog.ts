@@ -82,13 +82,23 @@ export function measuredIdle(m: Model): { idleW: number; label: string; source: 
   return r ? { idleW: r.idleW, label: r.idleMaxW ? `${r.idleW}–${r.idleMaxW} W` : `about ${r.idleW} W`, source: r.source } : null;
 }
 
+/** A recorded internal Ethernet option, not merely a physical PCIe connector. */
+export function hasInternalSecondEthernet(m: Model): boolean {
+  return m.extraNicOption !== null;
+}
+
+/** The vendor documents graphics for this slot, but the catalog has no internal NIC evidence. */
+export function onlyGraphicsExpansionDocumented(m: Model): boolean {
+  return m.pcieSlot === "gpu-option" && !hasInternalSecondEthernet(m);
+}
+
 export const hasLan = (m: Model, speed: "2.5GbE" | "10GbE") => (m.lanUpgrades ?? []).some((u) => u.speed === speed);
 /** 10GbE implies a path that also handles 2.5GbE cards. */
 export const fasterThanGigabit = (m: Model) => (m.lanUpgrades ?? []).length > 0;
 
 export function networkingLabel(m: Model): string {
   const up = m.lanUpgrades ?? [];
-  if (!up.length) return m.extraNicOption ? `1 GbE onboard; ${m.extraNicOption}` : "1 GbE onboard; USB adapter for more";
+  if (!up.length) return m.extraNicOption ? `1 GbE onboard; ${m.extraNicOption}` : onlyGraphicsExpansionDocumented(m) ? "1 GbE onboard; no internal NIC option documented" : "1 GbE onboard; USB adapter for more";
   return up.map((u) => `${u.speed} via ${u.via}${u.basis === "community" ? " (owner-reported, not a vendor option)" : ""}`).join("; ");
 }
 

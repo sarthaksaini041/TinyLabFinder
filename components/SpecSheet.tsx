@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ModelView } from "../lib/catalog";
-import { genRange, idleLabel, networkingLabel, nvmeStorageLabel, pcieLabel } from "../lib/catalog";
+import { genRange, idleLabel, networkingLabel, nvmeStorageLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
 
 export function SpecSheet({ m }: { m: ModelView }) {
   const rows: [string, ReactNode][] = [
@@ -15,8 +15,8 @@ export function SpecSheet({ m }: { m: ModelView }) {
       ? <>{m.pcieNote.note} <a href={m.pcieNote.sourceUrl}>Dell’s PCIe service guide</a>.</>
       : pcieLabel(m.pcieSlot)],
     ["Onboard Ethernet", m.nic ?? "Not listed"],
-    ["Extra NIC option", m.extraNicOption ?? "None (USB adapter only)"],
-    ["Faster networking", (m.lanUpgrades ?? []).length ? networkingLabel(m) : "No 2.5/10GbE path beyond USB adapters"],
+    ["Extra NIC option", m.extraNicOption ?? (onlyGraphicsExpansionDocumented(m) ? "No internal NIC option documented" : "None (USB adapter only)")],
+    ["Faster networking", (m.lanUpgrades ?? []).length ? networkingLabel(m) : onlyGraphicsExpansionDocumented(m) ? "No internal 2.5/10GbE path documented" : "No 2.5/10GbE path beyond USB adapters"],
     ["vPro / AMT", m.vpro === "some-skus" ? "On vPro CPU configurations" : m.vpro === "no" ? "No" : "Not listed"],
     ["Power adapters", m.adapterNote
       ? <>{m.adapterNote.note} <a href={m.adapterNote.sourceUrl}>Dell adapter reference</a>.</>
