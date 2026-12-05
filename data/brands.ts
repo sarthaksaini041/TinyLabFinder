@@ -28,7 +28,7 @@ export const BRAND_COLLECTIONS: BrandCollection[] = [
     checks: [
       "Confirm the listing says Micro. Dell also sold OptiPlex systems with the same model number in larger chassis with different expansion options.",
       "The 3080 Micro and 7080 Micro both officially support 64 GB of RAM. The 7080 has two M.2 SSD slots, compared with one in the 3080.",
-      "Ask whether the 2.5-inch drive carrier and cable are included if you plan to add SATA storage.",
+      "The 3080 and 7080 Micro use a slide-in 2.5-inch SATA caddy that mates directly with the system board. Ask for an inside photo to confirm the assembly is included. Check the exact service manual before buying parts for another model.",
     ],
   },
   {

@@ -80,6 +80,9 @@ export const NEW_GUIDES: Guide[] = [
           caption="Models with a faster networking path"
         />
         <p className="small muted">&quot;Owner-reported&quot; means widely used by owners but not listed as an option by the manufacturer.</p>
+        <p className="small">
+          The <Link href="/models/dell-optiplex-7080-micro">Dell OptiPlex 7080 Micro</Link> is listed above for a Dell-documented 5/2.5GbE option on select configurations, not for 10GbE. Check the exact card and Dell riser/bracket shown in the model’s service links; the generic riser advice below is not a 7080 parts list.
+        </p>
         <h2>What to buy</h2>
         <ul>
           <li><strong>The riser and a low-profile bracket.</strong> They are model-specific and almost never included with the PC.</li>
@@ -274,7 +277,7 @@ export const NEW_GUIDES: Guide[] = [
         <p>
           The <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920x_Tiny/ThinkCentre_M920x_Tiny_Spec.PDF#page=5">M920x</a> and{" "}
           <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.PDF#page=5">M90q Gen 1</a> list an Intel I350-T4 network card in Lenovo’s specs.{" "}
-          <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-graphics-card?guid=guid-e4143e8e-bbd6-4a47-b8c9-cb00cd29b3ff&amp;lang=en-us">Dell’s 7080 Micro manual</a> documents a graphics-card option, so the 7080 is not counted here as a verified internal Ethernet choice.
+          <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/add-in-cards?guid=guid-7b487717-fa50-460f-911e-bcd9c20cfe60&amp;lang=en-us">Dell also lists optional second GbE and 5/2.5GbE cards for the 7080 Micro</a>. Verify a second RJ45 jack in a rear photo and ask for the installed card and matching riser/bracket; not every unit has them.
         </p>
         <ModelTable models={CATALOG.filter(hasInternalSecondEthernet)} cols={["gen", "pcie", "network"]} why={(m) => m.extraNicOption ?? ""} caption="Router-friendly models" />
         <h2>Tips</h2>
