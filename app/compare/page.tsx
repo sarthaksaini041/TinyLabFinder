@@ -20,7 +20,8 @@ export default async function ComparePage() {
       <Breadcrumbs items={[{ name: "Compare", href: "/compare" }]} />
       <h1>Compare used mini PCs</h1>
       <p className="lede">Pick up to three models. Rows that differ are highlighted.</p>
-      <ComparePicker items={CATALOG} />
+      <ComparePicker items={CATALOG} editorialPairs={COMPARISONS.filter(({ kind }) => kind === "curated")
+        .map(({ a, b, slug, title }) => ({ a, b, slug, title }))} />
       <h2>Popular head-to-heads</h2>
       {(["curated", "cross-brand", "successor", "tier"] as const).map((kind) => (
         <section key={kind}>

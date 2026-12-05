@@ -81,6 +81,13 @@ main { padding: 24px 0 8px; }
 .specs th { width: 38%; font-weight: 600; color: var(--muted); }
 .specs tr:last-child th, .specs tr:last-child td { border-bottom: 0; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.compare-scroll { min-width: 0; }
+.compare-scroll__hint { margin: 0 0 4px; }
+.compare-scroll__hint[data-overflow="false"] { display: none; }
+@media (max-width: 640px) {
+  /* Keep the table in place on first paint while JS measures overflow. */
+  .compare-scroll__hint[data-overflow="false"] { display: block; visibility: hidden; }
+}
 .grid-table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 520px; }
 .grid-table th, .grid-table td { padding: 8px 10px; border-bottom: 1px solid var(--rule); text-align: left; }
 .grid-table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }

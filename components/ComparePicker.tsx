@@ -1,21 +1,27 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import type { ModelView } from "../lib/catalog";
+import { editorialPairFor } from "../lib/editorial-pair";
 import { track } from "./analytics/track";
 import { CompareTable } from "./CompareTable";
 import { DropdownSelect } from "./DropdownSelect";
 
 const MAX = 3;
 
-export function ComparePicker({ items }: { items: ModelView[] }) {
+type PairLink = { a: string; b: string; slug: string; title: string };
+
+export function ComparePicker({ items, editorialPairs }: { items: ModelView[]; editorialPairs: PairLink[] }) {
   const params = useSearchParams();
   const router = useRouter();
   const available = new Map(items.map((model) => [model.slug, model]));
-  const slugs = [...new Set((params.get("m") ?? "").split(",").map((slug) => slug.trim()))]
+  const requested = [...new Set((params.get("m") ?? "").split(",").map((slug) => slug.trim()).filter(Boolean))];
+  const slugs = requested
     .filter((slug) => available.has(slug))
     .slice(0, MAX);
   const chosen = slugs.map((s) => available.get(s)!);
+  const editorial = editorialPairFor(requested, editorialPairs);
 
   useEffect(() => {
     if (chosen.length >= 2) track("compare_view", { count: chosen.length });
@@ -60,7 +66,10 @@ export function ComparePicker({ items }: { items: ModelView[] }) {
         ))}
       </div>
       {chosen.length >= 2 ? (
-        <CompareTable models={chosen} />
+        <>
+          {editorial && <p className="small"><Link href={`/compare/${editorial.slug}`}>Read the buying guide: {editorial.title}</Link></p>}
+          <CompareTable models={chosen} />
+        </>
       ) : (
         <div className="empty">
           <p><strong>Choose at least two models to compare.</strong></p>
