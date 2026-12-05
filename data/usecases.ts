@@ -94,7 +94,7 @@ export const USE_CASES: UseCase[] = [
     criteria: "The manufacturer's documented maximum is 64 GB or more.",
     context: "RAM, not CPU, is usually what runs out first on a Proxmox host. Many older models are officially limited to 32 GB even though owners report 2×32 GB kits working; this page lists only official 64 GB support. See the guide for the unofficial cases.",
     match: (m) => m.ram.maxOfficialGB >= 64,
-    why: (m) => `${m.ram.maxOfficialGB} GB official, ${m.ram.slots}× ${m.ram.type}-${m.ram.speedMTs}`,
+    why: (m) => `${m.ram.maxOfficialGB} GB official, ${m.ram.slots}× ${m.ram.type}${m.ram.speedByCpu ? " (speed varies by CPU)" : `-${m.ram.speedMTs}`}`,
     sort: newestFirst,
     finderQuery: "?ram=64",
     guides: ["do-mini-pcs-support-64gb-ram", "mini-pc-ram-upgrade"],

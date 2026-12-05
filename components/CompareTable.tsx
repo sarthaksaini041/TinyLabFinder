@@ -9,7 +9,7 @@ const ROWS: [string, (m: ModelView) => string][] = [
   ["CPU generations", genRange],
   ["Most threads", (m) => String(m.maxThreads)],
   ["Chipset", (m) => m.chipset ?? "Not listed"],
-  ["Memory type", (m) => `${m.ram.type}-${m.ram.speedMTs}`],
+  ["Memory type", (m) => `${m.ram.type}${m.ram.speedByCpu ? ` (${m.ram.speedByCpu})` : `-${m.ram.speedMTs}`}`],
   ["Max RAM (official)", (m) => `${m.ram.maxOfficialGB} GB`],
   ["M.2 NVMe slots", (m) => String(m.storage.m2Nvme)],
   ['2.5" bays', (m) => String(m.storage.sata25)],
