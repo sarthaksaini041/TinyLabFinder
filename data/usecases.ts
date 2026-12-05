@@ -189,7 +189,7 @@ USE_CASES.push({
   title: "Low-power used mini PCs for a 24/7 home server (measured idle)",
   description: "Used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini models with a published wall-meter idle measurement of 15 W or less, with the source and test configuration for each.",
   criteria: "A cited third-party or community wall-meter idle reading whose upper bound is 15 W or less. Models without a published measurement are not listed (not measured is not the same as high).",
-  context: "A server that runs all day spends most of its time idle, so idle draw decides the running cost. Each reading below is linked to its source and configuration; drives, BIOS settings and OS change the figure.",
+  context: "Idle draw is a useful comparison for lightly loaded servers, not a forecast of your electricity bill. Each reading below links to its test configuration; drives, BIOS settings and the operating system can change the result.",
   match: (m) => { const p = (m.power ?? []).find((x) => (x.idleMaxW ?? x.idleW) <= 15); return Boolean(p); },
   why: (m) => { const i = measuredIdle(m)!; return `${i.label} idle (${i.source.label.replace(/:.*/, "")}; ${m.power![0].config})`; },
   sort: (a, b) => (measuredIdle(a)!.idleW - measuredIdle(b)!.idleW) || b.maxGen - a.maxGen,

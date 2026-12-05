@@ -22,3 +22,14 @@ test("validates blanks, decimal separators and limits without mistaking blanks f
   assert.equal(readPowerInput(" 0,35 ", 24), .35);
   assert.equal(readPowerInput(".4", 24), .4);
 });
+
+test("meter input converts observed kWh and actual duration without importing the daily schedule", async () => {
+  const { averageMeterWatts } = await import("../lib/power-cost");
+  assert.equal(averageMeterWatts(0.48, 24), 20);
+  assert.equal(averageMeterWatts(0.125, 2.5), 50);
+  assert.equal(averageMeterWatts(0, 12), 0);
+  for (const [kwh, elapsedHours] of [[0, 0], [1, 0], [1, -1], [-1, 1], [Infinity, 5], [200, 1]] as const) {
+    assert.equal(averageMeterWatts(kwh, elapsedHours), null);
+  }
+  assert.equal(powerCost(averageMeterWatts(.125, 2.5)!, 12, .3).yearlyKwh, 219);
+});

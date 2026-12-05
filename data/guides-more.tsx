@@ -100,7 +100,7 @@ export const NEW_GUIDES: Guide[] = [
     slug: "mini-pc-power-consumption",
     category: "buying",
     title: "Mini PC power consumption for a 24/7 home server: how to measure and reduce it",
-    description: "Measure mini PC power at the wall and compare monthly and yearly electricity cost for two setups using your own hours and rate per kWh.",
+    description: "Compare mini PC electricity cost using wall watts or a plug-in meter’s kWh reading, daily hours, and your own rate. See monthly and yearly estimates.",
     updated: "2026-12-05",
     models: () => true,
     related: [
@@ -115,6 +115,7 @@ export const NEW_GUIDES: Guide[] = [
           model page says &quot;Not measured yet&quot;. The published readings so far are collected on{" "}
           <Link href="/best/low-power-mini-pc-home-server">the low-power list</Link>.
         </p>
+        <p><Link href="#power-cost">Jump to the electricity cost calculator</Link></p>
         <h2>What changes idle power</h2>
         <ul>
           <li><strong>BIOS power settings:</strong> deep CPU package C-states and PCIe ASPM enabled make the biggest difference. Some ex-office units ship with performance profiles.</li>
