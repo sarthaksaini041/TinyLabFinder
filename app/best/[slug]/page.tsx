@@ -51,7 +51,7 @@ export default async function UseCasePage({ params }: Props) {
           <p className="lede">{u.context}</p>
           <p className="notice small"><strong>Criteria:</strong> {u.criteria} {list.length} of our models match. Data last reviewed {SITE.dataUpdated}.</p>
           {u.slug === "best-mini-pc-for-plex-4k" && (
-            <p className="small">Before buying for 4K, <Link href="/guides/jellyfin-direct-play-vs-transcoding">check whether Jellyfin is converting the video</Link>. Direct Play, a container remux, or audio-only conversion does not require hardware video transcoding.</p>
+            <p className="small">Before buying for 4K, <Link href="/guides/jellyfin-direct-play-vs-transcoding">check whether Jellyfin is converting the video</Link>. Direct Play, a container remux, or audio-only conversion does not require hardware video transcoding. <Link href="/guides/quick-sync-generations-plex-jellyfin#media-check">Check your CPU’s hardware decode and H.264 encode support</Link>.</p>
           )}
           {u.slug === "low-power-mini-pc-home-server" && (
             <p className="small">Planning a purchase? <Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs using your own measurements</Link>.</p>

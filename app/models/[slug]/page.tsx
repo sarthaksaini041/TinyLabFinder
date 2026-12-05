@@ -6,6 +6,7 @@ import { ListingLinks } from "../../../components/ListingLinks";
 import { MediaTable } from "../../../components/MediaTable";
 import { SpecSheet } from "../../../components/SpecSheet";
 import { CATALOG, alternatives, getView, onlyGraphicsExpansionDocumented } from "../../../lib/catalog";
+import { mediaCheckHref } from "../../../lib/media-deeplink";
 import { MEDIA, VERDICT_TEXT } from "../../../lib/media";
 import { SITE, absoluteUrl } from "../../../lib/site";
 import { BRAND_COLLECTIONS } from "../../../data/brands";
@@ -190,6 +191,7 @@ export default async function ModelPage({ params }: Props) {
 
           <h2>Plex and Jellyfin transcoding</h2>
           <p className="prose">{MEDIA[m.bestIgpu].note} The table covers every CPU option sold in this chassis. Check which CPU a listing actually has.</p>
+          <p><Link href={mediaCheckHref(m.slug)}>Check this model’s hardware decoding and H.264 output</Link></p>
           <MediaTable families={families} />
           <p className="small muted">
             Plex needs a Plex Pass for hardware transcoding; Jellyfin does not. More detail in{" "}

@@ -117,8 +117,8 @@ export const USE_CASES: UseCase[] = [
   {
     slug: "best-mini-pc-for-plex-4k",
     label: "Plex / Jellyfin 4K",
-    title: "Best used mini PCs for Plex and Jellyfin 4K transcoding",
-    description: "Used 1-litre PCs whose Intel Quick Sync can hardware-decode 10-bit HEVC (most 4K HDR files), ranked by media engine generation.",
+    title: "Used mini PCs for Plex and Jellyfin with 10-bit HEVC decoding",
+    description: "Find used mini PCs with an Intel CPU option that supports hardware 10-bit HEVC decoding. Check the exact CPU, source codec and H.264 output before buying.",
     criteria: "Best CPU option has an Intel iGPU that hardware-decodes 10-bit HEVC (7th gen or newer).",
     context: "For a media server the iGPU generation matters more than core count. 7th–10th gen handle 10-bit HEVC; 11th gen and newer add AV1. AMD APUs work in Jellyfin but are not listed here because Intel Quick Sync is the better-supported path.",
     match: (m) => m.hevc10 && m.vendor === "Intel",
