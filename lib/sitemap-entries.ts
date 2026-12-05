@@ -3,8 +3,9 @@ import { COMPARISONS } from "../data/comparisons";
 import { GUIDES } from "../data/guides";
 import { PUBLISHED_USE_CASES } from "../data/usecases";
 import { CATALOG } from "./catalog";
-import { getAllMarket } from "../lib/prices/server";
-import { SITE, absoluteUrl } from "../lib/site";
+import { getAllMarket } from "./prices/server";
+import { SITE, absoluteUrl } from "./site";
+import type { SitemapEntry } from "./sitemap-xml";
 
 export async function sitemapEntries(): Promise<SitemapEntry[]> {
   const { images } = await getAllMarket();
