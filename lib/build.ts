@@ -1,4 +1,5 @@
 import type { Model } from "../data/models";
+import { onlyGraphicsExpansionDocumented } from "./catalog";
 import { amazonSearchUrl } from "./affiliate/amazon";
 
 // "What to buy with it": the parts a model needs to become a home server, derived from its
@@ -72,7 +73,7 @@ export function buildList(m: Model): BuildItem[] {
       id: "nic",
       label: "USB 2.5GbE adapter (optional)",
       spec: "USB 3 (5 Gbps) 2.5GbE adapter",
-      compatibility: m.pcieSlot === "gpu-option"
+      compatibility: onlyGraphicsExpansionDocumented(m)
         ? "The manufacturer documents the PCIe slot for a graphics option. An internal network card is not verified for this model."
         : "No internal second network port is documented for this model.",
       keywords: "USB 3 2.5GbE Ethernet adapter",

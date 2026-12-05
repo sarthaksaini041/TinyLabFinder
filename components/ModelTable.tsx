@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { genRange, networkingLabel, pcieLabel, type ModelView } from "../lib/catalog";
+import { genRange, networkingLabel, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "../lib/catalog";
 
 export type Col = "gen" | "ram" | "ramType" | "nvme" | "drives" | "pcie" | "network" | "vpro" | "released" | "why";
 
@@ -16,7 +16,7 @@ function cell(m: ModelView, c: Col, why?: (m: ModelView) => string): string {
     case "nvme": return String(m.storage.m2Nvme);
     case "drives": return `${m.storage.m2Nvme} + ${m.storage.sata25}`;
     case "pcie": return pcieLabel(m.pcieSlot);
-    case "network": return (m.lanUpgrades ?? []).length ? networkingLabel(m) : "1 GbE (USB for more)";
+    case "network": return (m.lanUpgrades ?? []).length || onlyGraphicsExpansionDocumented(m) ? networkingLabel(m) : "1 GbE (USB for more)";
     case "vpro": return m.vpro === "some-skus" ? "Some CPUs" : "No";
     case "released": return String(m.released);
     case "why": return why ? why(m) : "";

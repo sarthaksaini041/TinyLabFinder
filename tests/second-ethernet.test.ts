@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getUseCase, matches } from "../data/usecases";
-import { getView, hasInternalSecondEthernet } from "../lib/catalog";
+import { getView, hasInternalSecondEthernet, onlyGraphicsExpansionDocumented } from "../lib/catalog";
 import { DEFAULT_ANSWERS, recommend } from "../lib/quiz";
 import { buildList } from "../lib/build";
 
@@ -9,6 +9,8 @@ test("a Dell graphics connector remains a physical PCIe option, not a second int
   const dell = getView("dell-optiplex-7080-micro")!;
   assert.equal(dell.pcieSlot, "gpu-option");
   assert.equal(hasInternalSecondEthernet(dell), false);
+  assert.equal(onlyGraphicsExpansionDocumented(dell), true);
+  assert.equal(onlyGraphicsExpansionDocumented(getView("lenovo-thinkcentre-m920x")!), false);
   const pcie = getUseCase("mini-pcs-with-pcie-slot")!;
   assert.ok(matches(pcie).some((m) => m.slug === dell.slug));
   assert.match(pcie.why(dell), /graphics option.*Ethernet not documented/i);

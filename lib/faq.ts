@@ -1,4 +1,4 @@
-import { newestCpu, hasLan, measuredIdle, pcieLabel, type ModelView } from "./catalog";
+import { newestCpu, hasLan, measuredIdle, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "./catalog";
 import { MEDIA } from "./media";
 
 export interface Faq { q: string; a: string }
@@ -24,6 +24,7 @@ export function modelFaqs(m: ModelView): Faq[] {
     q: `Can the ${m.shortName} use 10GbE or 2.5GbE networking?`,
     a: hasLan(m, "10GbE") || hasLan(m, "2.5GbE")
       ? (m.lanUpgrades ?? []).map((u) => `${u.speed} via ${u.via}${u.basis === "community" ? " (reported by owners, not a vendor option)" : " (manufacturer option)"}`).join(". ") + "."
+      : onlyGraphicsExpansionDocumented(m) ? "No internal 2.5/10GbE option is documented for this model. Dell documents the PCIe slot for a graphics option."
       : `Not internally. It has ${m.nic ? `a 1 GbE ${m.nic}` : "1 GbE onboard"}; faster networking needs a USB adapter.`,
   });
   const best = newestCpu(m);
