@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ListingCostCalculator } from "../components/ListingCostCalculator";
 import { MediaTable } from "../components/MediaTable";
 import { MediaCheck } from "../components/MediaCheck";
 import { MEDIA } from "../lib/media";
@@ -81,7 +82,7 @@ export const GUIDES: Guide[] = [
     category: "buying",
     title: "How to check a used mini PC listing before you buy",
     description: "A practical checklist for buying an ex-office ThinkCentre Tiny, OptiPlex Micro or EliteDesk Mini: CPU, RAM, power adapter, drive caddies, BIOS locks and fair prices.",
-    updated: "2026-12-04",
+    updated: "2026-12-05",
     models: () => true,
     related: [
       { href: "/which-mini-pc", label: "Which mini PC is right for me? (quiz)" },
@@ -89,7 +90,7 @@ export const GUIDES: Guide[] = [
     ],
     body: () => (
       <>
-        <p>Refurbished office mini PCs are cheap because they come by the pallet. Listings are often vague, so the same model can be a bargain or a dud depending on what is actually in the box. Check these before you pay.</p>
+        <p>Refurbished office mini PCs are cheap because they come by the pallet. Listings are often vague, so the same model can be a bargain or a dud depending on what is actually in the box. Check these before you pay, or <a href="#listing-cost">compare the ready-to-use cost of two listings</a>.</p>
         <h2>1. The exact CPU, not &quot;Core i5&quot;</h2>
         <p>An &quot;EliteDesk 800 G3 Mini i5&quot; can be a 6th-gen i5-6500T or a 7th-gen i5-7500T, and only the second hardware-decodes 4K HEVC. Look for the full model number in the title, a photo of the BIOS or System Information screen, or ask the seller.</p>
         <h2>2. RAM: how much, and in how many sticks</h2>
@@ -108,7 +109,8 @@ export const GUIDES: Guide[] = [
         <h2>6. Expansion parts are sold separately</h2>
         <p>PCIe risers for Lenovo Tiny models and HP Flex IO network modules are almost never included. If you need a second NIC, price the part before choosing the model.</p>
         <h2>7. Judge the price by configuration</h2>
-        <p>Compare listings with the same CPU, RAM and storage, and include shipping. Asking prices vary a lot between countries. A <Link href="/alerts">price alert</Link> for your target price saves checking every day.</p>
+        <p>Compare listings with the same CPU, RAM and storage, and include shipping. Asking prices vary a lot between countries. eBay shows <a href="https://www.ebay.com/help/buying/getting-item/selecting-shipment-method?id=4026">shipping separately from the item price</a>; <a href="https://www.ebay.com/help/buying/shipping-delivery/international-shipping-ebay?id=4057">import charges</a> can change at checkout and may be due on delivery. A <Link href="/alerts">price alert</Link> for your target price saves checking every day.</p>
+        <ListingCostCalculator />
       </>
     ),
   },
