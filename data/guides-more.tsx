@@ -80,6 +80,9 @@ export const NEW_GUIDES: Guide[] = [
           caption="Models with a faster networking path"
         />
         <p className="small muted">&quot;Owner-reported&quot; means widely used by owners but not listed as an option by the manufacturer.</p>
+        <p className="small">
+          The <Link href="/models/dell-optiplex-7080-micro">Dell OptiPlex 7080 Micro</Link> is listed above for a Dell-documented 5/2.5GbE option on select configurations, not for 10GbE. Check the exact card and Dell riser/bracket shown in the model’s service links; the generic riser advice below is not a 7080 parts list.
+        </p>
         <h2>What to buy</h2>
         <ul>
           <li><strong>The riser and a low-profile bracket.</strong> They are model-specific and almost never included with the PC.</li>

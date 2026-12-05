@@ -330,7 +330,7 @@ export const MODELS: Model[] = [
       },
     }, pcieSlot: "gpu-option",
     pcieNote: {
-      note: "Half-height PCIe Gen3 x8. Dell documents specific graphics and Ethernet configurations. The connector does not guarantee fit, bracket, cooling or power for arbitrary cards.",
+      note: "Half-height PCIe Gen3 x8. Dell documents factory graphics and optional Ethernet configurations. The connector does not guarantee fit, bracket, cooling or power for arbitrary cards.",
       sourceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-graphics-card?guid=guid-e4143e8e-bbd6-4a47-b8c9-cb00cd29b3ff&lang=en-us",
     },
     nic: "Intel I219-LM", extraNicOption: "Dell lists optional second GbE or 5/2.5GbE Ethernet on select configurations", vpro: "some-skus", psuW: [90, 130, 180],
