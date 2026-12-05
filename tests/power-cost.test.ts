@@ -28,8 +28,8 @@ test("meter input converts observed kWh and actual duration without importing th
   assert.equal(averageMeterWatts(0.48, 24), 20);
   assert.equal(averageMeterWatts(0.125, 2.5), 50);
   assert.equal(averageMeterWatts(0, 12), 0);
-  for (const args of [[0, 0], [1, 0], [1, -1], [-1, 1], [Infinity, 5], [200, 1]] as const) {
-    assert.equal(averageMeterWatts(...args), null);
+  for (const [kwh, elapsedHours] of [[0, 0], [1, 0], [1, -1], [-1, 1], [Infinity, 5], [200, 1]] as const) {
+    assert.equal(averageMeterWatts(kwh, elapsedHours), null);
   }
   assert.equal(powerCost(averageMeterWatts(.125, 2.5)!, 12, .3).yearlyKwh, 219);
 });
