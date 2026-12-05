@@ -5,7 +5,8 @@ import { COMPARISONS } from "../data/comparisons";
 import { GUIDES } from "../data/guides";
 import { MODELS } from "../data/models";
 import { MIN_MATCHES, PUBLISHED_USE_CASES, USE_CASES, matches } from "../data/usecases";
-import sitemap from "../app/sitemap";
+import { GET as getSitemap, revalidate as sitemapRevalidate } from "../app/sitemap.xml/route";
+import { sitemapEntries as sitemap } from "../lib/sitemap-entries";
 import { amazonSearchUrl, amazonTag } from "../lib/affiliate/amazon";
 import { buildList } from "../lib/build";
 import { CATALOG, getView, hasLan } from "../lib/catalog";
@@ -90,6 +91,19 @@ test("sitemap lists every public page once", async () => {
     const { pathname, search, hash } = new URL(url);
     return search || hash || /^(?:\/(account|login|signup|verify|forgot|api)\b|\/alerts\/unsubscribe\b)/.test(pathname);
   }), "sitemap must contain only canonical public URLs");
+});
+
+test("public sitemap serves XML with the same cache policy and revalidation period", async () => {
+  await withEnv({ DATABASE_URL: undefined }, async () => {
+    const response = await getSitemap();
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("Content-Type"), "application/xml");
+    assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+    assert.equal(sitemapRevalidate, 21600);
+    const xml = await response.text();
+    assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+    assert.equal((xml.match(/<url>/g) ?? []).length, (await sitemap()).length);
+  });
 });
 
 test("quiz: transparent rules, no arbitrary scoring", () => {
