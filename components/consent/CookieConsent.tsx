@@ -8,15 +8,21 @@ import { OPEN_SETTINGS_EVENT, readConsent, saveConsent } from "../../lib/consent
  * on; analytics (cookieless Vercel Web Analytics + Speed Insights) can be switched off.
  */
 export function CookieConsent() {
-  const [banner, setBanner] = useState(false);
+  const [banner, setBanner] = useState(true);
   const [analytics, setAnalytics] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
+  const fromNotice = useRef(false);
 
   useEffect(() => {
     const c = readConsent();
-    if (c) setAnalytics(c.analytics);
-    else setBanner(true);
+    if (c) {
+      setAnalytics(c.analytics);
+      setBanner(false);
+    } else {
+      document.documentElement.removeAttribute("data-consent-known");
+    }
     const open = () => {
+      fromNotice.current = false;
       setAnalytics(readConsent()?.analytics ?? true);
       dialog.current?.showModal();
     };
@@ -29,6 +35,11 @@ export function CookieConsent() {
     setAnalytics(value);
     setBanner(false);
     dialog.current?.close();
+    // Do not leave keyboard focus on an in-flow button we just removed.
+    if (fromNotice.current || document.activeElement?.closest(".consent")) {
+      document.getElementById("main")?.focus({ preventScroll: true });
+    }
+    fromNotice.current = false;
   };
 
   return (
@@ -40,7 +51,7 @@ export function CookieConsent() {
             separate privacy controls where applicable. <Link href="/cookies">Cookie policy</Link>
           </p>
           <div className="consent__actions">
-            <button type="button" className="btn" onClick={() => dialog.current?.showModal()}>Settings</button>
+            <button type="button" className="btn" onClick={() => { fromNotice.current = true; dialog.current?.showModal(); }}>Settings</button>
             <button type="button" className="btn" onClick={() => choose(false)}>Necessary only</button>
             <button type="button" className="btn btn--primary" onClick={() => choose(true)}>Allow analytics</button>
           </div>

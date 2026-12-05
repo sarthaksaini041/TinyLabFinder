@@ -7,6 +7,7 @@ import { VercelInsights } from "../components/analytics/VercelInsights";
 import { CookieConsent } from "../components/consent/CookieConsent";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { CONSENT_NOTICE_BOOTSTRAP } from "../lib/consent";
 import { SITE } from "../lib/site";
 import "./globals.css";
 
@@ -36,15 +37,19 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_NOTICE_BOOTSTRAP }} />
+        <noscript><style>{".consent { display: none; }"}</style></noscript>
+      </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Header />
-        <main id="main">
+        <CookieConsent />
+        <main id="main" tabIndex={-1}>
           <div className="wrap">{children}</div>
         </main>
         <Footer />
-        <CookieConsent />
         <Analytics />
         {/* Only on Vercel deployments: the scripts are served by Vercel itself. */}
         {process.env.NEXT_PUBLIC_VERCEL_ENV && <VercelInsights />}

@@ -4,6 +4,9 @@ export const CONSENT_EVENT = "tlf-consent-change";
 export const OPEN_SETTINGS_EVENT = "tlf-open-cookie-settings";
 const VERSION = 1;
 
+/** Hide the layout's server-rendered notice before paint if the visitor already chose. */
+export const CONSENT_NOTICE_BOOTSTRAP = `try{var c=JSON.parse(localStorage.getItem(${JSON.stringify(CONSENT_KEY)})||"null");if(c&&c.v===${VERSION}&&typeof c.analytics==="boolean")document.documentElement.setAttribute("data-consent-known","")}catch{}`;
+
 export interface Consent { v: number; analytics: boolean; at: string }
 
 export function readConsent(): Consent | null {
