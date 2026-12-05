@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ModelView } from "../lib/catalog";
 import { genRange, idleLabel, pcieLabel } from "../lib/catalog";
 import { VERDICT_TEXT } from "../lib/media";
+import { CompareScroll } from "./CompareScroll";
 
 const ROWS: [string, (m: ModelView) => string][] = [
   ["Released", (m) => String(m.released)],
@@ -24,7 +25,7 @@ const ROWS: [string, (m: ModelView) => string][] = [
 
 export function CompareTable({ models }: { models: ModelView[] }) {
   return (
-    <div className="table-scroll panel" role="region" aria-label="Model specifications comparison" tabIndex={0} style={{ padding: 0 }}>
+    <CompareScroll>
       <table className="grid-table">
         <thead>
           <tr>
@@ -45,7 +46,7 @@ export function CompareTable({ models }: { models: ModelView[] }) {
           })}
         </tbody>
       </table>
-    </div>
+    </CompareScroll>
   );
 }
 
