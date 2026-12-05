@@ -285,6 +285,7 @@ export const MODELS: Model[] = [
   }),
   m({
     slug: "dell-optiplex-3080-micro",
+    pageUpdated: "2026-12-05",
     brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 3080 Micro", shortName: "OptiPlex 3080 Micro",
     released: 2020, chipset: "B460",
     cpus: ["i3-10100t", "i5-10500t"],
@@ -308,11 +309,12 @@ export const MODELS: Model[] = [
     notes: ["If a listing says XCTO or BTX, do not use that label to assume the CPU, memory or SSD included. Ask for a recent BIOS or system information photo. Dell can show the original configuration from the Service Tag, but a refurbisher may have changed the parts."],
     sources: [
       { label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual40950501-optiplex-3080-micro-setup-and-specifications.pdf?language=en-us" },
-      { label: "Dell: check the original configuration using the Service Tag", url: "https://www.dell.com/support/kbdoc/en-in/000149095/checking-hardware-configuration-driver-install?lang=en" },
+      { label: "Dell: check the original configuration using the Service Tag", url: "https://www.dell.com/support/kbdoc/en-in/000125283/how-to-check-the-system-configuration-on-your-dell-system" },
     ],
   }),
   m({
     slug: "dell-optiplex-7080-micro",
+    pageUpdated: "2026-12-05",
     brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 7080 Micro", shortName: "OptiPlex 7080 Micro",
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
