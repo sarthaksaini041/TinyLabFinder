@@ -67,7 +67,7 @@ export interface Model {
   pcieSlot: "none" | "riser-x8" | "riser" | "gpu-option";
   pcieNote?: { note: string; sourceUrl: string };
   nic: string | null; // onboard Ethernet chip
-  extraNicOption: string | null; // e.g. HP Flex IO, Lenovo riser NIC
+  extraNicOption: string | null; // known internal second-Ethernet route; not a generic slot
   vpro: "some-skus" | "no" | null;
   psuW: number[] | null;
   /** Variant-qualified adapter information when no model-wide rating is recorded. */
@@ -203,7 +203,7 @@ export const MODELS: Model[] = [
     cpus: ["i5-10500t", "i7-10700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
     storage: { m2Nvme: 2, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "riser-x8",
-    nic: "Intel I219-LM", extraNicOption: "PCIe 3.0 x8 low-profile slot (uses the 2.5\" bay space)", vpro: "some-skus", psuW: [65, 90, 135, 230],
+    nic: "Intel I219-LM", extraNicOption: "Lenovo lists an Intel I350-T4 NIC option in its low-profile PCIe x8 slot (uses the 2.5\" bay space)", vpro: "some-skus", psuW: [65, 90, 135, 230],
     idleW: null, confidence: "high", searchAliases: ["m90q", "m90q gen 1"],
     notes: ["Lenovo lists both 2242 and 2280 NVMe drive options, and two SSD slots. Before buying a shorter drive, check its mounting point; the third M.2 connector is for WLAN.", "Two M.2 slots plus 10th-gen CPUs with Hyper-Threading: a strong Proxmox node if priced near an M920q."],
     lanUpgrades: [{ speed: "10GbE", via: "Low-profile PCIe network card in the riser slot (riser and bracket bought separately)", basis: "community" }],
@@ -332,7 +332,7 @@ export const MODELS: Model[] = [
       note: "Half-height PCIe Gen3 x8. Dell documents the slot for discrete graphics; a factory graphics card uses this connector. Ask for an inside photo before buying an expansion card.",
       sourceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-graphics-card?guid=guid-e4143e8e-bbd6-4a47-b8c9-cb00cd29b3ff&lang=en-us",
     },
-    nic: "Intel I219-LM", extraNicOption: "Half-height PCIe x8 slot (Dell lists it for discrete graphics)", vpro: "some-skus", psuW: [90, 130, 180],
+    nic: "Intel I219-LM", extraNicOption: null, vpro: "some-skus", psuW: [90, 130, 180],
     idleW: null, confidence: "high", searchAliases: ["7080 micro", "optiplex 7080"],
     adapterNote: {
       note: "Dell lists 90 W or 130 W (4.5 × 2.9 mm) for 35 W CPUs, and 180 W (7.4 × 5.1 mm) for 65 W CPU configurations with discrete graphics. Match the adapter to the exact unit.",

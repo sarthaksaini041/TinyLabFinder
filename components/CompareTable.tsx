@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ModelView } from "../lib/catalog";
-import { genRange, idleLabel, pcieLabel } from "../lib/catalog";
+import { genRange, hasInternalSecondEthernet, idleLabel, pcieLabel } from "../lib/catalog";
 import { VERDICT_TEXT } from "../lib/media";
 import { CompareScroll } from "./CompareScroll";
 
@@ -15,7 +15,7 @@ const ROWS: [string, (m: ModelView) => string][] = [
   ['2.5" bays', (m) => String(m.storage.sata25)],
   ["PCIe expansion", (m) => pcieLabel(m.pcieSlot)],
   ["Onboard NIC", (m) => m.nic ?? "Not listed"],
-  ["Second NIC option", (m) => m.extraNicOption ?? "USB only"],
+  ["Second NIC option", (m) => m.extraNicOption ?? (m.pcieSlot === "gpu-option" ? "No internal NIC option documented" : "USB only")],
   ["2.5/10GbE path", (m) => (m.lanUpgrades ?? []).map((u) => `${u.speed}${u.basis === "community" ? " (owner-reported)" : ""}`).join(", ") || "USB only"],
   ["AV1 decode", (m) => (m.av1 ? "Yes (best CPU option)" : "No")],
   ["Transcoding", (m) => VERDICT_TEXT[m.verdict]],
@@ -59,11 +59,15 @@ export function differences(a: ModelView, b: ModelView): string[] {
   }
   if ((a.pcieSlot === "none") !== (b.pcieSlot === "none")) {
     const [yes, no] = a.pcieSlot !== "none" ? [a, b] : [b, a];
-    out.push(`${yes.shortName} can take a PCIe card (${pcieLabel(yes.pcieSlot)}); ${no.shortName} cannot. Choose ${yes.shortName} for a router, 10GbE or an HBA.`);
+    out.push(yes.pcieSlot === "gpu-option" && !hasInternalSecondEthernet(yes)
+      ? `${yes.shortName} has a documented graphics-card option, not a verified internal Ethernet or HBA option. ${no.shortName} has no PCIe card slot.`
+      : `${yes.shortName} can take a PCIe card (${pcieLabel(yes.pcieSlot)}); ${no.shortName} cannot. Choose ${yes.shortName} for a router, 10GbE or an HBA.`);
   }
-  if ((a.extraNicOption === null) !== (b.extraNicOption === null)) {
+  if (hasInternalSecondEthernet(a) !== hasInternalSecondEthernet(b)) {
     const [yes, no] = a.extraNicOption ? [a, b] : [b, a];
-    out.push(`${yes.shortName} has a built-in path to a second network port (${yes.extraNicOption}); on ${no.shortName} you would need a USB adapter.`);
+    out.push(no.pcieSlot === "gpu-option"
+      ? `${yes.shortName} has a recorded internal option for a second network port (${yes.extraNicOption}); ${no.shortName} has no internal Ethernet option documented here.`
+      : `${yes.shortName} has a built-in path to a second network port (${yes.extraNicOption}); on ${no.shortName} you would need a USB adapter.`);
   }
   if (a.ram.maxOfficialGB !== b.ram.maxOfficialGB) {
     const [more, less] = a.ram.maxOfficialGB > b.ram.maxOfficialGB ? [a, b] : [b, a];

@@ -72,7 +72,9 @@ export function buildList(m: Model): BuildItem[] {
       id: "nic",
       label: "USB 2.5GbE adapter (optional)",
       spec: "USB 3 (5 Gbps) 2.5GbE adapter",
-      compatibility: "No internal slot for a second network port; a USB adapter is the only option.",
+      compatibility: m.pcieSlot === "gpu-option"
+        ? "The manufacturer documents the PCIe slot for a graphics option. An internal network card is not verified for this model."
+        : "No internal second network port is documented for this model.",
       keywords: "USB 3 2.5GbE Ethernet adapter",
       optional: true,
     });

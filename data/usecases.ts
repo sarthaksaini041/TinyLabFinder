@@ -1,4 +1,4 @@
-import { newestCpu, CATALOG, fasterThanGigabit, hasLan, measuredIdle, type ModelView } from "../lib/catalog";
+import { newestCpu, CATALOG, fasterThanGigabit, hasInternalSecondEthernet, hasLan, measuredIdle, type ModelView } from "../lib/catalog";
 
 // "Best for X" / "which mini PCs have Y" landing pages. Every page is a transparent filter
 // over the spec data: the criteria are stated on the page and each result says why it
@@ -50,11 +50,11 @@ export const USE_CASES: UseCase[] = [
     slug: "mini-pcs-with-pcie-slot",
     label: "PCIe slot",
     title: "Used mini PCs with a PCIe slot",
-    description: "Which 1-litre business PCs can take a real PCIe card (10GbE NIC, quad-port NIC, HBA or low-profile GPU), and what you need to buy with them.",
-    criteria: "A PCIe slot or riser position inside the case.",
-    context: "A PCIe slot is what turns a tiny PC into a router, a 10GbE node or a small storage server. In this size it usually needs a model-specific riser card, and the card often takes the place of the 2.5\" drive bay.",
+    description: "Compare internal PCIe slots and risers in used mini PCs. See which have a known Ethernet option and which the manufacturer lists for graphics only.",
+    criteria: "A physical PCIe slot or riser position inside the case. Compatibility depends on the exact system and card.",
+    context: "A slot is not a compatibility guarantee. Check whether the maker lists the slot for Ethernet, graphics or another purpose. In these small cases, the riser, bracket, power and drive-bay clearance can differ by configuration.",
     match: (m) => m.pcieSlot !== "none",
-    why: (m) => m.extraNicOption ?? "PCIe slot",
+    why: (m) => m.extraNicOption ?? (m.pcieSlot === "gpu-option" ? "Manufacturer documents a graphics option; internal Ethernet not documented" : "PCIe slot; verify the exact card and riser"),
     sort: newestFirst,
     finderQuery: "?pcie=1",
     guides: ["mini-pc-10gbe-network-card", "mini-pc-opnsense-pfsense-router"],
@@ -146,9 +146,9 @@ export const USE_CASES: UseCase[] = [
     label: "OPNsense / pfSense router",
     title: "Used mini PCs that work as an OPNsense or pfSense router",
     description: "1-litre PCs with a way to add a second (or fourth) network port without USB, for OPNsense, pfSense or OpenWrt routers.",
-    criteria: "A PCIe slot or a vendor module for a second Ethernet port.",
-    context: "A router needs at least two network ports. USB Ethernet adapters work but are the least reliable option for a firewall. A PCIe slot (for a dual/quad-port Intel NIC) or HP's Flex IO network module avoids that.",
-    match: (m) => m.pcieSlot !== "none" || m.extraNicOption !== null,
+    criteria: "A recorded internal second Ethernet option, such as a qualified PCIe network card or a compatible vendor module. A graphics-only documented slot does not qualify.",
+    context: "For separate physical WAN and LAN links, look for a real second Ethernet option. A compatible PCIe Ethernet card or an Ethernet-specific vendor module can provide one without USB.",
+    match: hasInternalSecondEthernet,
     why: (m) => m.extraNicOption ?? "PCIe slot",
     sort: newestFirst,
     finderQuery: "?nic2=1",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ModelView } from "../lib/catalog";
+import { hasInternalSecondEthernet, type ModelView } from "../lib/catalog";
 import { VERDICT_TEXT } from "../lib/media";
 import { track } from "./analytics/track";
 import { ModelPhoto } from "./ModelPhoto";
@@ -65,7 +65,7 @@ export function applyFilters(items: ModelView[], f: Filters): ModelView[] {
       (!f.brands.length || f.brands.includes(m.brand)) &&
       (!f.twoNvme || m.storage.m2Nvme >= 2) &&
       (!f.pcie || m.pcieSlot !== "none") &&
-      (!f.secondNic || m.extraNicOption !== null) &&
+      (!f.secondNic || hasInternalSecondEthernet(m)) &&
       (!f.ram64 || m.ram.maxOfficialGB >= 64) &&
       (f.media === "any" || (f.media === "hevc10" ? m.hevc10 : m.av1)) &&
       (f.vendor === "any" || m.vendor === f.vendor),

@@ -1,4 +1,4 @@
-import { CATALOG, fasterThanGigabit, hasLan, type ModelView } from "./catalog";
+import { CATALOG, fasterThanGigabit, hasInternalSecondEthernet, hasLan, type ModelView } from "./catalog";
 
 // "Which mini PC is right for me?" Every answer maps to a yes/no rule over the spec data.
 // No weighted scores: a model either meets a requirement or it does not, and the result
@@ -20,7 +20,7 @@ export function rulesFor(a: Answers): Rule[] {
   const r: Rule[] = [];
   if (a.use === "proxmox") r.push({ label: "6+ CPU threads for several VMs", test: (m) => m.maxThreads >= 6 });
   if (a.use === "media" && a.media === "none") r.push({ label: "Hardware 4K HEVC decode (Intel Quick Sync)", test: (m) => m.hevc10 && m.vendor === "Intel" });
-  if (a.use === "router" || a.network === "second-port") r.push({ label: "Internal second network port option (PCIe or vendor module)", test: (m) => m.pcieSlot !== "none" || m.extraNicOption !== null });
+  if (a.use === "router" || a.network === "second-port") r.push({ label: "Internal second network port option (PCIe or vendor module)", test: hasInternalSecondEthernet });
   if (a.ram > 16) r.push({ label: `${a.ram} GB RAM officially supported`, test: (m) => m.ram.maxOfficialGB >= a.ram });
   const minDrives = Math.max(a.drives, a.use === "storage" ? 2 : 1);
   if (minDrives > 1) r.push({ label: `${minDrives}+ internal drives`, test: (m) => m.totalDrives >= minDrives });
