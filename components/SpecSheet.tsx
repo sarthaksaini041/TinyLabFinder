@@ -10,7 +10,7 @@ export function SpecSheet({ m }: { m: ModelView }) {
     ["Memory", `${m.ram.slots}× ${m.ram.type} SO-DIMM, ${m.ram.speedByCpu ?? `up to ${m.ram.speedMTs} MT/s`}, ${m.ram.maxOfficialGB} GB official maximum`],
     ["M.2 NVMe (storage)", nvmeStorageLabel(m.storage)],
     ...(m.storage.wifiM2 ? [["Wi-Fi expansion", m.storage.wifiM2] as [string, string]] : []),
-    ['2.5" SATA bays', String(m.storage.sata25)],
+    ['2.5" SATA bays', m.storage.sataConfigNote ? `${m.storage.sata25} on supported configurations. ${m.storage.sataConfigNote}` : String(m.storage.sata25)],
     ["PCIe expansion", m.pcieNote
       ? <>{m.pcieNote.note} <a href={m.pcieNote.sourceUrl}>Dell’s PCIe service guide</a>.</>
       : pcieLabel(m.pcieSlot)],

@@ -14,7 +14,7 @@ export function modelFaqs(m: ModelView): Faq[] {
   });
   f.push({
     q: `How many NVMe SSDs can the ${m.shortName} hold?`,
-    a: `${m.storage.m2Nvme} M.2 NVMe ${m.storage.m2Nvme === 1 ? "slot" : "slots"} for storage plus ${m.storage.sata25} 2.5" SATA ${m.storage.sata25 === 1 ? "bay" : "bays"}, so up to ${m.totalDrives} internal drives.`,
+    a: `${m.storage.m2Nvme} M.2 NVMe ${m.storage.m2Nvme === 1 ? "slot" : "slots"} for storage plus ${m.storage.sata25} 2.5" SATA ${m.storage.sata25 === 1 ? "bay" : "bays"}, so up to ${m.totalDrives} internal drives.${m.storage.sataConfigNote ? " " + m.storage.sataConfigNote : ""}`,
   });
   f.push({
     q: `Does the ${m.shortName} have a PCIe slot?`,

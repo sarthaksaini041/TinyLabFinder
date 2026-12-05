@@ -44,7 +44,7 @@ export function buildList(m: Model): BuildItem[] {
       spec: m.storage.sataAssembly
         ? '2.5" SATA SSD (7 mm) plus the model-specific slide-in caddy if missing'
         : '2.5" SATA SSD (7 mm) plus the model-specific caddy and any required cable or adapter if missing',
-      compatibility: `${m.storage.sata25} × 2.5" bay.${m.storage.sataAssembly ? " " + m.storage.sataAssembly.note : ""}${m.pcieSlot !== "none" ? " Not usable at the same time as a PCIe riser card in this chassis." : ""}`,
+      compatibility: `${m.storage.sata25} × 2.5" bay.${m.storage.sataConfigNote ? " " + m.storage.sataConfigNote : ""}${m.storage.sataAssembly ? " " + m.storage.sataAssembly.note : ""}${m.pcieSlot !== "none" ? " Not usable at the same time as a PCIe riser card in this chassis." : ""}`,
       keywords: '1TB 2.5" SATA SSD',
       optional: true,
     });
