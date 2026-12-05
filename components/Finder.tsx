@@ -270,7 +270,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                   <dl className="kv">
                     <div><dt>CPUs</dt><dd>{m.cpuList.map((c) => c.name.replace(/^(Core|Ryzen \d PRO) /, "")).join(", ")}</dd></div>
                     <div><dt>NVMe / 2.5&quot;</dt><dd>{m.storage.m2Nvme} / {m.storage.sata25}</dd></div>
-                    <div><dt>Max RAM</dt><dd>{m.ram.maxOfficialGB} GB official</dd></div>
+                    <div><dt>Max RAM</dt><dd>{m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB official`}</dd></div>
                     <div><dt>Expansion</dt><dd>{m.pcieSlot === "none" ? (m.extraNicOption ? "Flex IO" : "None") : "PCIe"}</dd></div>
                   </dl>
                   <div className="btn-row card__actions">

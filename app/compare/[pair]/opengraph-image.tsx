@@ -21,7 +21,7 @@ export default async function OG({ params }: { params: Promise<{ pair: string }>
   const a = c && getView(c.a);
   const b = c && getView(c.b);
   const rows = a && b ? [
-    row("Max RAM", `${a.ram.maxOfficialGB} GB ${a.ram.type}`, `${b.ram.maxOfficialGB} GB ${b.ram.type}`),
+    row("Max RAM", `${a.ram.capacityDisagreement ? "Verify" : `${a.ram.maxOfficialGB} GB`} ${a.ram.type}`, `${b.ram.capacityDisagreement ? "Verify" : `${b.ram.maxOfficialGB} GB`} ${b.ram.type}`),
     row("NVMe + 2.5\"", `${a.storage.m2Nvme} + ${a.storage.sata25}`, `${b.storage.m2Nvme} + ${b.storage.sata25}`),
     row("PCIe", a.pcieSlot === "none" ? "No" : "Yes", b.pcieSlot === "none" ? "No" : "Yes"),
     row("Top CPU threads", String(a.maxThreads), String(b.maxThreads)),

@@ -10,7 +10,7 @@ const ROWS: [string, (m: ModelView) => string][] = [
   ["Most threads", (m) => String(m.maxThreads)],
   ["Chipset", (m) => m.chipset ?? "Not listed"],
   ["Memory type", (m) => `${m.ram.type}${m.ram.speedByCpu ? ` (${m.ram.speedByCpu})` : `-${m.ram.speedMTs}`}`],
-  ["Max RAM (official)", (m) => `${m.ram.maxOfficialGB} GB`],
+  ["Max RAM (official)", (m) => `${m.ram.maxOfficialGB} GB${m.ram.capacityDisagreement ? ` in service guide; ${m.ram.capacityDisagreement.otherGB} GB in datasheet` : ""}`],
   ["M.2 NVMe slots", (m) => String(m.storage.m2Nvme)],
   ['2.5" bays', (m) => String(m.storage.sata25)],
   ["PCIe expansion", (m) => m.internalNicNote ? "PCIe (select graphics or Ethernet options)" : pcieLabel(m.pcieSlot)],
@@ -73,7 +73,7 @@ export function differences(a: ModelView, b: ModelView): string[] {
       ? `${yes.shortName} has a recorded internal option for a second network port (${yes.extraNicOption}); ${no.shortName} has no internal Ethernet option documented here.`
       : `${yes.shortName} has a built-in path to a second network port (${yes.extraNicOption}); on ${no.shortName} you would need a USB adapter.`);
   }
-  if (a.ram.maxOfficialGB !== b.ram.maxOfficialGB) {
+  if (!a.ram.capacityDisagreement && !b.ram.capacityDisagreement && a.ram.maxOfficialGB !== b.ram.maxOfficialGB) {
     const [more, less] = a.ram.maxOfficialGB > b.ram.maxOfficialGB ? [a, b] : [b, a];
     out.push(`${more.shortName} officially supports ${more.ram.maxOfficialGB} GB of RAM versus ${less.ram.maxOfficialGB} GB, useful if you plan several VMs.`);
   }

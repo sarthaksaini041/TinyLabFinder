@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? "Check Dell OptiPlex 3080 Micro CPU options, DDR4 RAM upgrades, M.2 NVMe storage and the 2.5-inch bay. See what to check before buying one used."
     : isM75qGen2 ? "Check the M75q Gen 2 Tiny’s 64 GB DDR4 ceiling, single M.2 NVMe slot, Lenovo-listed 2242 and 2280 SSDs, and optional 2.5-inch drive."
     : isM90qGen1 ? "Check the M90q Gen 1 Tiny’s two M.2 NVMe SSD slots, 64 GB DDR4 ceiling, and PCIe riser trade-off before buying one used."
+    : m.ram.capacityDisagreement ? `Check ${m.name} SSD sizes, 2.5-inch drive options and HP’s conflicting ${m.ram.maxOfficialGB} GB and ${m.ram.capacityDisagreement.otherGB} GB RAM specifications before buying used.`
     : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
   return {
     title,
@@ -86,7 +87,7 @@ export default async function ModelPage({ params }: Props) {
       name: m.name,
       brand: { "@type": "Brand", name: m.brand },
       category: "Mini PC / small form factor desktop",
-      description: `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe, ${m.storage.sata25}× 2.5" SATA, up to ${m.ram.maxOfficialGB} GB ${m.ram.type} (official).`,
+      description: m.ram.capacityDisagreement ? `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe. HP sources disagree on maximum RAM.` : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe, ${m.storage.sata25}× 2.5" SATA, up to ${m.ram.maxOfficialGB} GB ${m.ram.type} (official).`,
       ...(image ? { image: [image.imageUrl] } : {}),
       offers: { "@type": "AggregateOffer", priceCurrency: price.currency, lowPrice: price.min, offerCount: price.n, availability: "https://schema.org/InStock", itemCondition: "https://schema.org/UsedCondition" },
     }] : []),
@@ -108,8 +109,7 @@ export default async function ModelPage({ params }: Props) {
           <h1>{m.name}</h1>
           <p className="lede">
             A {m.released} {m.family} {m.chipset ? `on the ${m.chipset} chipset ` : ""}with {m.storage.m2Nvme} M.2 NVMe{" "}
-            {m.storage.m2Nvme === 1 ? "slot" : "slots"}, {m.storage.sata25} 2.5&quot; bay and up to {m.ram.maxOfficialGB} GB of
-            RAM (official).{" "}
+            {m.storage.m2Nvme === 1 ? "slot" : "slots"}, {m.storage.sata25} 2.5&quot; {m.storage.sataConfigNote ? "bay on supported configurations" : "bay"}{m.ram.capacityDisagreement ? ". HP’s published RAM limits disagree; check the exact unit." : ` and up to ${m.ram.maxOfficialGB} GB of RAM (official).`}{" "}
             {m.internalNicNote ? "Dell lists optional Ethernet and graphics configurations; verify the exact used unit." : onlyGraphicsExpansionDocumented(m) ? "Dell documents a graphics-card option; other PCIe cards are not verified." : m.pcieSlot !== "none" ? "It can take a PCIe card, which is rare in this size." : m.extraNicOption ? "It has a vendor slot for a second network port." : "It has no internal expansion slot."}
           </p>
           <p style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
@@ -247,7 +247,7 @@ export default async function ModelPage({ params }: Props) {
               <li key={a.slug} className="card">
                 <Link href={`/models/${a.slug}`} className="card__title">{a.name}</Link>
                 <span className="small muted">
-                  {a.storage.m2Nvme}× NVMe · {a.ram.maxOfficialGB} GB max · {a.pcieSlot === "none" ? "no PCIe" : "PCIe"} · {VERDICT_TEXT[a.verdict]}
+                  {a.storage.m2Nvme}× NVMe · {a.ram.capacityDisagreement ? "Verify RAM limit" : `${a.ram.maxOfficialGB} GB max`} · {a.pcieSlot === "none" ? "no PCIe" : "PCIe"} · {VERDICT_TEXT[a.verdict]}
                 </span>
               </li>
             ))}

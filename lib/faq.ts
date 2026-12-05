@@ -10,11 +10,11 @@ export function modelFaqs(m: ModelView): Faq[] {
   const unofficial64 = m.ram.maxOfficialGB < 64 && m.notes.find((n) => /64 GB/.test(n));
   f.push({
     q: `How much RAM does the ${m.shortName} support?`,
-    a: `${m.brand}'s official maximum is ${m.ram.maxOfficialGB} GB across ${m.ram.slots} ${m.ram.type} SODIMM slots${m.ram.speedByCpu ? `. Dell lists ${m.ram.speedByCpu}` : ` at up to ${m.ram.speedMTs} MT/s`}.${unofficial64 ? ` ${unofficial64}` : ""}`,
+    a: m.ram.capacityDisagreement?.details ?? `${m.brand}'s official maximum is ${m.ram.maxOfficialGB} GB across ${m.ram.slots} ${m.ram.type} SODIMM slots${m.ram.speedByCpu ? `. Dell lists ${m.ram.speedByCpu}` : ` at up to ${m.ram.speedMTs} MT/s`}.${unofficial64 ? ` ${unofficial64}` : ""}`,
   });
   f.push({
     q: `How many NVMe SSDs can the ${m.shortName} hold?`,
-    a: `${m.storage.m2Nvme} M.2 NVMe ${m.storage.m2Nvme === 1 ? "slot" : "slots"} for storage plus ${m.storage.sata25} 2.5" SATA ${m.storage.sata25 === 1 ? "bay" : "bays"}, so up to ${m.totalDrives} internal drives.`,
+    a: `${m.storage.m2Nvme} M.2 NVMe ${m.storage.m2Nvme === 1 ? "slot" : "slots"} for storage plus ${m.storage.sata25} 2.5" SATA ${m.storage.sata25 === 1 ? "bay" : "bays"}, so up to ${m.totalDrives} internal drives.${m.storage.sataConfigNote ? " " + m.storage.sataConfigNote : ""}`,
   });
   f.push({
     q: `Does the ${m.shortName} have a PCIe slot?`,
