@@ -52,6 +52,9 @@ export default async function UseCasePage({ params }: Props) {
           {u.slug === "best-mini-pc-for-plex-4k" && (
             <p className="small">Before buying for 4K, <Link href="/guides/jellyfin-direct-play-vs-transcoding">check whether Jellyfin is converting the video</Link>. Direct Play, a container remux, or audio-only conversion does not require hardware video transcoding.</p>
           )}
+          {u.slug === "low-power-mini-pc-home-server" && (
+            <p className="small">Planning a purchase? <Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs using your own measurements</Link>.</p>
+          )}
           <ModelTable models={list} cols={["released", "gen", "why"]} why={u.why} caption={u.title} />
           {u.slug === "mini-pcs-with-pcie-slot" && (
             <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />

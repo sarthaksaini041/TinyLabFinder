@@ -305,8 +305,11 @@ export const MODELS: Model[] = [
       sourceUrl: "https://www.dell.com/en-in/shop/dell-65w-45mm-ac-adapter/apd/450-ajwr/pc-accessories",
     },
     idleW: null, confidence: "high", searchAliases: ["3080 micro", "optiplex 3080"],
-    notes: ["A common beginner pick in 2026: 10th-gen i5 with Hyper-Threading at a low used price."],
-    sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual40950501-optiplex-3080-micro-setup-and-specifications.pdf?language=en-us" }],
+    notes: ["If a listing says XCTO or BTX, do not use that label to assume the CPU, memory or SSD included. Ask for a recent BIOS or system information photo. Dell can show the original configuration from the Service Tag, but a refurbisher may have changed the parts."],
+    sources: [
+      { label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual40950501-optiplex-3080-micro-setup-and-specifications.pdf?language=en-us" },
+      { label: "Dell: check the original configuration using the Service Tag", url: "https://www.dell.com/support/kbdoc/en-in/000149095/checking-hardware-configuration-driver-install?lang=en" },
+    ],
   }),
   m({
     slug: "dell-optiplex-7080-micro",

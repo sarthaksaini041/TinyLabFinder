@@ -1,16 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { POWER_INPUT_LIMITS, powerCost, readPowerInput } from "../lib/power-cost";
+import { averageMeterWatts, POWER_INPUT_LIMITS, powerCost, readPowerInput } from "../lib/power-cost";
 
-type Schedule = { watts: string; hours: string };
-const initial: Schedule = { watts: "", hours: "24" };
+type Schedule = { mode: "watts" | "meter"; watts: string; hours: string; meterKwh: string; measuredHours: string };
+const initial: Schedule = { mode: "watts", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
+const labels = { watts: "Average wall power (W)", hours: "Hours running per day", meterKwh: "Energy used during measurement (kWh)", measuredHours: "Measurement duration (hours)" } as const;
 const energy = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const money = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const amount = (v: number, f: Intl.NumberFormat) => v > 0 && v < 0.01 ? "<0.01" : f.format(v);
 
+function readMeter(schedule: Schedule) {
+  const kwh = readPowerInput(schedule.meterKwh, POWER_INPUT_LIMITS.meterKwh);
+  const duration = readPowerInput(schedule.measuredHours, POWER_INPUT_LIMITS.measuredHours);
+  return { watts: kwh === null || duration === null ? null : averageMeterWatts(kwh, duration), kwh, duration };
+}
+
 function readSchedule(schedule: Schedule, tariff: number | null) {
-  const watts = readPowerInput(schedule.watts, POWER_INPUT_LIMITS.watts);
+  const watts = schedule.mode === "meter" ? readMeter(schedule).watts : readPowerInput(schedule.watts, POWER_INPUT_LIMITS.watts);
   const hours = readPowerInput(schedule.hours, POWER_INPUT_LIMITS.hours);
   return watts !== null && hours !== null ? powerCost(watts, hours, tariff) : null;
 }
@@ -27,24 +34,43 @@ export function PowerCostCalculator() {
   return (
     <section className="panel" id="power-cost" aria-labelledby="power-cost-title">
       <h2 id="power-cost-title" style={{ marginTop: 0 }}>Mini PC electricity cost calculator</h2>
-      <p className="small">Enter measured average wall watts while the setup runs. Compare two PCs, or one PC on two schedules. For an always-on server, leave hours at 24.</p>
+      <p className="small">Compare two PCs or two schedules. Enter average wall watts directly or use the energy recorded by a plug-in meter. For an always-on server, leave hours at 24.</p>
       <div className="two-col">
         {([{ name: "A", state: a, set: setA }, { name: "B", state: b, set: setB }] as const).map(({ name, state, set }) => (
           <fieldset className="field" key={name}>
             <legend>Setup {name}{name === "B" ? " (optional)" : ""}</legend>
-            {(["watts", "hours"] as const).map((key) => {
+            <div className="field">
+              <label htmlFor={`power-${name}-mode`}>Measurement type</label>
+              <select id={`power-${name}-mode`} value={state.mode} onChange={(e) => {
+                const mode = e.currentTarget.value === "meter" ? "meter" : "watts";
+                set((prev) => ({ ...prev, mode }));
+              }}>
+                <option value="watts">Average wall watts</option>
+                <option value="meter">Meter energy and duration</option>
+              </select>
+            </div>
+            {(state.mode === "meter" ? (["meterKwh", "measuredHours", "hours"] as const) : (["watts", "hours"] as const)).map((key) => {
               const id = `power-${name}-${key}`;
-              const invalid = state[key].trim() !== "" && readPowerInput(state[key], POWER_INPUT_LIMITS[key]) === null;
+              const input = readPowerInput(state[key], POWER_INPUT_LIMITS[key]);
+              const invalid = state[key].trim() !== "" && (input === null || (key === "measuredHours" && input === 0));
               return (
                 <div className="field" key={key}>
-                  <label htmlFor={id}>{key === "watts" ? "Average wall power (W)" : "Hours running per day"}</label>
+                  <label htmlFor={id}>{labels[key]}</label>
                   <input id={id} type="text" inputMode="decimal" maxLength={32} value={state[key]}
                     aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
                     onChange={(e) => { const value = e.currentTarget.value; set((prev) => ({ ...prev, [key]: value })); }} />
-                  {invalid && <span className="small" id={`${id}-error`}>Enter a number from 0 to {POWER_INPUT_LIMITS[key].toLocaleString("en")}.</span>}
+                  {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8,760." : `Enter a number from 0 to ${POWER_INPUT_LIMITS[key].toLocaleString("en")}.`}</span>}
                 </div>
               );
             })}
+            {state.mode === "meter" && (() => {
+              const meter = readMeter(state);
+              if (meter.watts !== null) return <p className="small" role="status">Meter average: <strong>{amount(meter.watts, energy)} W</strong></p>;
+              if (meter.kwh !== null && meter.duration !== null && meter.duration > 0) {
+                return <p className="small" role="status">These readings imply more than 10,000 W. Check the units and duration.</p>;
+              }
+              return <p className="small muted">Enter kWh used during the interval, not the meter’s lifetime total.</p>;
+            })()}
           </fieldset>
         ))}
       </div>
@@ -56,7 +82,7 @@ export function PowerCostCalculator() {
         <span className="small muted" id="power-tariff-note">{invalidRate ? "Enter a rate from 0 to 10,000." : "Use your bill’s per-kWh rate in your own currency. Leave blank for energy only."}</span>
       </div>
       <div className="small" role="status">
-        {!results.some(Boolean) ? <p>Add the measured watts and hours for at least one setup.</p> : (
+        {!results.some(Boolean) ? <p>Enter a power measurement and daily hours for at least one setup.</p> : (
           <>
             {results.map((result, i) => result && <p key={i}>
               <strong>Setup {i === 0 ? "A" : "B"}:</strong>{" "}
@@ -72,7 +98,7 @@ export function PowerCostCalculator() {
           </>
         )}
       </div>
-      <p className="small muted">Monthly numbers average the yearly estimate. This excludes fixed charges and any power drawn during hours counted as off. For a full-day kWh meter reading, use that reading × 1000 ÷ 24 as average watts and enter 24 hours to include standby.</p>
+      <p className="small muted">Monthly numbers average the yearly estimate. This excludes fixed charges and any power drawn during hours counted as off. If a full-day meter reading includes standby, enter its duration and use 24 daily hours so standby stays in the estimate.</p>
     </section>
   );
 }
