@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { measuredIdle } from "../../../lib/catalog";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../components/Breadcrumbs";
 import { ModelTable } from "../../../components/ModelTable";
@@ -55,7 +56,10 @@ export default async function UseCasePage({ params }: Props) {
           {u.slug === "low-power-mini-pc-home-server" && (
             <p className="small">Planning a purchase? <Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs using your own measurements</Link>.</p>
           )}
-          <ModelTable models={list} cols={["released", "gen", "why"]} why={u.why} caption={u.title} />
+          <ModelTable models={list} cols={["released", "gen", "why"]} why={u.slug === "low-power-mini-pc-home-server" ? (m) => {
+            const reading = measuredIdle(m, 15);
+            return reading ? <>{reading.label} idle · {reading.config} · <a href={reading.source.url} aria-label={`Original wall-meter test for ${m.name}`}>Original test</a></> : "No qualifying measurement";
+          } : u.why} caption={u.title} />
           {u.slug === "mini-pcs-with-pcie-slot" && (
             <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />
           )}

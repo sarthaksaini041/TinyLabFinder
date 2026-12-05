@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { genRange, networkingLabel, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "../lib/catalog";
 
 export type Col = "gen" | "ram" | "ramType" | "nvme" | "drives" | "pcie" | "network" | "vpro" | "released" | "why";
@@ -8,7 +9,7 @@ const HEAD: Record<Col, string> = {
   pcie: "PCIe", network: "Faster networking", vpro: "vPro", released: "Year", why: "Why it matches",
 };
 
-function cell(m: ModelView, c: Col, why?: (m: ModelView) => string): string {
+function cell(m: ModelView, c: Col, why?: (m: ModelView) => ReactNode): ReactNode {
   switch (c) {
     case "gen": return genRange(m);
     case "ram": return `${m.ram.maxOfficialGB} GB`;
@@ -24,7 +25,7 @@ function cell(m: ModelView, c: Col, why?: (m: ModelView) => string): string {
 }
 
 /** Data-driven table of models for guides and use-case pages. */
-export function ModelTable({ models, cols, why, caption }: { models: ModelView[]; cols: Col[]; why?: (m: ModelView) => string; caption?: string }) {
+export function ModelTable({ models, cols, why, caption }: { models: ModelView[]; cols: Col[]; why?: (m: ModelView) => ReactNode; caption?: string }) {
   return (
     <div className="table-scroll panel" tabIndex={caption ? 0 : undefined} role={caption ? "region" : undefined} aria-label={caption} style={{ padding: 0 }}>
       <table className="grid-table">
