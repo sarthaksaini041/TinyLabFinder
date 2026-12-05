@@ -43,11 +43,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? "Dell OptiPlex 3080 Micro Specs & RAM / SSD Upgrades"
     : isM75qGen2 ? "Lenovo ThinkCentre M75q Gen 2 Tiny: RAM & SSD Upgrades"
     : isM90qGen1 ? "Lenovo ThinkCentre M90q Gen 1 Tiny: Dual NVMe & PCIe Riser"
+    : m.slug === "dell-optiplex-3070-micro" ? "Dell OptiPlex 3070 Micro: RAM & SSD Upgrades"
+    : m.slug === "dell-optiplex-7080-micro" ? "Dell OptiPlex 7080 Micro: Dual NVMe & RAM Specs"
+    : m.slug === "hp-elitedesk-800-g5-mini" ? "HP EliteDesk 800 G5 Mini: RAM & Dual NVMe"
     : `${m.shortName} specs, used price & upgrades: RAM, NVMe, PCIe`;
   const description = isOptiPlex3080Micro
     ? "Check Dell OptiPlex 3080 Micro CPU options, DDR4 RAM upgrades, M.2 NVMe storage and the 2.5-inch bay. See what to check before buying one used."
     : isM75qGen2 ? "Check the M75q Gen 2 Tiny’s 64 GB DDR4 ceiling, single M.2 NVMe slot, Lenovo-listed 2242 and 2280 SSDs, and optional 2.5-inch drive."
     : isM90qGen1 ? "Check the M90q Gen 1 Tiny’s two M.2 NVMe SSD slots, 64 GB DDR4 ceiling, and PCIe riser trade-off before buying one used."
+    : m.slug === "dell-optiplex-3070-micro" ? "See the OptiPlex 3070 Micro’s 32 GB official RAM limit, single M.2 SSD slot and 2.5-inch bay. Check the used configuration before buying."
+    : m.slug === "dell-optiplex-7080-micro" ? "Check the OptiPlex 7080 Micro’s two M.2 NVMe slots and CPU-dependent RAM speeds. Graphics and a second Ethernet port were options on select units."
     : m.ram.capacityDisagreement ? `Check ${m.name} SSD sizes, 2.5-inch drive options and HP’s conflicting ${m.ram.maxOfficialGB} GB and ${m.ram.capacityDisagreement.otherGB} GB RAM specifications before buying used.`
     : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
   return {
