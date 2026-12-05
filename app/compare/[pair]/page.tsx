@@ -75,7 +75,7 @@ export default async function PairPage({ params }: Props) {
               <div key={m.slug} className="panel">
                 <h3 style={{ marginTop: 0 }}><Link href={`/models/${m.slug}`}>{m.shortName}</Link></h3>
                 {uses.length ? <ul className="chips">{uses.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul> : <p className="small muted">Meets none of our use-case criteria on its own; best as a light single-purpose server.</p>}
-                <p className="small">Upgrades: {m.ram.slots}× {m.ram.speedByCpu ? `${m.ram.type} SODIMM, CPU-dependent speed (see table)` : `${m.ram.type}-${m.ram.speedMTs} SODIMM`} (max {m.ram.maxOfficialGB} GB official), {nvmeStorageLabel(m.storage)}{m.storage.sata25 ? ` + ${m.storage.sata25}× 2.5" SATA` : ""}{m.extraNicOption ? `, ${m.extraNicOption}` : ""}.</p>
+                <p className="small">Upgrades: {m.ram.slots}× {m.ram.speedByCpu ? `${m.ram.type} SODIMM, CPU-dependent speed (see table)` : `${m.ram.type}-${m.ram.speedMTs} SODIMM`} ({m.ram.capacityDisagreement ? "HP sources disagree on maximum RAM; see table" : `max ${m.ram.maxOfficialGB} GB official`}), {nvmeStorageLabel(m.storage)}{m.storage.sata25 ? ` + ${m.storage.sata25}× 2.5" SATA` : ""}{m.extraNicOption ? `, ${m.extraNicOption}` : ""}.</p>
                 <ComparisonListingLinks model={m} />
                 <p className="small" style={{ marginBottom: 0 }}><Link href={`/models/${m.slug}#buying-checks`}>Buying checks</Link></p>
               </div>

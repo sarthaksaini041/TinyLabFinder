@@ -53,7 +53,7 @@ export interface Model {
   pageUpdated?: string;
   chipset: string | null;
   cpus: string[]; // ids from data/cpus.ts (common configurations, not exhaustive)
-  ram: { slots: number; type: "DDR4" | "DDR5"; maxOfficialGB: number; speedMTs: number; speedByCpu?: string };
+  ram: { slots: number; type: "DDR4" | "DDR5"; maxOfficialGB: number; speedMTs: number; speedByCpu?: string; capacityDisagreement?: { otherGB: number; details: string } };
   storage: {
     m2Nvme: number;
     sata25: number;
@@ -403,7 +403,13 @@ export const MODELS: Model[] = [
     brand: "HP", family: "EliteDesk Mini", name: "HP EliteDesk 800 G5 Mini", shortName: "EliteDesk 800 G5 Mini",
     released: 2019, chipset: "Q370",
     cpus: ["i5-9500t", "i7-9700t"],
-    ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
+    ram: {
+      slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666,
+      capacityDisagreement: {
+        otherGB: 64,
+        details: "HP’s 2019 service guide lists 32 GB (2 × 16 GB). Its Desktop Mini datasheet lists up to 64 GB. The sources do not establish support for every configuration. Check the exact HP product number before buying a 2 × 32 GB kit.",
+      },
+    },
     storage: {
       m2Nvme: 2, sata25: 1, m2FormFactors: [2230, 2280],
       wifiM2: "Separate 2230 slot for Wi-Fi, not a third SSD slot.",
@@ -411,10 +417,10 @@ export const MODELS: Model[] = [
     }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: "HP Flex IO module", vpro: "some-skus", psuW: [65, 90],
     idleW: null, confidence: "check", searchAliases: ["800 g5 mini", "elitedesk g5"],
-    notes: ["HP's official maximum is 32 GB; owners commonly report 64 GB working.", "HP documents two 2230/2280 M.2 storage slots. If buying a short 2230 drive, check that the used unit includes the correct mounting hardware."],
+    notes: ["HP documents two 2230/2280 M.2 storage slots. If buying a short 2230 drive, check that the used unit includes the correct mounting hardware."],
     sources: [
       { label: "HP Maintenance and Service Guide", url: "https://h10032.www1.hp.com/ctg/Manual/c06439994.pdf" },
-      { label: "HP EliteDesk 800 G5 Desktop Mini datasheet (storage slots)", url: "https://h20195.www2.hp.com/v2/getpdf.aspx/4AA7-5436EEAP.pdf#page=2" },
+      { label: "HP EliteDesk 800 G5 Desktop Mini datasheet (memory and storage)", url: "https://h20195.www2.hp.com/v2/getpdf.aspx/4AA7-5436EEAP.pdf#page=2" },
     ],
   }),
   m({

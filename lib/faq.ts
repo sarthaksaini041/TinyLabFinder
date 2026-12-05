@@ -10,7 +10,7 @@ export function modelFaqs(m: ModelView): Faq[] {
   const unofficial64 = m.ram.maxOfficialGB < 64 && m.notes.find((n) => /64 GB/.test(n));
   f.push({
     q: `How much RAM does the ${m.shortName} support?`,
-    a: `${m.brand}'s official maximum is ${m.ram.maxOfficialGB} GB across ${m.ram.slots} ${m.ram.type} SODIMM slots${m.ram.speedByCpu ? `. Dell lists ${m.ram.speedByCpu}` : ` at up to ${m.ram.speedMTs} MT/s`}.${unofficial64 ? ` ${unofficial64}` : ""}`,
+    a: m.ram.capacityDisagreement?.details ?? `${m.brand}'s official maximum is ${m.ram.maxOfficialGB} GB across ${m.ram.slots} ${m.ram.type} SODIMM slots${m.ram.speedByCpu ? `. Dell lists ${m.ram.speedByCpu}` : ` at up to ${m.ram.speedMTs} MT/s`}.${unofficial64 ? ` ${unofficial64}` : ""}`,
   });
   f.push({
     q: `How many NVMe SSDs can the ${m.shortName} hold?`,
