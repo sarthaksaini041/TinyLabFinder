@@ -50,7 +50,16 @@ export function buildList(m: Model): BuildItem[] {
     });
   }
   const tenGbe = (m.lanUpgrades ?? []).find((u) => u.speed === "10GbE");
-  if (tenGbe) {
+  if (m.internalNicNote) {
+    items.push({
+      id: "nic",
+      label: "Optional Dell second Ethernet card",
+      spec: "Dell-listed second GbE or 5/2.5GbE PCIe x1 card with the matching riser and bracket, only on select configurations",
+      compatibility: m.internalNicNote.checks,
+      keywords: "",
+      optional: true,
+    });
+  } else if (tenGbe) {
     items.push({
       id: "nic",
       label: "10GbE network card + riser",
@@ -93,4 +102,4 @@ export function buildList(m: Model): BuildItem[] {
   return items;
 }
 
-export const itemLink = (item: BuildItem): string | null => amazonSearchUrl(item.keywords);
+export const itemLink = (item: BuildItem): string | null => item.keywords ? amazonSearchUrl(item.keywords) : null;

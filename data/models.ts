@@ -67,6 +67,7 @@ export interface Model {
   pcieSlot: "none" | "riser-x8" | "riser" | "gpu-option";
   pcieNote?: { note: string; sourceUrl: string };
   nic: string | null; // onboard Ethernet chip
+  internalNicNote?: { checks: string; specUrl: string; serviceUrl: string };
   extraNicOption: string | null; // known internal second-Ethernet route; not a generic slot
   vpro: "some-skus" | "no" | null;
   psuW: number[] | null;
@@ -329,10 +330,16 @@ export const MODELS: Model[] = [
       },
     }, pcieSlot: "gpu-option",
     pcieNote: {
-      note: "Half-height PCIe Gen3 x8. Dell documents the slot for discrete graphics; a factory graphics card uses this connector. Ask for an inside photo before buying an expansion card.",
+      note: "Half-height PCIe Gen3 x8. Dell documents specific graphics and Ethernet configurations. The connector does not guarantee fit, bracket, cooling or power for arbitrary cards.",
       sourceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-graphics-card?guid=guid-e4143e8e-bbd6-4a47-b8c9-cb00cd29b3ff&lang=en-us",
     },
-    nic: "Intel I219-LM", extraNicOption: null, vpro: "some-skus", psuW: [90, 130, 180],
+    nic: "Intel I219-LM", extraNicOption: "Dell lists optional second GbE or 5/2.5GbE Ethernet on select configurations", vpro: "some-skus", psuW: [90, 130, 180],
+    internalNicNote: {
+      checks: "Check a rear photo for a second RJ45 jack, then confirm the installed card and Dell riser/bracket. The Service Tag shows original configuration, not what a refurbishment may have changed.",
+      specUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/add-in-cards?guid=guid-7b487717-fa50-460f-911e-bcd9c20cfe60&lang=en-us",
+      serviceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_sm/installing-the-network-interface-card?guid=guid-b694f38f-806a-4f2c-ba17-a60c04f4e373&lang=en-us",
+    },
+    lanUpgrades: [{ speed: "2.5GbE", via: "Dell-listed 5/2.5GbE PCIe x1 add-in card on select configurations", basis: "official" }],
     idleW: null, confidence: "high", searchAliases: ["7080 micro", "optiplex 7080"],
     adapterNote: {
       note: "Dell lists 90 W or 130 W (4.5 × 2.9 mm) for 35 W CPUs, and 180 W (7.4 × 5.1 mm) for 65 W CPU configurations with discrete graphics. Match the adapter to the exact unit.",
