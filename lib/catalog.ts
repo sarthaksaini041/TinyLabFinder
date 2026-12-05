@@ -76,10 +76,10 @@ export function genRange(v: ModelView): string {
 }
 
 /** Lowest sourced idle reading, or null. Never estimated. */
-export function measuredIdle(m: Model): { idleW: number; label: string; source: { label: string; url: string } } | null {
-  const recs = [...(m.power ?? [])].sort((a, b) => a.idleW - b.idleW);
+export function measuredIdle(m: Model, maxWatts = Infinity): { idleW: number; label: string; config: string; source: { label: string; url: string } } | null {
+  const recs = (m.power ?? []).filter((r) => (r.idleMaxW ?? r.idleW) <= maxWatts).sort((a, b) => a.idleW - b.idleW);
   const r = recs[0];
-  return r ? { idleW: r.idleW, label: r.idleMaxW ? `${r.idleW}–${r.idleMaxW} W` : `about ${r.idleW} W`, source: r.source } : null;
+  return r ? { idleW: r.idleW, label: r.idleMaxW ? `${r.idleW}–${r.idleMaxW} W` : `about ${r.idleW} W`, config: r.config, source: r.source } : null;
 }
 
 /** A recorded internal Ethernet option, not merely a physical PCIe connector. */
@@ -104,7 +104,7 @@ export function networkingLabel(m: Model): string {
 
 export function idleLabel(m: Model): string {
   const r = measuredIdle(m);
-  return r ? `${r.label} at the wall (${r.source.label.replace(/:.*/, "")}, ${m.power?.[0]?.config})` : "Not measured yet";
+  return r ? `${r.label} at the wall (${r.source.label.replace(/:.*/, "")}, ${r.config})` : "Not measured yet";
 }
 
 /** The newest CPU option sold in the chassis (highest generation, then most threads). */
