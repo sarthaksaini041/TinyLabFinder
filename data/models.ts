@@ -53,7 +53,7 @@ export interface Model {
   pageUpdated?: string;
   chipset: string | null;
   cpus: string[]; // ids from data/cpus.ts (common configurations, not exhaustive)
-  ram: { slots: number; type: "DDR4" | "DDR5"; maxOfficialGB: number; speedMTs: number };
+  ram: { slots: number; type: "DDR4" | "DDR5"; maxOfficialGB: number; speedMTs: number; speedByCpu?: string };
   storage: {
     m2Nvme: number;
     sata25: number;
@@ -319,7 +319,7 @@ export const MODELS: Model[] = [
     brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 7080 Micro", shortName: "OptiPlex 7080 Micro",
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
-    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933, speedByCpu: "2666 MT/s with Pentium/Core i3/i5; 2933 MT/s with Core i7/i9 (2666 MT/s in Brazil)" },
     storage: {
       m2Nvme: 2, sata25: 1,
       m2Layout: "one 2230/2280 slot and one 2280-only slot",
@@ -346,7 +346,10 @@ export const MODELS: Model[] = [
       sourceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/power-adapter?guid=guid-01262469-b09d-48e0-8ab4-fdbeee523023&lang=en-us",
     },
     notes: [],
-    sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/topics/pdf/optiplex-7080-desktop_owners-manual2_en-us.pdf" }],
+    sources: [
+      { label: "Dell Setup and Specifications", url: "https://dl.dell.com/topics/pdf/optiplex-7080-desktop_owners-manual2_en-us.pdf" },
+      { label: "Dell 7080 Micro memory specifications", url: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/memory?guid=guid-f806e6f5-3400-4366-90f0-4ca5c3361116&lang=en-us" },
+    ],
   }),
 
   // ---------------- HP EliteDesk / ProDesk Mini ----------------

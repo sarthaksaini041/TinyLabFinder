@@ -13,7 +13,7 @@ function cell(m: ModelView, c: Col, why?: (m: ModelView) => ReactNode): ReactNod
   switch (c) {
     case "gen": return genRange(m);
     case "ram": return `${m.ram.maxOfficialGB} GB`;
-    case "ramType": return `${m.ram.slots}× ${m.ram.type}-${m.ram.speedMTs}`;
+    case "ramType": return `${m.ram.slots}× ${m.ram.type}${m.ram.speedByCpu ? " (speed varies by CPU)" : `-${m.ram.speedMTs}`}`;
     case "nvme": return String(m.storage.m2Nvme);
     case "drives": return `${m.storage.m2Nvme} + ${m.storage.sata25}`;
     case "pcie": return pcieLabel(m.pcieSlot);
