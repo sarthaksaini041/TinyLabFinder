@@ -34,17 +34,15 @@ export const GUIDES: Guide[] = [
   {
     slug: "quick-sync-generations-plex-jellyfin",
     category: "workloads",
-    title: "Which used mini PCs can transcode 4K for Plex and Jellyfin?",
-    description: "Check the exact CPU in a used mini PC listing for hardware 10-bit HEVC, AV1 and H.264 support, and verify what Plex or Jellyfin actually plays.",
+    title: "Plex and Jellyfin: check 4K codec support by mini PC CPU",
+    description: "Check whether a used mini PC CPU can decode 10-bit HEVC or AV1 and encode H.264 in hardware. Verify playback separately in Plex or Jellyfin.",
     updated: "2026-12-04",
     models: (m) => m.vendor === "Intel",
     related: [{ href: "/guides/jellyfin-direct-play-vs-transcoding", label: "Diagnose Direct Play and transcoding in Jellyfin" }, { href: "/best/best-mini-pc-for-plex-4k", label: "Best used mini PCs for Plex 4K" }, { href: "/best/mini-pcs-with-av1-decode", label: "Mini PCs with AV1 decode" }, { href: "/?media=av1", label: "Filter the finder for AV1 decode" }],
     body: () => (
       <>
         <p>
-          The CPU generation decides what a used mini PC can transcode, not the brand or the chassis. The video engine
-          inside the processor&apos;s integrated graphics does the work. The key question is whether it can decode the
-          formats in your library in hardware.
+          The exact CPU’s integrated graphics determines which source codecs it can decode in hardware and which output codecs it can encode. Hardware codec support by itself does not guarantee smooth 4K transcoding or a number of simultaneous streams.
         </p>
         <MediaCheck models={CATALOG.map(({ slug, name, cpus }) => ({ slug, name, cpus }))} />
         <MediaTable families={["intel-gen9", "intel-gen9.5", "intel-xe", "amd-vcn1", "amd-vcn2"]} />
@@ -53,7 +51,7 @@ export const GUIDES: Guide[] = [
           <li><strong>6th gen (Skylake), e.g. i5-6500T:</strong> fine for 1080p H.264. It cannot fully decode 10-bit HEVC in hardware, which is what most 4K HDR files use, so a server that has to convert those may decode on the CPU. Direct Play does not depend on the server’s video engine.</li>
           <li><strong>7th–10th gen (Kaby Lake to Comet Lake), e.g. i5-8500T, i5-10500T:</strong> hardware-decode 10-bit HEVC and VP9. This is the sweet spot on price in used 1-litre PCs. No AV1 decode.</li>
           <li><strong>11th gen and newer, e.g. i5-11500T, i5-12500T:</strong> add AV1 decode. That adds hardware decoding for AV1 sources; the listed Intel Xe families do not hardware-encode AV1.</li>
-          <li><strong>AMD Ryzen PRO APUs:</strong> they work with Jellyfin via VA-API, but encoder quality and media-server support are behind Intel Quick Sync. Buy AMD for CPU cores, not for transcoding.</li>
+          <li><strong>AMD Ryzen PRO APUs:</strong> Jellyfin documents <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/amd/">VA-API and AMF setup for supported AMD hardware</a>. Codec and acceleration support depend on the GPU, generation, OS and driver.</li>
         </ul>
         <h2>Check what the server is doing first</h2>
         <dl>
