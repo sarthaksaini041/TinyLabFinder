@@ -16,6 +16,7 @@ const UPDATED = "2026-09-25";
 export const NEW_GUIDES: Guide[] = [
   {
     slug: "do-mini-pcs-support-64gb-ram",
+    published: "2026-09-25",
     category: "upgrades",
     title: "Do Lenovo Tiny, OptiPlex Micro and EliteDesk Mini PCs support 64 GB of RAM?",
     description: "Official RAM limits for every used ThinkCentre Tiny, OptiPlex Micro and EliteDesk Mini in our database, which ones are officially 64 GB, and what owners report about running 64 GB on 32 GB-rated models.",
@@ -55,6 +56,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "mini-pc-10gbe-network-card",
+    published: "2026-09-25",
     category: "upgrades",
     title: "Which used mini PCs can take a 10GbE network card?",
     description: "How to add 10 Gigabit (or 2.5GbE) networking to a used 1-litre PC: which Lenovo Tiny models take a PCIe card via a riser, what else to buy, heat and card-height limits, and the alternatives.",
@@ -101,6 +103,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "mini-pc-power-consumption",
+    published: "2026-09-25",
     category: "buying",
     title: "Mini PC power consumption for a 24/7 home server: how to measure and reduce it",
     description: "Compare mini PC electricity cost using wall watts or a plug-in meter’s kWh reading, daily hours, and your own rate. See monthly and yearly estimates.",
@@ -154,6 +157,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "best-used-mini-pc-for-proxmox",
+    published: "2026-09-25",
     category: "workloads",
     title: "Choosing a used mini PC for Proxmox: RAM, drives, NICs and clusters",
     description: "What actually matters when picking a used Lenovo Tiny, OptiPlex Micro or EliteDesk Mini as a Proxmox VE node or a small cluster: RAM ceiling, second drive, networking, vPro and quorum.",
@@ -198,6 +202,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "mini-pc-nvme-ssd-upgrade",
+    published: "2026-09-25",
     category: "upgrades",
     title: "Mini PC NVMe SSD upgrade guide: slots, sizes and the 2.5\" bay",
     description: "How many NVMe SSDs each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini holds, which M.2 slots are for storage versus Wi-Fi, and what you need for the 2.5\" bay.",
@@ -230,6 +235,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "mini-pc-ram-upgrade",
+    published: "2026-09-25",
     category: "upgrades",
     title: "Mini PC RAM upgrade guide: DDR4 vs DDR5, speeds and slots",
     description: "Which memory each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini takes (DDR4 or DDR5 SODIMM), the official maximum, speeds, and how to upgrade without wasting money.",
@@ -253,6 +259,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "mini-pc-opnsense-pfsense-router",
+    published: "2026-09-25",
     category: "workloads",
     title: "Using a used mini PC as an OPNsense or pfSense router",
     description: "Which used 1-litre PCs make good OPNsense or pfSense routers, how to get a second (or fourth) network port without USB, and what to avoid.",
@@ -291,6 +298,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "mini-pc-for-nas",
+    published: "2026-09-25",
     category: "workloads",
     title: "Used mini PC for NAS: Drive limits and mirror calculator",
     description: "Estimate usable storage with two SSDs, compare used mini PCs by drive slots, and see when a dedicated NAS is a better fit.",
@@ -331,6 +339,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "used-mini-pc-vs-n100",
+    published: "2026-09-25",
     category: "buying",
     title: "Used business mini PC vs a new Intel N100 mini PC for a home server",
     description: "A used Lenovo Tiny, OptiPlex Micro or EliteDesk Mini against a new Intel N100/N150 mini PC: cores, RAM ceiling, expansion, media decoding and warranty, compared on published specs.",
@@ -376,6 +385,7 @@ export const NEW_GUIDES: Guide[] = [
   },
   {
     slug: "tinyminimicro-model-names-explained",
+    published: "2026-09-25",
     category: "buying",
     title: "Lenovo Tiny, OptiPlex Micro and EliteDesk Mini names explained (TinyMiniMicro)",
     description: "Decode the model names of used 1-litre business PCs: which Lenovo M-series, Dell OptiPlex Micro and HP EliteDesk/ProDesk Mini generations use which CPUs, and what the tiers mean.",

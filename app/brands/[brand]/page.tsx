@@ -72,6 +72,12 @@ export default async function BrandPage({ params }: Props) {
         <p className="muted">{models.length} models in the catalog. Open a model for its full specs and buying notes.</p>
         <ModelTable models={models} cols={["released", "ram", "drives", "pcie"]} caption={`${collection.brand} mini PC specifications`} />
       </section>
+      <details className="collection-section">
+        <summary>Parts and upgrades by {collection.brand} model</summary>
+        <ul>{models.filter((m) => m.confidence === "high").map((m) =>
+          <li key={m.slug}><Link href={`/models/${m.slug}/parts`}>{m.shortName} memory, drives and expansion parts</Link></li>
+        )}</ul>
+      </details>
       <section className="prose collection-section" aria-labelledby="brand-checks">
         <h2 id="brand-checks">What to check on a used listing</h2>
         <ul>{collection.checks.map((check) => <li key={check}>{check}</li>)}</ul>

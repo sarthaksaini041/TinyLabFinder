@@ -4,8 +4,8 @@ import { BRAND_COLLECTIONS } from "../data/brands";
 import { COMPARISONS } from "../data/comparisons";
 import { GUIDES } from "../data/guides";
 import { MODELS } from "../data/models";
-import { MIN_MATCHES, PUBLISHED_USE_CASES, USE_CASES, matches } from "../data/usecases";
-import { GET as getSitemap, revalidate as sitemapRevalidate } from "../app/sitemap.xml/route";
+import { BUDGET_USE_CASES, MIN_MATCHES, PUBLISHED_USE_CASES, USE_CASES, matches } from "../data/usecases";
+import { GET as getSitemap, dynamic as sitemapDynamic } from "../app/sitemap.xml/route";
 import { sitemapEntries as sitemap } from "../lib/sitemap-entries";
 import { amazonSearchUrl, amazonTag } from "../lib/affiliate/amazon";
 import { buildList } from "../lib/build";
@@ -85,15 +85,21 @@ test("sitemap lists every public page once", async () => {
     assert.equal(entry?.lastModified, guide.updated, guide.slug);
   }
   for (const u of PUBLISHED_USE_CASES) assert.ok(urls.some((x) => x.endsWith(`/best/${u.slug}`)), u.slug);
-  for (const c of COMPARISONS) assert.ok(urls.some((x) => x.endsWith(`/compare/${c.slug}`)), c.slug);
-  for (const m of MODELS) assert.ok(urls.some((x) => x.endsWith(`/models/${m.slug}`)), m.slug);
+  for (const c of COMPARISONS) assert.equal(uniqueUrls.has(absoluteUrl(`/compare/${c.slug}`)), Boolean(c.verdict), c.slug);
+  for (const budget of BUDGET_USE_CASES) assert.ok(!uniqueUrls.has(absoluteUrl(`/best/${budget.slug}`)), budget.slug);
+  assert.ok(uniqueUrls.has(absoluteUrl("/glossary")));
+  for (const entry of sitemapEntries) assert.match(entry.lastModified ?? "", /^\d{4}-\d{2}-\d{2}$/, entry.url);
+  for (const m of MODELS) {
+    assert.ok(uniqueUrls.has(absoluteUrl(`/models/${m.slug}`)), m.slug);
+    assert.equal(uniqueUrls.has(absoluteUrl(`/models/${m.slug}/parts`)), m.confidence === "high", m.slug);
+  }
   assert.ok(!urls.some((url) => {
     const { pathname, search, hash } = new URL(url);
     return search || hash || /^(?:\/(account|login|signup|verify|forgot|api)\b|\/alerts\/unsubscribe\b)/.test(pathname);
   }), "sitemap must contain only canonical public URLs");
 });
 
-test("public sitemap serves XML with the same cache policy and revalidation period", async () => {
+test("public sitemap serves XML with a revalidating cache policy and fresh eligibility", async () => {
   await withEnv({ DATABASE_URL: undefined }, async () => {
     const response = await getSitemap();
     assert.equal(response.status, 200);
@@ -101,7 +107,7 @@ test("public sitemap serves XML with the same cache policy and revalidation peri
     assert.equal(response.headers.get("Content-Disposition"), 'inline; filename="sitemap.xml"');
     assert.equal(response.headers.get("Access-Control-Allow-Origin"), "*");
     assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
-    assert.equal(sitemapRevalidate, 21600);
+    assert.equal(sitemapDynamic, "force-dynamic");
     const xml = await response.text();
     assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
     assert.equal((xml.match(/<url>/g) ?? []).length, (await sitemap()).length);

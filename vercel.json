@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/cron/sync-prices", "schedule": "47 5 * * *" },
-    { "path": "/api/cron/check-prices", "schedule": "17 6 * * *" }
+    { "path": "/api/cron/check-prices", "schedule": "17 6 * * *" },
+    { "path": "/api/cron/send-digest", "schedule": "17 7 * * 1" }
   ]
 }

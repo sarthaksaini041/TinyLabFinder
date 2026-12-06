@@ -1,25 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import vm from "node:vm";
-import { CONSENT_KEY, CONSENT_NOTICE_BOOTSTRAP } from "../lib/consent";
+import { consentRegion } from "../lib/consent-region";
 
-test("only already saved valid choices suppress the first-paint notice, with no writes", () => {
-  for (const [raw, expected] of [
-    [null, false],
-    ["invalid json", false],
-    ['{"v":0,"analytics":true}', false],
-    ['{"v":1,"analytics":"no"}', false],
-    ['{"v":1,"analytics":false}', true],
-    ['{"v":1,"analytics":true}', true],
-  ] as const) {
-    let hidden = false;
-    vm.runInNewContext(CONSENT_NOTICE_BOOTSTRAP, {
-      localStorage: { getItem: (key: string) => { assert.equal(key, CONSENT_KEY); return raw; } },
-      document: { documentElement: { setAttribute: (attr: string) => { assert.equal(attr, "data-consent-known"); hidden = true; } } },
-    });
-    assert.equal(hidden, expected, String(raw));
+test("consent region includes the EEA, UK and Switzerland", () => {
+  for (const country of "AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH".split(" ")) {
+    assert.equal(consentRegion(country), "regulated", country);
   }
-  assert.doesNotThrow(() => vm.runInNewContext(CONSENT_NOTICE_BOOTSTRAP, {
-    localStorage: { getItem: () => { throw new Error("Browser storage unavailable"); } },
-  }));
+  assert.equal(consentRegion(" gb "), "regulated");
+  assert.equal(consentRegion("US"), "other");
+  assert.equal(consentRegion("CA"), "other");
+  for (const unknown of [null, "XX", "", "???"]) assert.equal(consentRegion(unknown), "unknown");
 });

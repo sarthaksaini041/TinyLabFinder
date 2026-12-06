@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AlertForm } from "../../components/AlertForm";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
+import { EmailSubscriptionForm } from "../../components/EmailSubscriptionForm";
 import { getSessionUser } from "../../lib/auth/session";
 import { CATALOG } from "../../lib/catalog";
 
@@ -17,7 +18,7 @@ type Props = { searchParams: Promise<{ model?: string }> };
 export default async function AlertsPage({ searchParams }: Props) {
   const user = await getSessionUser();
   const { model } = await searchParams;
-  const next = `/alerts${model ? `?model=${encodeURIComponent(model)}` : ""}`;
+  const preset = CATALOG.find((item) => item.slug === model);
   return (
     <>
       <Breadcrumbs items={[{ name: "Price alerts", href: "/alerts" }]} />
@@ -30,14 +31,11 @@ export default async function AlertsPage({ searchParams }: Props) {
           </Suspense>
         ) : (
           <div className="panel">
-            <p style={{ marginTop: 0 }}><strong>Alerts need a free account</strong> so we know where to send them. It takes under a minute: name, email, password and a code.</p>
-            <p className="btn-row" style={{ marginBottom: 0 }}>
-              <Link className="btn btn--primary" href={`/signup?next=${encodeURIComponent(next)}`}>Create free account</Link>
-              <Link className="btn" href={`/login?next=${encodeURIComponent(next)}`}>Log in</Link>
-            </p>
-            <p className="small muted" style={{ marginBottom: 0 }}>The finder, comparisons and guides work without an account.</p>
+            {preset && <h2 className="subscription-title">Alert for {preset.name}</h2>}
+            <EmailSubscriptionForm type="alert" modelSlug={preset?.slug} models={CATALOG.map(({ slug, name }) => ({ slug, name }))} />
           </div>
         )}
+        <p><Link href="/digest">Get the biggest price drops in a weekly digest</Link></p>
         <h2>How matching works</h2>
         <ul>
           <li>We search listing titles for the model name and skip obvious parts listings (caddies, adapters, &quot;for parts&quot;).</li>

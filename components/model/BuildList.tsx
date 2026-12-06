@@ -1,16 +1,17 @@
 import type { Model } from "../../data/models";
 import { amazonEnabled } from "../../lib/affiliate/amazon";
 import { buildList, itemLink } from "../../lib/build";
+import { TrackedAffiliateLink } from "../TrackedAffiliateLink";
 
 /** "What to buy with it": compatible parts derived from the spec data. No prices shown. */
-export function BuildList({ m }: { m: Model }) {
+export function BuildList({ m, shopping = false }: { m: Model; shopping?: boolean }) {
   const items = buildList(m);
-  const affiliate = amazonEnabled();
+  const affiliate = shopping && amazonEnabled();
   return (
     <>
       <ul className="build-list">
         {items.map((it) => {
-          const href = itemLink(it);
+          const href = affiliate ? itemLink(it) : null;
           return (
             <li key={it.id} className="build-list__item">
               <div>
@@ -18,7 +19,7 @@ export function BuildList({ m }: { m: Model }) {
                 <div className="small">{it.spec}</div>
                 <div className="small muted">{it.compatibility}</div>
               </div>
-              {href && <a className="btn" href={href} target="_blank" rel="sponsored nofollow noopener">Find on Amazon ↗</a>}
+              {href && <TrackedAffiliateLink href={href} model={m.slug} label={`Find ${it.label} on Amazon`}>Find on Amazon ↗</TrackedAffiliateLink>}
             </li>
           );
         })}

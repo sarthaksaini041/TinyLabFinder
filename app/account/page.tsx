@@ -5,6 +5,8 @@ import { SavedModels } from "../../components/auth/SavedModels";
 import { AlertList, LogoutButton, type AlertView } from "../../components/auth/AccountActions";
 import { getModel } from "../../data/models";
 import { getSessionUser } from "../../lib/auth/session";
+import { priceMarkets } from "../../lib/prices/config";
+import { getAllMarket } from "../../lib/prices/server";
 import { MARKETPLACES } from "../../lib/listings";
 import { MAX_ALERTS_PER_USER, listForUser } from "../../lib/store";
 import { listSaved } from "../../lib/saved";
@@ -22,6 +24,8 @@ export default async function AccountPage() {
     market: MARKETPLACES[a.marketplace].label,
     currency: MARKETPLACES[a.marketplace].currency,
   }));
+  const marketplace = priceMarkets()[0];
+  const { prices } = await getAllMarket(marketplace);
   const saved = (await listSaved(user.id)).map(getModel).filter((m): m is NonNullable<typeof m> => Boolean(m));
   return (
     <div className="prose" style={{ maxWidth: 760 }}>
@@ -32,7 +36,7 @@ export default async function AccountPage() {
       {alerts.length > 0 && alerts.length < MAX_ALERTS_PER_USER && <p><Link href="/alerts">+ Add another alert</Link></p>}
       <h2>Saved models ({saved.length})</h2>
       {saved.length ? (
-        <SavedModels models={saved.map(({ slug, name }) => ({ slug, name }))} />
+        <SavedModels models={saved.map(({ slug, name }) => ({ slug, name }))} initialPrices={prices} initialMarket={marketplace} alerts={alerts} />
       ) : (
         <p className="muted">Use &quot;Save model&quot; on any model page to keep a shortlist here.</p>
       )}

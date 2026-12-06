@@ -2,19 +2,20 @@ import { dbConfigured, query } from "../db";
 import type { MarketplaceId } from "../listings";
 import type { PriceSnapshot } from "./types";
 
-type Row = { model_slug: string; marketplace: MarketplaceId; currency: string; min_price: string; median_price: string; sample_size: number; observed_at: Date; source: "ebay-browse"; image_url: string | null; image_listing_url: string | null };
+type Row = { model_slug: string; marketplace: MarketplaceId; currency: string; min_price: string; median_price: string; max_price: string | null; sample_size: number; observed_at: Date; source: "ebay-browse"; image_url: string | null; image_listing_url: string | null };
 const toSnap = (r: Row): PriceSnapshot => ({
   modelSlug: r.model_slug, marketplace: r.marketplace, currency: r.currency,
   minPrice: Number(r.min_price), medianPrice: Number(r.median_price), sampleSize: r.sample_size,
+  ...(r.max_price != null ? { maxPrice: Number(r.max_price) } : {}),
   observedAt: r.observed_at.toISOString(), source: r.source,
   imageUrl: r.image_url, imageListingUrl: r.image_listing_url,
 });
 
 export async function saveSnapshot(s: PriceSnapshot): Promise<void> {
   await query(
-    `insert into price_snapshots (model_slug, marketplace, currency, min_price, median_price, sample_size, observed_at, source, image_url, image_listing_url)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-    [s.modelSlug, s.marketplace, s.currency, s.minPrice, s.medianPrice, s.sampleSize, s.observedAt, s.source, s.imageUrl ?? null, s.imageListingUrl ?? null],
+    `insert into price_snapshots (model_slug, marketplace, currency, min_price, median_price, sample_size, observed_at, source, image_url, image_listing_url, max_price)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+    [s.modelSlug, s.marketplace, s.currency, s.minPrice, s.medianPrice, s.sampleSize, s.observedAt, s.source, s.imageUrl ?? null, s.imageListingUrl ?? null, s.maxPrice ?? null],
   );
 }
 

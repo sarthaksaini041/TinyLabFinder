@@ -54,6 +54,23 @@ create table if not exists alerts (
 );
 alter table alerts add column if not exists user_id uuid references users(id) on delete cascade;
 create index if not exists alerts_user_idx on alerts (user_id);
+alter table alerts add column if not exists email_opt_in boolean not null default false;
+alter table alerts add column if not exists confirmation_hash text;
+alter table alerts add column if not exists confirmation_expires_at timestamptz;
+create unique index if not exists guest_alert_identity_idx
+  on alerts (email, model_slug, marketplace, max_price) where email_opt_in;
+create index if not exists guest_alert_confirmation_idx on alerts (confirmation_hash) where email_opt_in;
+
+create table if not exists digest_subscriptions (
+  email text not null check (email = lower(email)),
+  marketplace text not null check (marketplace in ('EBAY_US', 'EBAY_GB', 'EBAY_DE')),
+  unsubscribe_token text not null unique,
+  confirmation_hash text unique,
+  confirmation_expires_at timestamptz,
+  confirmed_at timestamptz,
+  last_sent_at timestamptz,
+  primary key (email, marketplace)
+);
 
 -- Asking-price observations written by the price sync (eBay Browse API). Never hand-entered.
 create table if not exists price_snapshots (
@@ -67,6 +84,7 @@ create table if not exists price_snapshots (
   observed_at timestamptz not null default now(),
   source text not null default 'ebay-browse'
 );
+alter table price_snapshots add column if not exists max_price numeric check (max_price >= median_price);
 alter table price_snapshots add column if not exists image_url text;
 alter table price_snapshots add column if not exists image_listing_url text;
 create index if not exists price_snapshots_model_idx on price_snapshots (model_slug, marketplace, observed_at desc);
@@ -84,6 +102,7 @@ alter table email_codes enable row level security;
 alter table sessions enable row level security;
 alter table auth_attempts enable row level security;
 alter table alerts enable row level security;
+alter table digest_subscriptions enable row level security;
 alter table price_snapshots enable row level security;
 alter table saved_models enable row level security;
 
@@ -94,7 +113,7 @@ declare r text;
 begin
   foreach r in array array['anon', 'authenticated'] loop
     if exists (select 1 from pg_roles where rolname = r) then
-      execute format('revoke all on users, email_codes, sessions, auth_attempts, alerts, price_snapshots, saved_models from %I', r);
+      execute format('revoke all on users, email_codes, sessions, auth_attempts, alerts, digest_subscriptions, price_snapshots, saved_models from %I', r);
       execute format('revoke all on sequence auth_attempts_id_seq, price_snapshots_id_seq from %I', r);
     end if;
   end loop;

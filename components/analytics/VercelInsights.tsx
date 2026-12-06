@@ -1,8 +1,8 @@
 "use client";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { useEffect, useState } from "react";
-import { CONSENT_EVENT, readConsent, type Consent } from "../../lib/consent";
+import { readConsent } from "../../lib/consent";
+import { useAnalyticsConsent } from "./useAnalyticsConsent";
 import { redactUrl } from "../../lib/redact";
 
 /**
@@ -11,14 +11,7 @@ import { redactUrl } from "../../lib/redact";
  * nothing loads if the visitor switched analytics off in cookie settings.
  */
 export function VercelInsights() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    setOn(readConsent()?.analytics ?? true);
-    const onChange = (e: Event) => setOn((e as CustomEvent<Consent>).detail.analytics);
-    window.addEventListener(CONSENT_EVENT, onChange);
-    return () => window.removeEventListener(CONSENT_EVENT, onChange);
-  }, []);
-  if (!on) return null;
+  if (!useAnalyticsConsent()) return null;
   return (
     <>
       <Analytics beforeSend={(e) => (readConsent()?.analytics === false ? null : { ...e, url: redactUrl(e.url) })} />

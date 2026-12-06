@@ -1,6 +1,8 @@
+import { marketDate } from "../../lib/prices/evidence";
+
 /** Minimal SVG line chart of stored daily lowest asking prices. Renders only real points. */
 export function PriceChart({ points, marketplace }: { marketplace?: string; points: { day: string; minPrice: number; currency: string }[] }) {
-  if (points.length < 2) return null;
+  if (points.length < 30) return null;
   const W = 520, H = 140, P = 28;
   const ys = points.map((p) => p.minPrice);
   const lo = Math.min(...ys), hi = Math.max(...ys);
@@ -15,12 +17,12 @@ export function PriceChart({ points, marketplace }: { marketplace?: string; poin
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Lowest daily asking price from ${points[0].day} to ${points.at(-1)!.day}: ${lo} to ${hi} ${cur}`}>
         <line x1={P} x2={W - P} y1={H - P} y2={H - P} className="price-chart__axis" />
         <path d={d} className="price-chart__line" />
-        <text x={P} y={H - 8} className="price-chart__label">{points[0].day}</text>
-        <text x={W - P} y={H - 8} textAnchor="end" className="price-chart__label">{points.at(-1)!.day}</text>
+        <text x={P} y={H - 8} className="price-chart__label">{marketDate(points[0].day)}</text>
+        <text x={W - P} y={H - 8} textAnchor="end" className="price-chart__label">{marketDate(points.at(-1)!.day)}</text>
         <text x={P} y={y(hi) - 6} className="price-chart__label">{hi} {cur}</text>
         <text x={W - P} y={y(lo) - 8} textAnchor="end" className="price-chart__label">{lo} {cur}</text>
       </svg>
-      <figcaption className="small muted">Historical asking prices{marketplace ? ` on ${marketplace}` : ""}. Lowest observed price on each recorded day; not a sale price.</figcaption>
+      <figcaption className="small muted">Historical asking prices{marketplace ? ` on ${marketplace}` : ""}. Daily lows ranged from {lo} to {hi} {cur} across {points.length} recorded days.</figcaption>
     </figure>
   );
 }

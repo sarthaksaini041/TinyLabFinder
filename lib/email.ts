@@ -6,9 +6,10 @@ export interface Email {
   text: string;
   html?: string;
   headers?: Record<string, string>;
+  idempotencyKey?: string;
 }
 
-export async function sendEmail({ to, subject, text, html, headers }: Email): Promise<boolean> {
+export async function sendEmail({ to, subject, text, html, headers, idempotencyKey }: Email): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   if (!key || !from) {
@@ -17,7 +18,12 @@ export async function sendEmail({ to, subject, text, html, headers }: Email): Pr
   }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
+    signal: AbortSignal.timeout(8_000),
     body: JSON.stringify({ from, to, subject, text, html, headers, reply_to: process.env.NEXT_PUBLIC_CONTACT_EMAIL || undefined }),
   });
   if (!res.ok) console.error(`[email] send failed: ${res.status}`);

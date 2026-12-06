@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { ComparePicker } from "../../components/ComparePicker";
 import { COMPARISONS } from "../../data/comparisons";
+import { getAllMarket } from "../../lib/prices/server";
 import { CATALOG } from "../../lib/catalog";
 
 export const metadata: Metadata = {
@@ -15,12 +16,14 @@ export const metadata: Metadata = {
 export default async function ComparePage() {
   // Render the query-driven picker in the first HTML instead of replacing a small fallback after hydration.
   await connection();
+  const marketplace = "EBAY_US";
+  const { prices } = await getAllMarket(marketplace);
   return (
     <>
       <Breadcrumbs items={[{ name: "Compare", href: "/compare" }]} />
       <h1>Compare used mini PCs</h1>
       <p className="lede">Pick up to three models. Rows that differ are highlighted.</p>
-      <ComparePicker items={CATALOG} editorialPairs={COMPARISONS.filter(({ kind }) => kind === "curated")
+      <ComparePicker items={CATALOG} initialPrices={prices} initialMarket={marketplace} editorialPairs={COMPARISONS.filter(({ kind }) => kind === "curated")
         .map(({ a, b, slug, title }) => ({ a, b, slug, title }))} />
       <h2>Popular head-to-heads</h2>
       {(["curated", "cross-brand", "successor", "tier"] as const).map((kind) => (

@@ -3,7 +3,7 @@
 // must never leave the browser; harmless finder filters are kept so feature usage is visible.
 
 const SECRET_PARAMS = new Set(["email", "code", "token", "next", "password", "_vercel_share"]);
-const PRIVATE_PATHS = ["/verify", "/login", "/signup", "/forgot", "/account", "/alerts/unsubscribe"];
+const PRIVATE_PATHS = ["/verify", "/login", "/signup", "/forgot", "/account", "/alerts/unsubscribe", "/alerts/confirm", "/digest/confirm", "/digest/unsubscribe"];
 
 export function redactUrl(raw: string): string {
   let u: URL;

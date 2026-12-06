@@ -1,9 +1,10 @@
+import { requestedMarketplace } from "../../../../lib/listings";
 import { NextResponse } from "next/server";
 import { getModel } from "../../../../data/models";
 import { clientIp } from "../../../../lib/auth/rate";
 import { memLimited } from "../../../../lib/memlimit";
 import { reportError } from "../../../../lib/monitoring";
-import { PRICE_FRESH_HOURS, priceMarkets, priceStatus } from "../../../../lib/prices/config";
+import { PRICE_FRESH_HOURS, priceStatus } from "../../../../lib/prices/config";
 import { historyFor, latestFor, latestImages } from "../../../../lib/prices/store";
 
 // Public, cacheable price summary for one model. Always answers 200 with a status so the UI
@@ -14,7 +15,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (memLimited(`prices:${clientIp(req)}`, 60, 60_000)) return NextResponse.json({ error: "Too many requests." }, { status: 429 });
 
   const status = priceStatus();
-  const historyMarketplace = priceMarkets()[0];
+  const historyMarketplace = requestedMarketplace(req.url);
   let latest: Awaited<ReturnType<typeof latestFor>> = [];
   let history: Awaited<ReturnType<typeof historyFor>> = [];
   let degraded = false;

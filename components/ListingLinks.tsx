@@ -4,11 +4,12 @@ import { MARKETPLACES, ebaySearchUrl, isAffiliate, type ListingPlacement, type M
 import { track } from "./analytics/track";
 
 export function ListingLinks({
-  model, market, placement = "model",
+  model, market, placement = "model", disclosure = true,
 }: {
   model: Model;
   market?: MarketplaceId;
   placement?: ListingPlacement;
+  disclosure?: boolean;
 }) {
   const affiliate = isAffiliate();
   const markets = market ? [market] : (Object.keys(MARKETPLACES) as MarketplaceId[]);
@@ -23,13 +24,13 @@ export function ListingLinks({
             aria-label={`Search ${MARKETPLACES[id].label} for ${model.name} (opens in a new tab)`}
             target="_blank"
             rel={affiliate ? "sponsored nofollow noopener" : "nofollow noopener"}
-            onClick={() => track("listing_click", { model: model.slug, market: id, placement })}
+            onClick={() => track("listing_click", { model: model.slug, market: id, placement, page: window.location.pathname, sponsored: affiliate })}
           >
             Search {MARKETPLACES[id].label} ↗
           </a>
         ))}
       </div>
-      {affiliate && <p className="small muted">These are affiliate links. We may earn a commission if you buy through them.</p>}
+      {affiliate && disclosure && <p className="small muted">These are affiliate links. We may earn a commission if you buy through them.</p>}
     </div>
   );
 }

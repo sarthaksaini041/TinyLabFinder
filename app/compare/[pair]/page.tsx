@@ -4,9 +4,14 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../components/Breadcrumbs";
 import { CompareTable, differences } from "../../../components/CompareTable";
 import { COMPARISONS, comparisonsFor } from "../../../data/comparisons";
-import { useCasesFor } from "../../../data/usecases";
+import { EDITORIAL_UPDATED, useCasesFor } from "../../../data/usecases";
 import { ShareLinks } from "../../../components/ShareLinks";
 import { ComparisonListingLinks, ComparisonMarketplace } from "../../../components/ComparisonMarketplace";
+import { EditorialCredit } from "../../../components/EditorialCredit";
+import { comparisonIndexable, comparisonPriceDelta, workloadWinners } from "../../../lib/comparison-evidence";
+import { isFreshUsPrice, marketDate, usMoney } from "../../../lib/prices/evidence";
+import { getAllMarket } from "../../../lib/prices/server";
+import styles from "./comparison.module.css";
 import { absoluteUrl } from "../../../lib/site";
 import { getView, nvmeStorageLabel } from "../../../lib/catalog";
 
@@ -14,6 +19,8 @@ const DELL_MICRO_PAIR = "3080-micro-vs-7080-micro";
 
 type Props = { params: Promise<{ pair: string }> };
 export const dynamicParams = false;
+// Index eligibility follows current price evidence, including expiry between syncs.
+export const dynamic = "force-dynamic";
 export function generateStaticParams() {
   return COMPARISONS.map((c) => ({ pair: c.slug }));
 }
@@ -32,8 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = d.c.slug === DELL_MICRO_PAIR
     ? "Compare the Dell OptiPlex 3080 and 7080 Micro: one vs two NVMe storage slots, and optional Ethernet or graphics configurations on select 7080 Micro units."
     : `${d.c.question} ${differences(d.a, d.b)[0]}`;
+  const { prices } = await getAllMarket("EBAY_US");
   return {
     title,
+    ...(comparisonIndexable(d.c.verdict, d.a, d.b, prices) ? {} : { robots: { index: false, follow: true } }),
     description,
     alternates: { canonical: `/compare/${d.c.slug}` },
     openGraph: { type: "article", title, description, url: `/compare/${d.c.slug}` },
@@ -48,12 +57,41 @@ export default async function PairPage({ params }: Props) {
   const dellPair = c.slug === DELL_MICRO_PAIR;
   const modelWithGraphicsOption = dellPair ? [a, b].find((m) => m.slug === "dell-optiplex-7080-micro") : undefined;
   const specModels = [a, b];
+  const { prices } = await getAllMarket("EBAY_US");
+  const delta = comparisonPriceDelta(prices[a.slug], prices[b.slug]);
+  const winners = workloadWinners(a, b);
+  const winner = winners[0].winner;
+  const verdict = c.verdict ?? (winner
+    ? `For a Proxmox node, start with the ${winner.shortName}. Compare the fitted CPU and memory against your guests’ needs, then verify storage and included parts before buying.`
+    : "The two machines score equally on our Proxmox checks. Choose by the exact CPU, storage and adapter included in the listing, or use the workload checks below if your job needs different hardware.");
   const others = [...comparisonsFor(a.slug), ...comparisonsFor(b.slug)].filter((o, i, arr) => o.slug !== c.slug && arr.findIndex((x) => x.slug === o.slug) === i).slice(0, 6);
   return (
     <>
       <Breadcrumbs items={[{ name: "Compare", href: "/compare" }, { name: c.title, href: `/compare/${c.slug}` }]} />
       <h1>{c.title}</h1>
-      <p className="lede">{c.question} The differences that matter for a home server:</p>
+      <p className="lede">{c.question}</p>
+      <EditorialCredit updated={EDITORIAL_UPDATED} />
+      <section className="panel" aria-labelledby="verdict">
+        <h2 id="verdict" style={{ marginTop: 0 }}>Verdict</h2>
+        <p>{verdict}</p>
+        <dl className="faq">
+          {winners.map(({ label, rationale, winner: pick }) => <div key={label}><dt>{label}</dt><dd>
+            {pick ? <Link href={`/models/${pick.slug}`}>{pick.shortName}</Link> : "No edge from the recorded specs"}. {rationale}
+          </dd></div>)}
+        </dl>
+      </section>
+      <h2 id="price-difference">eBay US asking prices</h2>
+      {delta !== null ? <>
+        <p>{delta === 0 ? "The median asking prices are equal." : `${delta > 0 ? b.shortName : a.shortName} has a median asking price ${usMoney(Math.abs(delta))} higher.`}</p>
+        <ul>
+          {specModels.map((m) => {
+            const price = prices[m.slug];
+            return isFreshUsPrice(price) && <li key={m.slug}>{m.shortName} · {usMoney(price.median)} across {price.n} listings · <time dateTime={price.at}>{marketDate(price.at)}</time></li>;
+          })}
+        </ul>
+        <p className="small muted">Active fixed-price listings. Compare the fitted CPU, RAM, storage and included parts before using the difference to decide.</p>
+      </> : <p className="small muted">A recent eBay US price sample for both models is needed to show the difference.</p>}
+      <h2 id="key-differences">Key differences</h2>
       {modelWithGraphicsOption?.pcieNote && modelWithGraphicsOption.internalNicNote ? (
         <ul className="prose">
           <li><strong>Storage:</strong> The 3080 Micro has one M.2 NVMe storage slot. The 7080 Micro has two. Both also have a 2.5-inch SATA bay.</li>
@@ -62,7 +100,7 @@ export default async function PairPage({ params }: Props) {
         </ul>
       ) : <ul className="prose">{differences(a, b).map((t) => <li key={t}>{t}</li>)}</ul>}
       <h2>Full spec comparison</h2>
-      <CompareTable models={specModels} />
+      <div className={styles.stickyTable}><CompareTable models={specModels} /></div>
       {(a.confidence === "check" || b.confidence === "check") && (
         <p className="notice small">At least one of these models has specs we have not fully verified against the official manual. Confirm slot counts for the exact machine type before buying.</p>
       )}

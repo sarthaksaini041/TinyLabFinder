@@ -1,3 +1,4 @@
+import type { Price } from "./finder";
 import { CATALOG, fasterThanGigabit, hasInternalSecondEthernet, hasLan, type ModelView } from "./catalog";
 
 // "Which mini PC is right for me?" Every answer maps to a yes/no rule over the spec data.
@@ -33,16 +34,17 @@ export function rulesFor(a: Answers): Rule[] {
 
 export interface Result { model: ModelView; met: string[]; missed: string[] }
 
-export function recommend(a: Answers, catalog: ModelView[] = CATALOG): { matches: Result[]; nearMisses: Result[]; rules: string[] } {
+export function recommend(a: Answers, catalog: ModelView[] = CATALOG, prices: Record<string, Price> = {}): { matches: Result[]; nearMisses: Result[]; rules: string[] } {
   const rules = rulesFor(a);
   const scored = catalog.map((model) => ({
     model,
     met: rules.filter((r) => r.test(model)).map((r) => r.label),
     missed: rules.filter((r) => !r.test(model)).map((r) => r.label),
   }));
+  const asking = (result: Result) => prices[result.model.slug]?.min ?? Infinity;
   const order = (x: Result, y: Result) =>
     a.priority === "cost"
-      ? x.model.released - y.model.released || x.model.maxGen - y.model.maxGen
+      ? asking(x) - asking(y) || x.model.released - y.model.released || x.model.maxGen - y.model.maxGen
       : y.model.maxGen - x.model.maxGen || y.model.released - x.model.released;
   return {
     rules: rules.map((r) => r.label),

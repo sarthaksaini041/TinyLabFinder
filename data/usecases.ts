@@ -1,10 +1,17 @@
+import { scoreModel } from "../lib/ranking";
+export { scoreModel } from "../lib/ranking";
 import { newestCpu, CATALOG, fasterThanGigabit, hasInternalSecondEthernet, hasLan, measuredIdle, type ModelView } from "../lib/catalog";
 
 // "Best for X" / "which mini PCs have Y" landing pages. Every page is a transparent filter
 // over the spec data: the criteria are stated on the page and each result says why it
 // matched. A page is only published when enough models match to be useful.
 
+import { BUDGET_CRITERIA, USE_CASE_EDITORIAL, budgetOptions, type UseCaseEditorial } from "./usecase-editorial";
+import { isFreshUsPrice, type MarketSummary } from "../lib/prices/evidence";
+
 export const MIN_MATCHES = 3;
+export const EDITORIAL_UPDATED = "2026-12-06";
+
 
 export interface UseCase {
   slug: string;
@@ -93,7 +100,7 @@ export const USE_CASES: UseCase[] = [
     description: "Which Lenovo, Dell and HP 1-litre PCs are rated for 64 GB by the manufacturer, and which only have owner reports of 64 GB working.",
     criteria: "The manufacturer's documented maximum is 64 GB or more.",
     context: "RAM, not CPU, is usually what runs out first on a Proxmox host. Many older models are officially limited to 32 GB even though owners report 2×32 GB kits working; this page lists only official 64 GB support. See the guide for the unofficial cases.",
-    match: (m) => m.ram.maxOfficialGB >= 64,
+    match: (m) => m.confidence === "high" && !m.ram.capacityDisagreement && m.ram.maxOfficialGB >= 64,
     why: (m) => `${m.ram.maxOfficialGB} GB official, ${m.ram.slots}× ${m.ram.type}${m.ram.speedByCpu ? " (speed varies by CPU)" : `-${m.ram.speedMTs}`}`,
     sort: newestFirst,
     finderQuery: "?ram=64",
@@ -138,7 +145,7 @@ export const USE_CASES: UseCase[] = [
     match: (m) => m.maxThreads >= 6 && m.totalDrives >= 2 && m.ram.maxOfficialGB >= 32 && (m.storage.m2Nvme >= 2 || m.ram.maxOfficialGB >= 64 || m.pcieSlot !== "none"),
     why: (m) => `${threads(m)}; ${[m.storage.m2Nvme >= 2 && "2× NVMe", m.ram.maxOfficialGB >= 64 && "64 GB official", m.pcieSlot !== "none" && "PCIe slot"].filter(Boolean).join(", ")}${m.vpro === "some-skus" ? "; vPro on some CPUs" : ""}`,
     sort: (a, b) => b.maxThreads - a.maxThreads || newestFirst(a, b),
-    guides: ["best-used-mini-pc-for-proxmox", "mini-pc-ram-upgrade"],
+    guides: ["best-used-mini-pc-for-proxmox", "three-node-proxmox-mini-pc-cluster", "mini-pc-ram-upgrade"],
     related: ["mini-pcs-with-two-nvme-slots", "mini-pcs-that-support-64gb-ram"],
   },
   {
@@ -161,7 +168,7 @@ export const USE_CASES: UseCase[] = [
     title: "Best budget used mini PCs for a first home server",
     description: "The oldest (and usually cheapest) used 1-litre PCs that still hardware-decode 4K HEVC and have room for two drives: good first home servers for Docker, Home Assistant or Pi-hole.",
     criteria: "7th–9th gen Intel (usually the cheapest used), 10-bit HEVC decode, and at least two drives.",
-    context: "For Home Assistant, Pi-hole, Docker and a small Plex library, an older quad/six-core box is plenty. Newer generations mostly add cores and AV1 decode. Prices change daily, so this list is ordered by age, not by a price we cannot verify.",
+    context: "For Home Assistant, Pi-hole, Docker and a small Plex library, an older quad/six-core box is plenty. Newer generations mostly add cores and AV1 decode. The age cutoff narrows the search to an older hardware era. Check the individual asking price and included parts before choosing a system.",
     match: (m) => m.vendor === "Intel" && m.hevc10 && m.maxGen <= 9 && m.totalDrives >= 2,
     why: (m) => `${m.released}, ${m.cpuList.map((c) => c.name.replace("Core ", "")).join("/")}, ${m.totalDrives} drives`,
     sort: cheapestEraFirst,
@@ -198,15 +205,58 @@ USE_CASES.push({
 });
 
 export function matches(u: UseCase): ModelView[] {
-  const list = CATALOG.filter(u.match);
-  return u.sort ? [...list].sort(u.sort) : list;
+  return CATALOG.filter(u.match).sort((a, b) => (
+    scoreModel(b, USE_CASE_EDITORIAL[u.slug].criteria) - scoreModel(a, USE_CASE_EDITORIAL[u.slug].criteria)
+    || (u.sort?.(a, b) ?? 0)
+    || a.slug.localeCompare(b.slug)
+  ));
 }
 
-/** Only pages with enough matches are published (rendered, linked and in the sitemap). */
-export const PUBLISHED_USE_CASES = USE_CASES.filter((u) => matches(u).length >= MIN_MATCHES);
+export function hasUniqueUseCaseEditorial(slug: string) {
+  const copy = USE_CASE_EDITORIAL[slug];
+  if (!copy) return false;
+  const sections = [copy.costs, copy.risk, copy.n100].map(normalizeEditorial);
+  return sections.every((section) => section.length >= 70)
+    && !Object.entries(USE_CASE_EDITORIAL).some(([other, editorial]) => other !== slug
+      && [editorial.costs, editorial.risk, editorial.n100].map(normalizeEditorial).some((text) => sections.includes(text)));
+}
 
+function normalizeEditorial(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+export const PUBLISHED_USE_CASES = USE_CASES.filter((u) => hasUniqueUseCaseEditorial(u.slug) && matches(u).length >= MIN_MATCHES);
 export const getUseCase = (slug: string) => PUBLISHED_USE_CASES.find((u) => u.slug === slug);
 
 export function useCasesFor(m: ModelView): UseCase[] {
   return PUBLISHED_USE_CASES.filter((u) => u.match(m));
+}
+
+export const BUDGET_USE_CASES = budgetOptions.map((budget) => ({
+  ...budget,
+  slug: `best-used-mini-pc-under-${budget.cap}`,
+  title: `Best used mini PCs under $${budget.cap}`,
+  description: `Used mini PCs with fresh eBay US median asking prices under $${budget.cap}. Compare fit for home servers, required parts and what to check before buying.`,
+  criteria: `Fresh eBay US sample with a median asking price below $${budget.cap} before shipping, tax and missing parts.`,
+  editorial: {
+    criteria: BUDGET_CRITERIA,
+    costs: budget.costs,
+    risk: budget.risk,
+    n100: "Use the new system’s delivered price with included memory and storage. Compare its warranty and expansion limits before paying more than the used system’s actual checkout total.",
+    skip: () => "Skip a listing that exceeds the cap once essential parts, shipping and tax are included.",
+  } satisfies UseCaseEditorial,
+}));
+
+export function budgetMatches(cap: number, prices: Record<string, MarketSummary>, now = Date.now()) {
+  return CATALOG.filter((m) => isFreshUsPrice(prices[m.slug], now) && prices[m.slug].median < cap)
+    .sort((a, b) => scoreModel(b, BUDGET_CRITERIA) - scoreModel(a, BUDGET_CRITERIA)
+      || prices[a.slug].median - prices[b.slug].median
+      || a.slug.localeCompare(b.slug));
+}
+
+export function budgetIndexable(budget: typeof BUDGET_USE_CASES[number], prices: Record<string, MarketSummary>, now = Date.now()) {
+  const sections = [budget.context, budget.costs, budget.risk].map(normalizeEditorial);
+  const unique = sections.every((s) => s.length >= 70) && BUDGET_USE_CASES.every((other) => other.slug === budget.slug
+    || [other.context, other.costs, other.risk].map(normalizeEditorial).every((s) => !sections.includes(s)));
+  return unique && budgetMatches(budget.cap, prices, now).length >= MIN_MATCHES;
 }

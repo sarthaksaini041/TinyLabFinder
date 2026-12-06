@@ -1,3 +1,4 @@
+import { renamedPaths } from "./data/redirects";
 import type { NextConfig } from "next";
 import { PRODUCTION_SITE_URL } from "./lib/site";
 
@@ -14,8 +15,13 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  images: {
+    remotePatterns: [new URL("https://i.ebayimg.com/images/**")],
+    maximumRedirects: 0,
+  },
   async redirects() {
     return [
+      ...renamedPaths.map((route) => ({ ...route, statusCode: 301 as const })),
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.tinylabfinder.online" }],

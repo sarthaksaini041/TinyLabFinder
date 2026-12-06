@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ModelView } from "../lib/catalog";
 import { genRange, hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
+import type { Price } from "../lib/finder";
+import { MARKETPLACES, type MarketplaceId } from "../lib/listings";
 import { VERDICT_TEXT } from "../lib/media";
 import { CompareScroll } from "./CompareScroll";
 
@@ -23,18 +25,35 @@ const ROWS: [string, (m: ModelView) => string][] = [
   ["Spec confidence", (m) => (m.confidence === "high" ? "Widely confirmed" : "Verify before buying")],
 ];
 
-export function CompareTable({ models }: { models: ModelView[] }) {
+export function CompareTable({ models, remove, prices, market }: {
+  models: ModelView[];
+  remove?: (slug: string) => void;
+  prices?: Record<string, Price>;
+  market?: MarketplaceId;
+}) {
+  const priceRow: [string, (model: ModelView) => string][] = market && prices ? [[
+    `From ${MARKETPLACES[market].label}`,
+    (model) => {
+      const price = prices[model.slug];
+      return price ? new Intl.NumberFormat("en", { style: "currency", currency: price.currency }).format(price.min) : "No recent asking price";
+    },
+  ]] : [];
   return (
     <CompareScroll>
-      <table className="grid-table">
+      <table className={`grid-table${remove ? " grid-table--interactive" : ""}`}>
         <thead>
           <tr>
             <th scope="col">Spec</th>
-            {models.map((m) => <th key={m.slug} scope="col"><Link href={`/models/${m.slug}`}>{m.shortName}</Link></th>)}
+            {models.map((m) => (
+              <th key={m.slug} scope="col">
+                <Link href={`/models/${m.slug}`}>{m.shortName}</Link>
+                {remove && <button type="button" className="btn compare-remove" aria-label={`Remove ${m.name} from comparison`} onClick={() => remove(m.slug)}>Remove</button>}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {ROWS.map(([label, get]) => {
+          {[...priceRow, ...ROWS].map(([label, get]) => {
             const vals = models.map(get);
             const differs = new Set(vals).size > 1;
             return (

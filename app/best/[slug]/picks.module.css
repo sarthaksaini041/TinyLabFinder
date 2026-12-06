@@ -1,0 +1,22 @@
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.role {
+  font-weight: 600;
+  margin: 12px 0 0;
+}
+
+.picks h3 {
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .picks {
+    grid-template-columns: 1fr;
+  }
+}

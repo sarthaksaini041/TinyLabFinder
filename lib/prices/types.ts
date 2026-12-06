@@ -10,6 +10,8 @@ export interface PriceSnapshot {
   currency: string;
   minPrice: number;
   medianPrice: number;
+  /** Unavailable on observations recorded before range collection. */
+  maxPrice?: number;
   sampleSize: number;
   observedAt: string; // ISO timestamp
   source: "ebay-browse";
