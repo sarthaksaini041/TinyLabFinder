@@ -1,304 +1,274 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { hasInternalSecondEthernet, type ModelView } from "../lib/catalog";
-import { VERDICT_TEXT } from "../lib/media";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { ModelView } from "../lib/catalog";
+import { applyFilters, DEFAULTS, fromQuery, SORT_OPTIONS, toQuery, WORKLOAD_LABELS, type Filters, type Price, type Sort, type Workload } from "../lib/finder";
+import { MARKETPLACES, type MarketplaceId } from "../lib/listings";
 import { track } from "./analytics/track";
-import { ModelPhoto } from "./ModelPhoto";
 import { DropdownSelect } from "./DropdownSelect";
+import { FinderCard } from "./FinderCard";
+import { MarketSelector } from "./MarketSelector";
 import { useCompare } from "./useCompare";
+import { useMarketPrices, type ListingImage } from "./useMarketPrices";
 
-type Sort = "newest" | "oldest" | "threads" | "drives";
+const WORKLOAD_GUIDES: Record<Workload, { href: string; explanation: string }> = {
+  proxmox: { href: "/best/best-mini-pc-for-proxmox", explanation: "Models with room for two drives, at least 32 GB of official RAM and headroom for a Proxmox node." },
+  plex: { href: "/best/best-mini-pc-for-plex-4k", explanation: "Intel mini PCs that can hardware-decode 10-bit HEVC in a qualifying configuration." },
+  "home-assistant": { href: "/guides/home-assistant-mini-pc", explanation: "Three common models from our Home Assistant buying guide." },
+  router: { href: "/best/mini-pcs-for-opnsense-router", explanation: "Models with a documented or owner-reported internal second Ethernet option." },
+  nas: { href: "/best/mini-pcs-with-two-nvme-slots", explanation: "Models with two M.2 NVMe slots for a small SSD NAS." },
+};
 
-const SORT_OPTIONS: { value: Sort; label: string }[] = [
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "threads", label: "Most CPU threads" },
-  { value: "drives", label: "Most drive bays" },
-];
-interface Filters {
+const CHECKS = [
+  ["twoNvme", "2+ M.2 NVMe slots"],
+  ["pcie", "PCIe / riser expansion"],
+  ["secondNic", "Second NIC option (no USB)"],
+  ["ram64", "64 GB RAM officially"],
+] as const;
+
+function FilterFields({ filters: f, brands, update, money, bounds, marketName }: {
+  filters: Filters;
   brands: string[];
-  twoNvme: boolean;
-  pcie: boolean;
-  secondNic: boolean;
-  ram64: boolean;
-  media: "any" | "hevc10" | "av1";
-  vendor: "any" | "Intel" | "AMD";
-  sort: Sort;
-}
-const DEFAULTS: Filters = { brands: [], twoNvme: false, pcie: false, secondNic: false, ram64: false, media: "any", vendor: "any", sort: "newest" };
-
-function fromQuery(q: URLSearchParams, knownBrands: readonly string[]): Filters {
-  const media = q.get("media");
-  const vendor = q.get("cpu");
-  const sort = q.get("sort");
-  return {
-    brands: [...new Set((q.get("brand") ?? "").split(",").map((brand) => brand.trim()))]
-      .filter((brand) => knownBrands.includes(brand)),
-    twoNvme: q.get("nvme") === "2",
-    pcie: q.get("pcie") === "1",
-    secondNic: q.get("nic2") === "1",
-    ram64: q.get("ram") === "64",
-    media: media === "hevc10" || media === "av1" ? media : "any",
-    vendor: vendor === "Intel" || vendor === "AMD" ? vendor : "any",
-    sort: sort === "oldest" || sort === "threads" || sort === "drives" ? sort : "newest",
-  };
-}
-function toQuery(f: Filters): string {
-  const q = new URLSearchParams();
-  if (f.brands.length) q.set("brand", f.brands.join(","));
-  if (f.twoNvme) q.set("nvme", "2");
-  if (f.pcie) q.set("pcie", "1");
-  if (f.secondNic) q.set("nic2", "1");
-  if (f.ram64) q.set("ram", "64");
-  if (f.media !== "any") q.set("media", f.media);
-  if (f.vendor !== "any") q.set("cpu", f.vendor);
-  if (f.sort !== "newest") q.set("sort", f.sort);
-  const s = q.toString();
-  return s ? `?${s}` : "";
-}
-
-export function applyFilters(items: ModelView[], f: Filters): ModelView[] {
-  const out = items.filter(
-    (m) =>
-      (!f.brands.length || f.brands.includes(m.brand)) &&
-      (!f.twoNvme || m.storage.m2Nvme >= 2) &&
-      (!f.pcie || m.pcieSlot !== "none") &&
-      (!f.secondNic || hasInternalSecondEthernet(m)) &&
-      (!f.ram64 || m.ram.maxOfficialGB >= 64) &&
-      (f.media === "any" || (f.media === "hevc10" ? m.hevc10 : m.av1)) &&
-      (f.vendor === "any" || m.vendor === f.vendor),
+  update: (patch: Partial<Filters>, name: string) => void;
+  money: string;
+  marketName: string;
+  bounds: { low: number; high: number } | null;
+}) {
+  const id = useId();
+  return (
+    <>
+      <fieldset>
+        <legend>Budget ({money})</legend>
+        <div className="budget-inputs">
+          {(["min", "max"] as const).map((side) => (
+            <label key={side}>{side === "min" ? "Minimum" : "Maximum"}
+              <input aria-label={side === "min" ? "Minimum price" : "Maximum price"} type="number" min="0" max="9999999" step=".01" inputMode="decimal"
+                disabled={!bounds && !f[side]} value={f[side]} onChange={(e) => update({ [side]: e.target.value }, side)} />
+            </label>
+          ))}
+        </div>
+        {bounds && bounds.low < bounds.high && <div className="budget-sliders">
+          <label>Minimum slider
+            <input type="range" min={bounds.low} max={bounds.high} step=".01" value={f.min || bounds.low}
+              onChange={(event) => update({ min: event.target.value }, "min")} />
+          </label>
+          <label>Maximum slider
+            <input type="range" min={bounds.low} max={bounds.high} step=".01" value={f.max || bounds.high}
+              onChange={(event) => update({ max: event.target.value }, "max")} />
+          </label>
+        </div>}
+        <p className="small muted">{bounds ? `Uses the lowest recent asking price on ${marketName}.` : "Budget filtering needs recent eBay prices."}</p>
+        {f.min && f.max && Number(f.min) > Number(f.max) && <p className="field-error" role="alert">Minimum must be at or below maximum.</p>}
+      </fieldset>
+      <fieldset>
+        <legend>Brand</legend>
+        {brands.map((brand) => (
+          <label key={brand} className="check">
+            <input type="checkbox" checked={f.brands.includes(brand)}
+              onChange={(e) => update({ brands: e.target.checked ? [...f.brands, brand] : f.brands.filter((x) => x !== brand) }, "brand")} />
+            {brand}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>Storage &amp; expansion</legend>
+        {CHECKS.map(([key, label]) => <label key={key} className="check"><input type="checkbox" checked={f[key]} onChange={(e) => update({ [key]: e.target.checked }, key)} />{label}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend>Plex / Jellyfin transcoding</legend>
+        {([["any", "Any"], ["hevc10", "4K HEVC 10-bit decode"], ["av1", "AV1 decode"]] as const).map(([value, label]) => (
+          <label key={value} className="check"><input type="radio" name={`${id}-media`} checked={f.media === value} onChange={() => update({ media: value }, "media")} />{label}</label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>CPU</legend>
+        {(["any", "Intel", "AMD"] as const).map((value) => (
+          <label key={value} className="check"><input type="radio" name={`${id}-cpu`} checked={f.vendor === value} onChange={() => update({ vendor: value }, "cpu")} />{value === "any" ? "Any" : value}</label>
+        ))}
+      </fieldset>
+    </>
   );
-  const by: Record<Sort, (a: ModelView, b: ModelView) => number> = {
-    newest: (a, b) => b.released - a.released || b.maxGen - a.maxGen,
-    oldest: (a, b) => a.released - b.released,
-    threads: (a, b) => b.maxThreads - a.maxThreads,
-    drives: (a, b) => b.totalDrives - a.totalDrives || b.storage.m2Nvme - a.storage.m2Nvme,
-  };
-  return out.sort(by[f.sort]);
 }
 
-type Price = { min: number; median: number; currency: string; n: number };
-type Img = { imageUrl: string; listingUrl: string | null };
-
-export function Finder({ items, initialPrices = {}, initialImages = {} }: { items: ModelView[]; initialPrices?: Record<string, Price>; initialImages?: Record<string, Img> }) {
+export function Finder({ items, initialPrices, initialImages, initialMarket, workloads }: {
+  items: ModelView[];
+  initialPrices: Record<string, Price>;
+  initialImages: Record<string, ListingImage>;
+  initialMarket: MarketplaceId;
+  workloads: Record<Workload, string[]>;
+}) {
   const [f, setF] = useState<Filters>(DEFAULTS);
   const [searchText, setSearchText] = useState("");
+  const deferredSearch = useDeferredValue(searchText);
   const searchInput = useRef<HTMLInputElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const compare = useCompare();
   const brands = useMemo(() => [...new Set(items.map((model) => model.brand))], [items]);
-  const [prices, setPrices] = useState<Record<string, Price>>(initialPrices);
-  const [images, setImages] = useState<Record<string, Img>>(initialImages);
-  const priceLabels = useMemo(() => {
-    const formatters = new Map<string, Intl.NumberFormat>();
-    return Object.fromEntries(Object.entries(prices).map(([slug, price]) => {
-      let formatter = formatters.get(price.currency);
-      if (!formatter) {
-        formatter = new Intl.NumberFormat("en", { style: "currency", currency: price.currency, maximumFractionDigits: 0 });
-        formatters.set(price.currency, formatter);
-      }
-      return [slug, { from: formatter.format(price.min), median: formatter.format(price.median), count: price.n }];
-    }));
+  const { prices, images, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, images: initialImages, market: initialMarket });
+  const bounds = useMemo(() => {
+    const values = Object.values(prices).map(({ min }) => min);
+    return values.length ? { low: Math.min(...values), high: Math.max(...values) } : null;
   }, [prices]);
-  useEffect(() => {
-    if (Object.keys(initialPrices).length) return; // server already rendered fresh data
-    fetch("/api/prices").then((r) => (r.ok ? r.json() : null)).then((j) => {
-      if (j?.prices) setPrices(j.prices);
-      if (j?.images) setImages(j.images);
-    }).catch(() => {});
-  }, [initialPrices]);
+  const hasPrices = bounds !== null;
 
   useEffect(() => {
-    const query = new URLSearchParams(window.location.search);
-    setF(fromQuery(query, brands));
-    setSearchText((query.get("q") ?? "").slice(0, 80));
-    setHydrated(true);
+    const sync = () => {
+      const query = new URLSearchParams(window.location.search);
+      setF(fromQuery(query, brands));
+      setSearchText((query.get("q") ?? "").slice(0, 80));
+      setHydrated(true);
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
   }, [brands]);
   useEffect(() => {
     if (!hydrated) return;
     const { pathname, search, hash } = window.location;
-    const params = new URLSearchParams(toQuery(f));
+    const params = toQuery(f);
     if (searchText.trim()) params.set("q", searchText.trim());
     const query = params.size ? `?${params.toString()}` : "";
     if (query !== search) window.history.replaceState(null, "", `${pathname}${query}${hash}`);
   }, [f, hydrated, searchText]);
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia("(min-width: 900px)");
+    const close = () => { if (wide.matches) sheet.current?.close(); };
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, [open]);
 
   const searchIndex = useMemo(() => items.map((model) => ({
     model,
     text: [model.name, ...model.searchAliases, ...model.cpuList.map((cpu) => cpu.name)].join(" ").toLowerCase(),
   })), [items]);
+  const workloadSlugs = useMemo(() => f.workload ? new Set(workloads[f.workload]) : undefined, [f.workload, workloads]);
   const results = useMemo(() => {
-    const words = searchText.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const words = deferredSearch.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = words.length
       ? searchIndex.filter(({ text }) => words.every((word) => text.includes(word))).map(({ model }) => model)
       : items;
-    return applyFilters(matches, f);
-  }, [items, f, searchText, searchIndex]);
-  const hasSearch = searchText.trim().length > 0;
+    return applyFilters(matches, f, prices, workloadSlugs);
+  }, [items, f, prices, deferredSearch, searchIndex, workloadSlugs]);
   const update = (patch: Partial<Filters>, name: string) => {
     setF((prev) => ({ ...prev, ...patch }));
     track("filter_change", { filter: name });
   };
-  const activeCount =
-    f.brands.length + [f.twoNvme, f.pcie, f.secondNic, f.ram64, f.media !== "any", f.vendor !== "any"].filter(Boolean).length;
-  const active = activeCount > 0;
+
+  const currency = MARKETPLACES[marketplace].currency;
+  const money = (value: string) => new Intl.NumberFormat("en", { style: "currency", currency }).format(Number(value));
+  const chips: { label: string; remove: () => void }[] = [
+    ...f.brands.map((brand) => ({ label: brand, remove: () => update({ brands: f.brands.filter((x) => x !== brand) }, "brand") })),
+    ...CHECKS.filter(([key]) => f[key]).map(([key, label]) => ({ label, remove: () => update({ [key]: false }, key) })),
+    ...(f.media === "any" ? [] : [{ label: f.media === "av1" ? "AV1 decode" : "4K HEVC 10-bit decode", remove: () => update({ media: "any" }, "media") }]),
+    ...(f.vendor === "any" ? [] : [{ label: f.vendor, remove: () => update({ vendor: "any" }, "cpu") }]),
+    ...(f.min ? [{ label: `Min ${money(f.min)}`, remove: () => update({ min: "" }, "min") }] : []),
+    ...(f.max ? [{ label: `Max ${money(f.max)}`, remove: () => update({ max: "" }, "max") }] : []),
+    ...(f.workload ? [{ label: WORKLOAD_LABELS[f.workload], remove: () => update({ workload: "" }, "workload") }] : []),
+  ];
+  const reset = () => update({ ...DEFAULTS, sort: f.sort }, "reset");
+  const fields = <FilterFields filters={f} brands={brands} update={update} money={currency} marketName={MARKETPLACES[marketplace].label} bounds={bounds} />;
+  const hasSearch = Boolean(searchText.trim());
 
   return (
     <div className="finder">
       <div className="finder-search">
         <label htmlFor="finder-search">Search by model or CPU</label>
         <div className="finder-search__controls">
-          <input
-            id="finder-search"
-            ref={searchInput}
-            type="search"
-            maxLength={80}
-            placeholder="Try M920q or i5-8500T"
-            value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
-          />
+          <input id="finder-search" ref={searchInput} type="search" maxLength={80} placeholder="Try M920q or i5-8500T"
+            value={searchText} onChange={(event) => setSearchText(event.target.value)} />
           {hasSearch && <button className="btn finder-search__clear" aria-label="Clear search" type="button" onClick={() => {
             setSearchText("");
             searchInput.current?.focus();
           }}><span aria-hidden="true">×</span></button>}
         </div>
-        <button type="button" className="btn filters-toggle" aria-expanded={open} aria-controls="filters-body" onClick={() => setOpen(!open)}>
+        <button type="button" className="btn filters-toggle" aria-expanded={open} aria-controls="finder-filter-sheet" onClick={() => {
+          sheet.current?.showModal();
+          setOpen(true);
+        }}>
           <span className="filters-toggle__label">
-            {open ? "Hide filters" : "Filters"}
-            {activeCount > 0 && <span className="filters-toggle__count" aria-label={`${activeCount} active`}>{activeCount}</span>}
+            Filters{chips.length > 0 && <span className="filters-toggle__count" aria-label={`${chips.length} active`}>{chips.length}</span>}
           </span>
           <span className="filters-toggle__chev" aria-hidden="true" />
         </button>
       </div>
-      <section className="filters panel" data-open={open} aria-label="Filters">
+      <section className="filters panel finder-sidebar" aria-label="Filters">
         <h3 className="filters__heading">Filters</h3>
-        <div className="filters__body" id="filters-body">
-          <fieldset>
-            <legend>Brand</legend>
-            {brands.map((b) => (
-              <label key={b} className="check">
-                <input
-                  type="checkbox"
-                  checked={f.brands.includes(b)}
-                  onChange={(e) => update({ brands: e.target.checked ? [...f.brands, b] : f.brands.filter((x) => x !== b) }, "brand")}
-                />
-                {b}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset>
-            <legend>Storage &amp; expansion</legend>
-            <label className="check"><input type="checkbox" checked={f.twoNvme} onChange={(e) => update({ twoNvme: e.target.checked }, "nvme2")} />2+ M.2 NVMe slots</label>
-            <label className="check"><input type="checkbox" checked={f.pcie} onChange={(e) => update({ pcie: e.target.checked }, "pcie")} />PCIe / riser expansion</label>
-            <label className="check"><input type="checkbox" checked={f.secondNic} onChange={(e) => update({ secondNic: e.target.checked }, "nic2")} />Second NIC option (no USB)</label>
-            <label className="check"><input type="checkbox" checked={f.ram64} onChange={(e) => update({ ram64: e.target.checked }, "ram64")} />64 GB RAM officially</label>
-          </fieldset>
-          <fieldset>
-            <legend>Plex / Jellyfin transcoding</legend>
-            {([["any", "Any"], ["hevc10", "4K HEVC 10-bit decode"], ["av1", "AV1 decode"]] as const).map(([v, l]) => (
-              <label key={v} className="check">
-                <input type="radio" name="media" checked={f.media === v} onChange={() => update({ media: v }, "media")} />
-                {l}
-              </label>
-            ))}
-          </fieldset>
-          <fieldset>
-            <legend>CPU</legend>
-            {(["any", "Intel", "AMD"] as const).map((v) => (
-              <label key={v} className="check">
-                <input type="radio" name="cpu" checked={f.vendor === v} onChange={() => update({ vendor: v }, "cpu")} />
-                {v === "any" ? "Any" : v}
-              </label>
-            ))}
-          </fieldset>
-          {active && (
-            <button type="button" className="btn" onClick={() => update({ ...DEFAULTS, sort: f.sort }, "reset")}>
-              Clear filters
-            </button>
-          )}
-        </div>
+        {fields}
+        {chips.length > 0 && <button type="button" className="btn" onClick={reset}>Clear filters</button>}
       </section>
-
-      <section className="finder-results" aria-label="Results">
-        <div className="results-bar">
-          <p className="muted" role="status" aria-live="polite" style={{ margin: 0 }}>
-            {results.length} of {items.length} models
-          </p>
-          <div className="sort-control">
-            <span className="sort-label" id="sort-label">Sort</span>
-            <DropdownSelect<Sort>
-              id="sort-select"
-              ariaLabelledBy="sort-label"
-              value={f.sort}
-              onChange={(next) => update({ sort: next }, "sort")}
-              options={SORT_OPTIONS}
-              size="small"
-            />
+      <dialog id="finder-filter-sheet" ref={sheet} className="filter-sheet" aria-labelledby="finder-sheet-title" onClose={() => setOpen(false)}>
+        <div className="filter-sheet__content">
+          <div className="dialog-heading">
+            <h2 id="finder-sheet-title">Filters</h2>
+            <button type="button" className="btn" aria-label="Close filters" onClick={() => sheet.current?.close()}>×</button>
+          </div>
+          <div className="filters">{open && fields}</div>
+          <div className="filter-sheet__actions">
+            <button type="button" className="btn" onClick={reset} disabled={!chips.length}>Clear filters</button>
+            <button type="button" className="btn btn--primary" onClick={() => sheet.current?.close()}>Show {results.length} {results.length === 1 ? "model" : "models"}</button>
           </div>
         </div>
+      </dialog>
 
+      <section className="finder-results" aria-label="Results">
+        <div className="finder-quick" aria-label="Workload quick picks">
+          {(Object.entries(WORKLOAD_LABELS) as [Workload, string][]).map(([value, label]) =>
+            <button key={value} type="button" className="btn" aria-pressed={f.workload === value} onClick={() => update({ workload: f.workload === value ? "" : value }, "workload")}>{label}</button>)}
+          <Link href="/which-mini-pc" className="btn">Take the quiz</Link>
+        </div>
+        {f.workload && <p className="finder-workload-note small muted">{WORKLOAD_GUIDES[f.workload].explanation} <Link href={WORKLOAD_GUIDES[f.workload].href}>See criteria and buying tips</Link></p>}
+        {chips.length > 0 && (
+          <ul className="finder-chips" aria-label="Active filters">
+            {chips.map(({ label, remove }) => <li key={label}><button type="button" aria-label={`Remove ${label} filter`} className="btn" onClick={(event) => {
+              const group = event.currentTarget.closest("ul");
+              const nearby = event.currentTarget.parentElement?.nextElementSibling ?? event.currentTarget.parentElement?.previousElementSibling;
+              remove();
+              const next = nearby?.querySelector("button");
+              if (next && group?.contains(next)) next.focus();
+              else searchInput.current?.focus();
+            }}>{label}<span aria-hidden="true">×</span></button></li>)}
+          </ul>
+        )}
+        <div className="results-bar">
+          <p className="muted results-count" role="status" aria-live="polite">{results.length} of {items.length} models</p>
+          <MarketSelector value={marketplace} onChange={(next) => {
+            setMarketplace(next);
+            if (next !== marketplace && (f.min || f.max)) update({ min: "", max: "" }, "market");
+          }} />
+          <div className="sort-control">
+            <span className="sort-label" id="sort-label">Sort</span>
+            <DropdownSelect<Sort> id="sort-select" ariaLabelledBy="sort-label" value={f.sort}
+              onChange={(next) => update({ sort: next }, "sort")}
+              options={SORT_OPTIONS.map((option) => ({ ...option, disabled: !hasPrices && (option.value === "price" || option.value === "value") }))}
+              size="small" />
+          </div>
+        </div>
+        {(f.sort === "price" || f.sort === "value") && <p className="small muted">
+          {f.sort === "value" ? "Value uses the chassis’s maximum CPU threads divided by its median asking price. Check the CPU in the listing." : "Sorted by the lowest recent asking price."} Models without a recent price appear last.
+        </p>}
         {results.length === 0 ? (
           <div className="empty">
             <p><strong>No matching models.</strong></p>
-            <p className="muted">{hasSearch ? "Try a shorter model name or CPU number." : "Try removing a hardware filter."}</p>
-            {active && <button type="button" className="btn" onClick={() => update({ ...DEFAULTS, sort: f.sort }, "reset")}>Clear filters</button>}
+            <p className="muted">{hasSearch ? "Try a shorter model name or CPU number." : "Try removing a filter."}</p>
+            {chips.length > 0 && <button type="button" className="btn" onClick={reset}>Clear filters</button>}
           </div>
         ) : (
           <ul className="cards finder-cards">
-            {results.map((m) => {
-              const inCompare = compare.list.includes(m.slug);
-              const price = priceLabels[m.slug];
-              return (
-                <li key={m.slug} className="card card--photo">
-                  <Link href={`/models/${m.slug}`} className="card__photo" tabIndex={-1} aria-hidden="true">
-                    <ModelPhoto name={m.name} image={images[m.slug]?.imageUrl} />
-                  </Link>
-                  <div className="card__top">
-                    <h3 className="card__title"><Link href={`/models/${m.slug}`}>{m.name}</Link></h3>
-                    <span className="muted small">{m.released} · {m.chipset ?? m.family}</span>
-                  </div>
-                  <span className="verdict small"><span className={`dot dot--${m.verdict}`} aria-hidden="true" />{VERDICT_TEXT[m.verdict]}</span>
-                  {price && (
-                    <p className="card__price">
-                      <strong>From {price.from}</strong>
-                      <span className="muted small"> used on eBay · median {price.median} ({price.count} listings)</span>
-                    </p>
-                  )}
-                  <dl className="kv">
-                    <div><dt>CPUs</dt><dd>{m.cpuList.map((c) => c.name.replace(/^(Core|Ryzen \d PRO) /, "")).join(", ")}</dd></div>
-                    <div><dt>NVMe / 2.5&quot;</dt><dd>{m.storage.m2Nvme} / {m.storage.sata25}</dd></div>
-                    <div><dt>Max RAM</dt><dd>{m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB official`}</dd></div>
-                    <div><dt>Expansion</dt><dd>{m.pcieSlot === "none" ? (m.extraNicOption ? "Flex IO" : "None") : "PCIe"}</dd></div>
-                  </dl>
-                  <div className="btn-row card__actions">
-                    <Link className="btn" href={`/models/${m.slug}`}>View specs</Link>
-                    <button
-                      type="button"
-                      className="btn"
-                      aria-pressed={inCompare}
-                      disabled={!inCompare && compare.full}
-                      onClick={() => {
-                        compare.toggle(m.slug);
-                        if (!inCompare) track("compare_add", { model: m.slug });
-                      }}
-                    >
-                      {inCompare ? "✓ In compare" : "Add to compare"}
-                    </button>
-                    {m.confidence === "check" && <span className="badge badge--check" title="Some specs not yet verified against the official manual">Verify specs</span>}
-                  </div>
-                </li>
-              );
+            {results.map((model) => {
+              const selected = compare.list.includes(model.slug);
+              return <FinderCard key={model.slug} model={model} price={prices[model.slug]} image={images[model.slug]} marketplace={marketplace}
+                selected={selected} compareDisabled={!selected && compare.full} />;
             })}
           </ul>
         )}
-
         {compare.list.length > 0 && (
           <div className="compare-tray" role="region" aria-label="Compare selection">
             <span>{compare.list.length} of {compare.max} selected</span>
-            <span className="btn-row" style={{ margin: 0 }}>
+            <span className="btn-row">
               <button type="button" className="btn" onClick={compare.clear}>Clear</button>
               <Link className="btn btn--primary" href={`/compare?m=${compare.list.join(",")}`}>Compare now</Link>
             </span>

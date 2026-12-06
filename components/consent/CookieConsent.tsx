@@ -1,33 +1,33 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { OPEN_SETTINGS_EVENT, readConsent, saveConsent } from "../../lib/consent";
+import { getConsentRegion, OPEN_SETTINGS_EVENT, readConsent, saveConsent } from "../../lib/consent";
 
 /**
  * First-visit notice plus a settings dialog. Only strictly necessary storage is always
  * on; analytics (cookieless Vercel Web Analytics + Speed Insights) can be switched off.
  */
 export function CookieConsent() {
-  const [banner, setBanner] = useState(true);
-  const [analytics, setAnalytics] = useState(true);
+  const [banner, setBanner] = useState(false);
+  const [analytics, setAnalytics] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const fromNotice = useRef(false);
 
   useEffect(() => {
-    const c = readConsent();
-    if (c) {
-      setAnalytics(c.analytics);
-      setBanner(false);
-    } else {
-      document.documentElement.removeAttribute("data-consent-known");
-    }
+    let disposed = false;
+    getConsentRegion().then((region) => {
+      if (!disposed && region === "regulated" && !readConsent()) setBanner(true);
+    });
     const open = () => {
       fromNotice.current = false;
-      setAnalytics(readConsent()?.analytics ?? true);
+      setAnalytics(readConsent()?.analytics ?? false);
       dialog.current?.showModal();
     };
     window.addEventListener(OPEN_SETTINGS_EVENT, open);
-    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, open);
+    return () => {
+      disposed = true;
+      window.removeEventListener(OPEN_SETTINGS_EVENT, open);
+    };
   }, []);
 
   const choose = (value: boolean) => {
@@ -51,7 +51,7 @@ export function CookieConsent() {
             separate privacy controls where applicable. <Link href="/cookies">Cookie policy</Link>
           </p>
           <div className="consent__actions">
-            <button type="button" className="btn" onClick={() => { fromNotice.current = true; dialog.current?.showModal(); }}>Settings</button>
+            <button type="button" className="btn" onClick={() => { fromNotice.current = true; setAnalytics(false); dialog.current?.showModal(); }}>Settings</button>
             <button type="button" className="btn" onClick={() => choose(false)}>Necessary only</button>
             <button type="button" className="btn btn--primary" onClick={() => choose(true)}>Allow analytics</button>
           </div>
@@ -59,7 +59,10 @@ export function CookieConsent() {
       )}
       <dialog ref={dialog} className="consent-dialog" aria-labelledby="consent-title" onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
         <form method="dialog" onSubmit={(e) => { e.preventDefault(); choose(analytics); }}>
-          <h2 id="consent-title">Cookie settings</h2>
+          <div className="dialog-heading">
+            <h2 id="consent-title">Cookie settings</h2>
+            <button type="button" className="btn" aria-label="Close cookie settings" onClick={() => dialog.current?.close()}>×</button>
+          </div>
           <div className="consent-opt">
             <div>
               <strong>Strictly necessary</strong>

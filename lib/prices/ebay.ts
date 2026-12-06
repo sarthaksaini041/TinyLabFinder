@@ -62,7 +62,7 @@ export const ebayProvider: PriceProvider = {
       .sort((a, b) => Math.abs(a.price - med) - Math.abs(b.price - med))[0];
     return {
       modelSlug, marketplace: market, currency,
-      minPrice: round2(Math.min(...clean)), medianPrice: round2(med), sampleSize: clean.length,
+      minPrice: round2(Math.min(...clean)), medianPrice: round2(med), maxPrice: round2(Math.max(...clean)), sampleSize: clean.length,
       observedAt: new Date().toISOString(), source: "ebay-browse",
       imageUrl: photo ? sizedEbayImage(photo.image!) : null, imageListingUrl: photo?.url ?? null,
     };

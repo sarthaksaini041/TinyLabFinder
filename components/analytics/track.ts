@@ -1,3 +1,5 @@
+import { readConsent } from "../../lib/consent";
+
 // Feature-usage events. No personal data: event names and small enums/counts only.
 type Props = Record<string, string | number | boolean>;
 
@@ -17,7 +19,7 @@ export type EventName =
   | "correction_click";
 
 export function track(event: EventName, props?: Props): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || readConsent()?.analytics === false) return;
   try {
     window.plausible?.(event, props ? { props } : undefined);
     window.umami?.track(event, props);

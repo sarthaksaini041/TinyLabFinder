@@ -1,0 +1,24 @@
+# US buying-search ownership
+
+Use the URLs below as canonical destinations. Queries are editorial targets. Record demand only when Search Console reports it. Every month export US web queries and landing pages for the last complete 28 days, retaining impressions, clicks, dates and device. Compare with the preceding period. For a query split across pages, read both answers and inspect the selected canonical. Consolidate matching answers and redirect the retired URL. Distinct setup and purchase decisions can link to each other.
+
+| Cluster and target query | Destination | Links into the destination |
+| --- | --- | --- |
+| Model specs, max RAM, 64 GB, NVMe, 10GbE, idle power, Proxmox, Plex, BIOS password and adapter | One /models/[slug] page per exact chassis and generation. Use section anchors for individual questions. Finder is the discovery hub. | Brand catalog, ranked lists, relevant head-to-head and upgrade guide |
+| Lenovo Tiny, Dell Micro or HP Mini models compared | /brands/[brand] | Finder, model breadcrumb and comparison alternatives |
+| [model A] vs [model B] | /compare is the hub. Each eligible canonical /compare/[pair] owns both name orders. | Both model pages and the comparison hub |
+| Used mini PC vs N100 or N150 | /guides/used-mini-pc-vs-n100 for the general decision. Reserve model-specific comparisons for the five most-viewed models after a dated analytics export. | Comparison hub, used-model alternative and workload buying pages |
+| Best mini PC for Proxmox | /best/best-mini-pc-for-proxmox | Finder, /best and the Proxmox hardware-planning guide. That guide owns RAM and storage planning. |
+| Best mini PC for Plex 4K or Jellyfin transcoding | /best/best-mini-pc-for-plex-4k | Quick Sync generations guide, Jellyfin direct-play guide and model media sections |
+| Best mini PC for OPNsense or pfSense | /best/mini-pcs-for-opnsense-router | Second-port and multi-gigabit networking guides, expandable models |
+| Best low-power mini PC for Pi-hole | /best/low-power-mini-pc-home-server | Published power readings and power-consumption guide |
+| Home Assistant hardware, TrueNAS storage, Frigate or Blue Iris NVR | /guides/home-assistant-mini-pc, /guides/mini-pc-for-nas and /guides/used-mini-pc-for-frigate respectively | /guides, related workloads and model buying sections |
+| Docker host, Kubernetes or Proxmox cluster | /guides/proxmox-vs-docker-home-server owns platform selection. Reserve separate cluster setup guides for quorum, networking and shared storage. | Workload picks, storage and networking guides |
+| Best used mini PC under $100, $150, $200 or $300 | /best is the hub, one ceiling per budget page. The general budget shortlist owns buying strategy. | Finder budget controls, /best and relevant model price sections |
+| BIOS supervisor password, no POST, correct power brick, MTM or product number, first-week testing | /guides is the troubleshooting hub. Each problem gets one guide; exact model sections link there for the procedure. | Model buying checks, used-listing guide, upgrade guides |
+| Wake-on-LAN, vPro/AMT setup, Quick Sync in Proxmox LXC, second Ethernet port, Flex IO compatibility, fan noise, thermal paste, 64 GB upgrade | /guides owns procedures. Keep RAM capacity on the model page and installation in /guides/mini-pc-ram-upgrade. Reserve separate procedure pages where evidence supports them. | Relevant model sections, glossary and workload guide |
+| [model] riser part number, compatible network card, RAM kit or NVMe clearance | One compatibility page per model, linked from its spec sheet. Generic upgrade guides explain installation. | Model build list, expansion shortlist, RAM/NVMe/NIC guides |
+
+Record the exact US autocomplete or People Also Ask wording, parent query, device, date and candidate URL during the owner's manual checks. These observations supply wording, not search volume. Use UK/DE query reports separately when localising market information.
+
+Published destination patterns for this pass are /models/[slug]/parts and /best/best-used-mini-pc-under-[cap]. The named buying guides are /guides/used-mini-pc-bios-password, /guides/used-mini-pc-power-adapters, /guides/used-mini-pc-model-numbers, /guides/used-mini-pc-no-post and /guides/used-mini-pc-first-week. The cluster deployment guide is /guides/three-node-proxmox-mini-pc-cluster.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { GlossaryTerm } from "../components/GlossaryTerm";
 import { MediaTable } from "../components/MediaTable";
 import { MediaCheck } from "../components/MediaCheck";
 import { MEDIA } from "../lib/media";
@@ -8,6 +9,7 @@ import { NEW_GUIDES } from "./guides-more";
 
 import { HOME_SERVER_GUIDES } from "./guides-home-server";
 import { OPERATIONS_GUIDES } from "./guides-operations";
+import { DEPLOYMENT_GUIDES } from "./guides-deployment";
 import { HARDWARE_PLANNING_GUIDES } from "./guides-hardware-planning";
 
 export const GUIDE_CATEGORIES = {
@@ -33,10 +35,11 @@ export interface Guide {
 export const GUIDES: Guide[] = [
   {
     slug: "quick-sync-generations-plex-jellyfin",
+    published: "2026-09-25",
     category: "workloads",
     title: "Plex and Jellyfin: check 4K codec support by mini PC CPU",
     description: "Check whether a used mini PC CPU can decode 10-bit HEVC or AV1 and encode H.264 in hardware. Verify playback separately in Plex or Jellyfin.",
-    updated: "2026-12-04",
+    updated: "2026-12-06",
     models: (m) => m.vendor === "Intel",
     related: [{ href: "/guides/jellyfin-direct-play-vs-transcoding", label: "Diagnose Direct Play and transcoding in Jellyfin" }, { href: "/best/best-mini-pc-for-plex-4k", label: "Best used mini PCs for Plex 4K" }, { href: "/best/mini-pcs-with-av1-decode", label: "Mini PCs with AV1 decode" }, { href: "/?media=av1", label: "Filter the finder for AV1 decode" }],
     body: () => (
@@ -49,7 +52,7 @@ export const GUIDES: Guide[] = [
         <h2>The practical rules</h2>
         <ul>
           <li><strong>6th gen (Skylake), e.g. i5-6500T:</strong> fine for 1080p H.264. It cannot fully decode 10-bit HEVC in hardware, which is what most 4K HDR files use, so a server that has to convert those may decode on the CPU. Direct Play does not depend on the server’s video engine.</li>
-          <li><strong>7th–10th gen (Kaby Lake to Comet Lake), e.g. i5-8500T, i5-10500T:</strong> hardware-decode 10-bit HEVC and VP9. This is the sweet spot on price in used 1-litre PCs. No AV1 decode.</li>
+          <li><strong>7th–10th gen, including <GlossaryTerm term="coffee-lake" /> and <GlossaryTerm term="comet-lake" />.</strong> CPU options such as the i5-8500T and i5-10500T decode 10-bit <GlossaryTerm term="hevc" /> and VP9 in hardware. For AV1 hardware decoding, move to the qualifying generations below.</li>
           <li><strong>11th gen and newer, e.g. i5-11500T, i5-12500T:</strong> add AV1 decode. That adds hardware decoding for AV1 sources; the listed Intel Xe families do not hardware-encode AV1.</li>
           <li><strong>AMD Ryzen PRO APUs:</strong> Jellyfin documents <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/amd/">VA-API and AMF setup for supported AMD hardware</a>. Codec and acceleration support depend on the GPU, generation, OS and driver.</li>
         </ul>
@@ -78,13 +81,17 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "check-a-used-mini-pc-listing",
+    published: "2026-09-25",
     category: "buying",
     title: "How to check a used mini PC listing before you buy",
     description: "A practical checklist for buying an ex-office ThinkCentre Tiny, OptiPlex Micro or EliteDesk Mini: CPU, RAM, power adapter, drive caddies, BIOS locks and fair prices.",
-    updated: "2026-12-04",
+    updated: "2026-12-06",
     models: () => true,
     related: [
       { href: "/which-mini-pc", label: "Which mini PC is right for me? (quiz)" },
+      { href: "/guides/used-mini-pc-bios-password", label: "Check for a firmware password" },
+      { href: "/guides/used-mini-pc-model-numbers", label: "Identify the exact mini PC" },
+      { href: "/guides/used-mini-pc-first-week", label: "Test your mini PC during the return window" },
       { href: "/guides/intel-t-vs-non-t-mini-pc", label: "What Intel T-series CPUs mean for a used mini PC" },
     ],
     body: () => (
@@ -112,6 +119,7 @@ export const GUIDES: Guide[] = [
       </>
     ),
   },
+  ...DEPLOYMENT_GUIDES,
   ...HARDWARE_PLANNING_GUIDES,
   ...OPERATIONS_GUIDES,
   ...HOME_SERVER_GUIDES,

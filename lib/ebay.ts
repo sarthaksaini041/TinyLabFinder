@@ -1,3 +1,4 @@
+import { NOT_A_UNIT } from "./prices/ebay";
 import { MARKETPLACES, type MarketplaceId } from "./listings";
 
 // eBay Browse API (active fixed-price listings). Sold-price history needs eBay's
@@ -17,6 +18,7 @@ async function appToken(): Promise<string> {
       "Content-Type": "application/x-www-form-urlencoded",
       Authorization: `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`,
     },
+    signal: AbortSignal.timeout(8_000),
     body: new URLSearchParams({ grant_type: "client_credentials", scope: "https://api.ebay.com/oauth/api_scope" }),
   });
   if (!res.ok) throw new Error(`eBay token request failed: ${res.status}`);
@@ -34,18 +36,25 @@ export async function findListingsUnder(query: string, maxPrice: number, market:
     q: query,
     limit: "20",
     sort: "price",
-    filter: `price:[..${maxPrice}],priceCurrency:${currency},buyingOptions:{FIXED_PRICE}`,
+    filter: `price:[..${maxPrice}],priceCurrency:${currency},buyingOptions:{FIXED_PRICE},conditionIds:{2000|2010|2020|2030|2500|3000}`,
   });
   const res = await fetch(`https://api.ebay.com/buy/browse/v1/item_summary/search?${params}`, {
     headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": market },
+    signal: AbortSignal.timeout(8_000),
   });
   if (!res.ok) throw new Error(`eBay search failed: ${res.status}`);
   const j = (await res.json()) as { itemSummaries?: Array<{ title: string; price?: { value: string; currency: string }; itemWebUrl: string }> };
-  return (j.itemSummaries || [])
-    .filter((i) => i.price)
-    // Drop obvious parts listings (caddies, adapters, empty chassis) that match model names.
-    .filter((i) => !/\b(caddy|bracket|adapter|charger|power supply|psu|parts only|for parts|no (cpu|ram|ssd))\b/i.test(i.title))
-    .map((i) => ({ title: i.title, price: Number(i.price!.value), currency: i.price!.currency, url: i.itemWebUrl }));
+  return (j.itemSummaries || []).flatMap((item) => {
+    const price = Number(item.price?.value);
+    if (!Number.isFinite(price) || price <= 0 || price > maxPrice || item.price?.currency !== currency || NOT_A_UNIT.test(item.title)) return [];
+    try {
+      const url = new URL(item.itemWebUrl);
+      if (url.protocol !== "https:" || url.hostname !== MARKETPLACES[market].host) return [];
+      return [{ title: item.title, price, currency, url: url.href }];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export const ebayConfigured = () => Boolean(process.env.EBAY_CLIENT_ID && process.env.EBAY_CLIENT_SECRET);

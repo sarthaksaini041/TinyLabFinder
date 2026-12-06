@@ -58,11 +58,12 @@ export async function removeByToken(token: string): Promise<boolean> {
   return (r.rowCount ?? 0) > 0;
 }
 
-/** Alerts the price checker should run: owned by a verified account. */
+/** Alerts the price checker should run: verified account or confirmed email. */
 export async function listActive(): Promise<Alert[]> {
   const r = await query<Row>(
-    `select a.id, u.email, a.model_slug, a.max_price, a.marketplace, a.token, a.created_at, a.last_notified_at
-       from alerts a join users u on u.id = a.user_id where u.email_verified_at is not null`,
+    `select a.id, coalesce(u.email, a.email) as email, a.model_slug, a.max_price, a.marketplace, a.token, a.created_at, a.last_notified_at
+       from alerts a left join users u on u.id = a.user_id
+      where u.email_verified_at is not null or (a.email_opt_in and a.confirmed)`,
   );
   return r.rows.map(toAlert);
 }

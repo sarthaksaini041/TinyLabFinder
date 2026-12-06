@@ -1,14 +1,15 @@
+import { requestedMarketplace } from "../../../lib/listings";
 import { NextResponse } from "next/server";
 import { clientIp } from "../../../lib/auth/rate";
 import { memLimited } from "../../../lib/memlimit";
 import { reportError } from "../../../lib/monitoring";
-import { PRICE_FRESH_HOURS, priceMarkets, priceStatus } from "../../../lib/prices/config";
+import { PRICE_FRESH_HOURS, priceStatus } from "../../../lib/prices/config";
 import { latestAll, latestImages } from "../../../lib/prices/store";
 
 // Compact "currently from" summary for every model, used by the finder cards.
 export async function GET(req: Request) {
   if (memLimited(`prices-all:${clientIp(req)}`, 60, 60_000)) return NextResponse.json({ error: "Too many requests." }, { status: 429 });
-  const market = priceMarkets()[0];
+  const market = requestedMarketplace(req.url);
   const freshAfter = Date.now() - PRICE_FRESH_HOURS * 3600_000;
   let prices: Record<string, { min: number; median: number; currency: string; n: number; at: string }> = {};
   let images: Awaited<ReturnType<typeof latestImages>> = {};

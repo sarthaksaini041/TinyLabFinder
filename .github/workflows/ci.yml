@@ -31,3 +31,9 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: https://tinylabfinder.online
+      - name: Crawl internal links in the production build
+        run: |
+          npm start > /tmp/tinylab-next.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://localhost:3000/robots.txt > /dev/null
+          python3 scripts/check-links.py

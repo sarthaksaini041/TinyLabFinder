@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { ADSENSE_CLIENT } from "../components/ads/AdConfig";
 import { Analytics } from "../components/analytics/Analytics";
@@ -7,12 +7,20 @@ import { VercelInsights } from "../components/analytics/VercelInsights";
 import { CookieConsent } from "../components/consent/CookieConsent";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
-import { CONSENT_NOTICE_BOOTSTRAP } from "../lib/consent";
 import { SITE } from "../lib/site";
 import "./globals.css";
 
-const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-sans", display: "swap" });
-const mono = IBM_Plex_Mono({ preload: false, subsets: ["latin"], weight: ["400", "600"], variable: "--font-mono", display: "swap" });
+const sans = localFont({
+  src: "../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2",
+  weight: "100 700", variable: "--font-sans", display: "swap",
+});
+const mono = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2", weight: "600" },
+  ],
+  variable: "--font-mono", display: "swap", preload: false,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -38,10 +46,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: CONSENT_NOTICE_BOOTSTRAP }} />
-        <noscript><style>{".consent { display: none; }"}</style></noscript>
-      </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Header />

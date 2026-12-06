@@ -27,15 +27,15 @@ export function buildList(m: Model): BuildItem[] {
     compatibility: `${m.ram.slots} SODIMM slots, ${m.ram.capacityDisagreement?.details ?? `${m.ram.maxOfficialGB} GB official maximum.`} ${m.ram.type === "DDR5" ? "DDR5 only: DDR4 modules do not fit." : "DDR4 laptop-size modules (not desktop DIMMs, not DDR5)."}`,
     keywords: `${m.ram.slots * perStick}GB (${m.ram.slots}x${perStick}GB) ${m.ram.type} ${m.ram.speedByCpu ? "JEDEC" : m.ram.speedMTs} SODIMM`,
   });
-  const nvmeLengths = m.storage.m2FormFactors?.length ? m.storage.m2FormFactors : [2280];
+  const nvmeLengths = m.storage.m2FormFactors ?? [];
   const nvmeLengthText = nvmeLengths.join(" or ");
   const commonLength = nvmeLengths.includes(2280) ? 2280 : nvmeLengths[0];
   items.push({
     id: "nvme",
     label: m.storage.m2Nvme > 1 ? `${m.storage.m2Nvme} × NVMe SSD` : "NVMe SSD",
-    spec: `M.2 ${nvmeLengthText} NVMe SSD (PCIe), e.g. 1 TB with DRAM cache or HMB for VM storage`,
-    compatibility: `${m.storage.m2Nvme} M.2 storage ${m.storage.m2Nvme === 1 ? "slot" : "slots"}.${nvmeLengths.length > 1 ? " Check the mounting point for the chosen SSD length." : ""}${m.storage.m2Nvme > 1 ? " Two drives allow a ZFS mirror or separate boot and VM storage." : ""}`,
-    keywords: `1TB M.2 ${commonLength} NVMe SSD`,
+    spec: `M.2${nvmeLengthText ? ` ${nvmeLengthText}` : ""} NVMe SSD (PCIe)${m.storage.m2Layout ? ` · ${m.storage.m2Layout}` : ""}`,
+    compatibility: `${m.storage.m2Nvme} M.2 storage ${m.storage.m2Nvme === 1 ? "slot" : "slots"}.${nvmeLengths.length > 1 ? " Check the mounting point for the chosen SSD length." : !nvmeLengths.length ? " Verify the supported drive length before ordering." : ""}${m.storage.m2Nvme > 1 ? " Two drives allow a ZFS mirror or separate boot and VM storage." : ""}`,
+    keywords: commonLength ? `M.2 ${commonLength} NVMe SSD` : "",
   });
   if (m.storage.sata25 > 0) {
     items.push({
@@ -44,7 +44,7 @@ export function buildList(m: Model): BuildItem[] {
       spec: m.storage.sataAssembly
         ? '2.5" SATA SSD (7 mm) plus the model-specific slide-in caddy if missing'
         : '2.5" SATA SSD (7 mm) plus the model-specific caddy and any required cable or adapter if missing',
-      compatibility: `${m.storage.sata25} × 2.5" bay.${m.storage.sataConfigNote ? " " + m.storage.sataConfigNote : ""}${m.storage.sataAssembly ? " " + m.storage.sataAssembly.note : ""}${m.pcieSlot !== "none" ? " Not usable at the same time as a PCIe riser card in this chassis." : ""}`,
+      compatibility: `${m.storage.sata25} × 2.5" bay.${m.storage.sataConfigNote ? " " + m.storage.sataConfigNote : ""}${m.storage.sataAssembly ? " " + m.storage.sataAssembly.note : ""}${m.pcieSlot !== "none" ? " Check available clearance if a PCIe card is fitted." : ""}`,
       keywords: '1TB 2.5" SATA SSD',
       optional: true,
     });

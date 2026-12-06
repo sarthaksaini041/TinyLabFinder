@@ -3,13 +3,12 @@ export const CONSENT_KEY = "tlf-consent";
 export const CONSENT_EVENT = "tlf-consent-change";
 export const OPEN_SETTINGS_EVENT = "tlf-open-cookie-settings";
 const VERSION = 1;
-
-/** Hide the layout's server-rendered notice before paint if the visitor already chose. */
-export const CONSENT_NOTICE_BOOTSTRAP = `try{var c=JSON.parse(localStorage.getItem(${JSON.stringify(CONSENT_KEY)})||"null");if(c&&c.v===${VERSION}&&typeof c.analytics==="boolean")document.documentElement.setAttribute("data-consent-known","")}catch{}`;
+let currentConsent: Consent | undefined;
 
 export interface Consent { v: number; analytics: boolean; at: string }
 
 export function readConsent(): Consent | null {
+  if (currentConsent) return currentConsent;
   try {
     const c = JSON.parse(localStorage.getItem(CONSENT_KEY) || "null") as Consent | null;
     return c && c.v === VERSION && typeof c.analytics === "boolean" ? c : null;
@@ -25,8 +24,18 @@ export function saveConsent(analytics: boolean): Consent {
   } catch {
     // storage blocked: the choice still applies for this page view
   }
+  currentConsent = c;
   window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: c }));
   return c;
 }
 
 export const openCookieSettings = () => window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT));
+
+type Region = "regulated" | "other" | "unknown";
+let regionRequest: Promise<Region> | undefined;
+
+export function getConsentRegion(): Promise<Region> {
+  return regionRequest ??= fetch("/api/consent-region", { cache: "no-store" })
+    .then(async (res) => res.ok ? (await res.json()).region as Region : "unknown")
+    .catch(() => "unknown");
+}

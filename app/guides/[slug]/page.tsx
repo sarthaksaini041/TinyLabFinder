@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "../../../components/ads/AdSlot";
+import { EditorialCredit } from "../../../components/EditorialCredit";
+import { authorLd, editorialAuthor, editorialReviewer, personLd, serializeJsonLd } from "../../../lib/editorial-seo";
 import { Breadcrumbs } from "../../../components/Breadcrumbs";
 import { GUIDES, GUIDE_CATEGORIES, getGuide } from "../../../data/guides";
 import { PUBLISHED_USE_CASES } from "../../../data/usecases";
@@ -40,7 +42,6 @@ export default async function GuidePage({ params }: Props) {
     !href.startsWith("/best/") || PUBLISHED_USE_CASES.some(({ slug }) => `/best/${slug}` === href),
   );
   const category = GUIDE_CATEGORIES[guide.category];
-  const date = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(guide.updated));
   const ld = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -50,7 +51,8 @@ export default async function GuidePage({ params }: Props) {
     dateModified: guide.updated,
     url: absoluteUrl(path),
     mainEntityOfPage: absoluteUrl(path),
-    author: { "@type": "Organization", name: SITE.name, url: absoluteUrl("/about") },
+    author: authorLd(editorialAuthor),
+    ...(editorialReviewer ? { reviewedBy: personLd(editorialReviewer) } : {}),
     publisher: { "@type": "Organization", name: SITE.name, url: absoluteUrl("/") },
   };
 
@@ -61,7 +63,7 @@ export default async function GuidePage({ params }: Props) {
         <Link className="guide-header__topic" href={`/guides#${guide.category}`}>{category}</Link>
         <h1 id="guide-title">{guide.title}</h1>
         <p className="lede">{guide.description}</p>
-        <p className="small muted">Updated <time dateTime={guide.updated}>{date}</time></p>
+        <EditorialCredit published={guide.published} updated={guide.updated} />
       </header>
       <div className="guide-layout">
         <article className="prose guide-body" aria-labelledby="guide-title">
@@ -78,7 +80,7 @@ export default async function GuidePage({ params }: Props) {
         </aside>
       </div>
       <AdSlot />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(ld) }} />
     </>
   );
 }

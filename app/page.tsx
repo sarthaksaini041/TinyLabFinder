@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Finder } from "../components/Finder";
 import { BRAND_COLLECTIONS } from "../data/brands";
-import { PUBLISHED_USE_CASES } from "../data/usecases";
+import { BUDGET_USE_CASES, budgetIndexable, PUBLISHED_USE_CASES } from "../data/usecases";
 import { CATALOG } from "../lib/catalog";
 import { getAllMarket } from "../lib/prices/server";
 import { SITE, absoluteUrl } from "../lib/site";
@@ -27,7 +27,12 @@ const workloads = [
 ];
 
 export default async function Home() {
-  const market = await getAllMarket();
+  const marketplace = "EBAY_US";
+  const market = await getAllMarket(marketplace);
+  const workloadModels = (slug: string) => {
+    const list = PUBLISHED_USE_CASES.find((entry) => entry.slug === slug);
+    return list ? CATALOG.filter(list.match).map((model) => model.slug) : [];
+  };
   const ld = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -73,10 +78,21 @@ export default async function Home() {
             </ul>
           </nav>
         </div>
-        <Finder items={CATALOG} initialPrices={market.prices} initialImages={market.images} />
+        <Finder items={CATALOG} initialPrices={market.prices} initialImages={market.images} initialMarket={marketplace}
+          workloads={{
+            proxmox: workloadModels("best-mini-pc-for-proxmox"),
+            plex: workloadModels("best-mini-pc-for-plex-4k"),
+            "home-assistant": ["lenovo-thinkcentre-m720q", "dell-optiplex-3080-micro", "hp-elitedesk-800-g4-mini"],
+            router: workloadModels("mini-pcs-for-opnsense-router"),
+            nas: workloadModels("mini-pcs-with-two-nvme-slots"),
+          }} />
       </section>
 
       <section className="collection-section" aria-labelledby="shortlist-heading">
+        {marketplace === "EBAY_US" && <ul className="chips" aria-label="US buying guides by budget">
+          {BUDGET_USE_CASES.filter((b) => budgetIndexable(b, market.prices)).map((b) =>
+            <li key={b.slug}><Link href={`/best/${b.slug}`}>Used mini PCs under ${b.cap}</Link></li>)}
+        </ul>}
         <h2 id="shortlist-heading">Browse by feature or workload</h2>
         <ul className="chips">{PUBLISHED_USE_CASES.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul>
       </section>
@@ -88,7 +104,7 @@ export default async function Home() {
           graphics option for a chassis, so check the exact CPU in the listing.
         </p>
         <p>
-          Read <Link href="/about">our methodology</Link>, use the <Link href="/guides/check-a-used-mini-pc-listing">buying checklist</Link>,
+          Read the <Link href="/glossary">mini PC glossary</Link> and <Link href="/about">our methodology</Link>, use the <Link href="/guides/check-a-used-mini-pc-listing">buying checklist</Link>,
           or <Link href="/contact">send a correction</Link>.
         </p>
       </section>

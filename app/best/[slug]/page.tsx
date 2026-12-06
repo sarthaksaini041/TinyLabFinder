@@ -1,85 +1,159 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { measuredIdle } from "../../../lib/catalog";
+import { measuredIdle, type ModelView } from "../../../lib/catalog";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../components/Breadcrumbs";
+import { EditorialCredit } from "../../../components/EditorialCredit";
+import { ListingLinks } from "../../../components/ListingLinks";
+import { ModelPhoto } from "../../../components/ModelPhoto";
 import { ModelTable } from "../../../components/ModelTable";
 import { PcieShortlist } from "../../../components/PcieShortlist";
 import { GUIDES } from "../../../data/guides";
-import { PUBLISHED_USE_CASES, getUseCase, matches } from "../../../data/usecases";
-import { SITE, absoluteUrl } from "../../../lib/site";
+import { BUDGET_USE_CASES, EDITORIAL_UPDATED, MIN_MATCHES, PUBLISHED_USE_CASES, budgetIndexable, budgetMatches, getUseCase, matches, scoreModel } from "../../../data/usecases";
+import { USE_CASE_EDITORIAL } from "../../../data/usecase-editorial";
+import { isAffiliate } from "../../../lib/listings";
+import { itemListLd, serializeJsonLd } from "../../../lib/editorial-seo";
+import { isFreshUsPrice, marketDate, usMoney } from "../../../lib/prices/evidence";
+import { getAllMarket } from "../../../lib/prices/server";
+import styles from "./picks.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
+const editionTitle = (title: string) => `${title} (${EDITORIAL_UPDATED.slice(0, 4)})`;
 export const dynamicParams = false;
+// Eligibility and visible prices expire at the observation boundary. The stored sample refreshes daily.
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
-  return PUBLISHED_USE_CASES.map((u) => ({ slug: u.slug }));
+  return [...PUBLISHED_USE_CASES, ...BUDGET_USE_CASES].map((u) => ({ slug: u.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const u = getUseCase((await params).slug);
-  if (!u) return {};
+  const { slug } = await params;
+  const budget = BUDGET_USE_CASES.find((b) => b.slug === slug);
+  const page = budget ?? getUseCase(slug);
+  if (!page) notFound();
+  const title = editionTitle(page.title);
+  const { description } = page;
+  const indexable = !budget || budgetIndexable(budget, (await getAllMarket("EBAY_US")).prices);
   return {
-    title: u.title,
-    description: u.description,
-    alternates: { canonical: `/best/${u.slug}` },
-    openGraph: { title: u.title, description: u.description, url: `/best/${u.slug}`, images: ["/opengraph-image"] },
-    twitter: { card: "summary_large_image", title: u.title, description: u.description },
+    title,
+    description,
+    alternates: { canonical: `/best/${slug}` },
+    ...(indexable ? {} : { robots: { index: false, follow: true } }),
+    openGraph: { title, description, url: `/best/${slug}`, images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
 export default async function UseCasePage({ params }: Props) {
-  const u = getUseCase((await params).slug);
-  if (!u) notFound();
-  const list = matches(u);
-  const guides = u.guides.map((g) => GUIDES.find((x) => x.slug === g)).filter((g): g is NonNullable<typeof g> => Boolean(g));
-  const related = u.related.map((r) => PUBLISHED_USE_CASES.find((x) => x.slug === r)).filter((r): r is NonNullable<typeof r> => Boolean(r));
-  const ld = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: u.title,
-    description: u.description,
-    url: absoluteUrl(`/best/${u.slug}`),
-    numberOfItems: list.length,
-    itemListElement: list.map((m, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/models/${m.slug}`), name: m.name })),
-  };
+  const { slug } = await params;
+  const useCase = getUseCase(slug);
+  const budget = BUDGET_USE_CASES.find((b) => b.slug === slug);
+  const page = useCase ?? budget;
+  if (!page) notFound();
+  const market = await getAllMarket("EBAY_US");
+  const list = budget ? budgetMatches(budget.cap, market.prices) : useCase ? matches(useCase) : [];
+  const picks = list.slice(0, MIN_MATCHES);
+  const editorial = budget?.editorial ?? USE_CASE_EDITORIAL[slug];
+  const why = useCase?.why ?? ((m: ModelView) => `The current median asking price qualifies for this budget. ${m.hevc10 ? "A listed CPU option has 10-bit HEVC hardware decoding." : "Check the installed CPU against your workload."}`);
+  const guides = GUIDES.filter((g) => (useCase?.guides ?? ["check-a-used-mini-pc-listing"]).includes(g.slug));
+  const related = PUBLISHED_USE_CASES.filter((u) => (useCase?.related ?? ["best-budget-mini-pc-home-server"]).includes(u.slug));
+  const indexable = !budget || budgetIndexable(budget, market.prices);
+  const budgets = slug === "best-budget-mini-pc-home-server" ? BUDGET_USE_CASES.filter((item) => budgetIndexable(item, market.prices)) : [];
+  const pickPrices = picks.map((m) => market.prices[m.slug]).filter((price) => isFreshUsPrice(price));
+  const lowestPrice = pickPrices.length === picks.length && picks.length > 1
+    ? Math.min(...pickPrices.map((price) => price.median)) : null;
+  const title = editionTitle(page.title);
+  const ld = itemListLd(`/best/${slug}`, title, page.description, picks);
+
   return (
     <>
-      <Breadcrumbs items={[{ name: "Best for", href: "/best" }, { name: u.label, href: `/best/${u.slug}` }]} />
-      <div className="layout">
-        <article>
-          <h1>{u.title}</h1>
-          <p className="lede">{u.context}</p>
-          <p className="notice small"><strong>Criteria:</strong> {u.criteria} {list.length} of our models match. Data last reviewed {SITE.dataUpdated}.</p>
-          {u.slug === "best-mini-pc-for-plex-4k" && (
-            <p className="small">Before buying for 4K, <Link href="/guides/jellyfin-direct-play-vs-transcoding">check whether Jellyfin is converting the video</Link>. Direct Play, a container remux, or audio-only conversion does not require hardware video transcoding. <Link href="/guides/quick-sync-generations-plex-jellyfin#media-check">Check your CPU’s hardware decode and H.264 encode support</Link>.</p>
-          )}
-          {u.slug === "low-power-mini-pc-home-server" && (
-            <p className="small">Planning a purchase? <Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs using your own measurements</Link>.</p>
-          )}
-          <ModelTable models={list} cols={["released", "gen", "why"]} why={u.slug === "low-power-mini-pc-home-server" ? (m) => {
-            const reading = measuredIdle(m, 15);
-            return reading ? <>{reading.label} idle · {reading.config} · <a href={reading.source.url} aria-label={`Original wall-meter test for ${m.name}`}>Original test</a></> : "No qualifying measurement";
-          } : u.why} caption={u.title} />
-          {u.slug === "mini-pcs-with-pcie-slot" && (
-            <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />
-          )}
-          {u.finderQuery && <p><Link href={`/${u.finderQuery}`}>Open this filter in the finder →</Link></p>}
-          {guides.length > 0 && (
-            <>
-              <h2>Guides</h2>
-              <ul>{guides.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}>{g.title}</Link></li>)}</ul>
-            </>
-          )}
-          {related.length > 0 && (
-            <>
-              <h2>Related lists</h2>
-              <ul>{related.map((r) => <li key={r.slug}><Link href={`/best/${r.slug}`}>{r.title}</Link></li>)}</ul>
-            </>
-          )}
-          <p className="small muted">Something wrong or missing? <Link href="/contact">Send a correction</Link>. Lists are built from each model&apos;s documented specs; models marked &quot;verify&quot; have fields we could not confirm from an official document.</p>
-        </article>
-      </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <Breadcrumbs items={[{ name: "Best for", href: "/best" }, { name: page.label, href: `/best/${slug}` }]} />
+      <header className="collection-header">
+        <h1>{title}</h1>
+        <p className="lede">{page.context}</p>
+        <EditorialCredit updated={EDITORIAL_UPDATED} />
+      </header>
+      <article>
+        <h2 id="picks">Top picks</h2>
+        <p className="small muted">{page.criteria} {list.length} {list.length === 1 ? "model qualifies" : "models qualify"}.</p>
+        {budget && picks.length < MIN_MATCHES && <p className="notice">We need recent eBay US prices for at least three models under this cap to recommend a full shortlist. <Link href="/best/best-budget-mini-pc-home-server">See the first home server shortlist</Link>.</p>}
+        {picks.length > 0 && isAffiliate() && <p className="small muted">TinyLab Finder may earn a commission if you buy through an eBay link. <Link href="/about#affiliate">How affiliate links work</Link>.</p>}
+        {picks.length > 0 && <ol className={styles.picks}>
+          {picks.map((m, index) => {
+            const image = market.images[m.slug];
+            const price = market.prices[m.slug];
+            const leadingCriteria = editorial.criteria.filter((criterion) => criterion.fraction(m) > 0
+              && picks.every((other) => other.slug === m.slug || criterion.fraction(other) < criterion.fraction(m)));
+            const distinction = [...leadingCriteria].sort((a, b) => b.weight - a.weight)[0];
+            const isPricePick = isFreshUsPrice(price) && price.median === lowestPrice
+              && pickPrices.filter((sample) => sample.median === lowestPrice).length === 1;
+            const role = index === 0 ? "Best overall"
+              : isPricePick ? "Lowest observed median"
+                : distinction ? `Leads on ${distinction.label.toLowerCase()}` : index === 1 ? "Runner-up" : "Third-ranked pick";
+            const idle = slug === "low-power-mini-pc-home-server" ? measuredIdle(m, 15) : null;
+            return (
+              <li key={m.slug} className="panel">
+                <ModelPhoto name={m.name} image={image?.imageUrl} listingUrl={image?.listingUrl} />
+                {image?.imageUrl.startsWith("https://i.ebayimg.com/") && <p className="small muted">Photo from a representative eBay listing</p>}
+                <p className={`small muted ${styles.role}`}>{role}</p>
+                <h3>{index + 1}. <Link href={`/models/${m.slug}`}>{m.name}</Link></h3>
+                <p className="small"><strong>Why it ranks here.</strong> {why(m)}{idle && <> · <a href={idle.source.url}>Original wall-meter test</a></>}</p>
+                <p className="small"><strong>When to pass.</strong> {editorial.skip(m)}</p>
+                <p className="small muted">{isFreshUsPrice(price) ? <>
+                  {price.max !== undefined && <>{usMoney(price.min)}–{usMoney(price.max)} asking range · </>}
+                  {usMoney(price.median)} median · {price.n} eBay US listings · <time dateTime={price.at}>{marketDate(price.at)}</time>
+                </> : "Fresh eBay US price unavailable."}</p>
+                <div className="btn-row">
+                  <Link className="btn" href={`/models/${m.slug}#specs`}>See specs</Link>
+                  <ListingLinks model={m} market="EBAY_US" placement="best" disclosure={false} />
+                </div>
+              </li>
+            );
+          })}
+        </ol>}
+
+        <h2 id="criteria">How the picks are ranked</h2>
+        <p className="prose">We screen for the requirements above, then rank qualifying models by their weighted score. Scores describe listed configurations. Check the unit in the listing before buying.</p>
+        <div className="table-scroll" role="region" aria-label="Ranking criteria and points by model" tabIndex={0}>
+          <table className="grid-table">
+            <thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">How points are awarded</th>
+              {picks.map((m) => <th key={m.slug} scope="col">{m.shortName}</th>)}
+            </tr></thead>
+            <tbody>{editorial.criteria.map((criterion) => <tr key={criterion.label}><th scope="row">{criterion.label}</th><td>{criterion.weight}%</td><td>{criterion.method}</td>
+              {picks.map((m) => <td key={m.slug}>{(criterion.fraction(m) * criterion.weight).toLocaleString("en-US", { maximumFractionDigits: 1 })}</td>)}
+            </tr>)}
+            {picks.length > 0 && <tr><th scope="row">Total</th><td colSpan={2}>100 possible</td>
+              {picks.map((m) => <td key={m.slug}><strong>{scoreModel(m, editorial.criteria).toLocaleString("en-US", { maximumFractionDigits: 1 })}</strong></td>)}
+            </tr>}</tbody>
+          </table>
+        </div>
+        {slug === "best-mini-pc-for-plex-4k" && <p><Link href="/guides/jellyfin-direct-play-vs-transcoding">Check whether Jellyfin is converting the video</Link> before buying for 4K.</p>}
+        {slug === "low-power-mini-pc-home-server" && <p><Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs with your own measurements</Link>.</p>}
+        <h2 id="costs">What to budget for</h2>
+        <p className="prose">{editorial.costs}</p>
+        {budgets.length > 0 && <ul className="chips" aria-label="Shortlists by asking price">{budgets.map((item) =>
+          <li key={item.slug}><Link href={`/best/${item.slug}`}>Used mini PCs {item.label.toLowerCase()}</Link></li>
+        )}</ul>}
+        <h2 id="risks">What to check before buying</h2>
+        <p className="prose">{editorial.risk} <Link href="/guides/check-a-used-mini-pc-listing">Read the listing checklist</Link>.</p>
+        <h2 id="alternatives">When to consider an Intel N100 mini PC</h2>
+        <p className="prose">{editorial.n100} <Link href="/guides/used-mini-pc-vs-n100">Compare a used business mini PC with an N100 build</Link>.</p>
+        {list.length > 0 && <>
+          <h2 id="matching-models">All qualifying models</h2>
+          <ModelTable models={list} cols={["gen", "ram", "drives", "network", "why"]} why={(m) => <>
+            {why(m)} · {Math.round(scoreModel(m, editorial.criteria))}/100
+            {slug === "low-power-mini-pc-home-server" && <> · <a href={measuredIdle(m, 15)?.source.url}>Original test</a></>}
+          </>} caption={page.title} />
+        </>}
+        {slug === "mini-pcs-with-pcie-slot" && <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />}
+        {useCase?.finderQuery && <p><Link href={`/${useCase.finderQuery}`}>Open this filter in the finder →</Link></p>}
+        <h2>Related reading</h2>
+        <ul>{guides.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}>{g.title}</Link></li>)}
+          {related.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.title}</Link></li>)}
+        </ul>
+      </article>
+      {indexable && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(ld) }} />}
     </>
   );
 }

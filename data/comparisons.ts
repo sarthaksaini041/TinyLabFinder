@@ -1,4 +1,5 @@
 import { newestCpu, CATALOG, type ModelView } from "../lib/catalog";
+import { COMPARISON_VERDICTS } from "./comparison-verdicts";
 
 // Head-to-head pages. Pairs come from two sources:
 //  1. CURATED: pairs repeatedly cross-shopped in r/homelab, r/HomeServer and r/Proxmox
@@ -8,7 +9,7 @@ import { newestCpu, CATALOG, type ModelView } from "../lib/catalog";
 //     - the budget vs business tier of the same generation and brand,
 //     - the same CPU generation from a different brand (cross-shop question).
 // Random combinations (e.g. a 2016 box vs a 2022 one from another brand) are never made.
-export interface Comparison { slug: string; a: string; b: string; title: string; question: string; kind: "curated" | "successor" | "tier" | "cross-brand" }
+export interface Comparison { slug: string; a: string; b: string; title: string; question: string; verdict?: string; kind: "curated" | "successor" | "tier" | "cross-brand" }
 
 const short = (slug: string) => slug.replace(/^(lenovo-thinkcentre|dell-optiplex|hp)-/, "");
 export const pairSlug = (a: string, b: string) => `${short(a)}-vs-${short(b)}`;
@@ -32,9 +33,10 @@ const CURATED: [string, string, string][] = [
   ["hp-elitedesk-800-g6-mini", "hp-elitedesk-800-g8-mini", "Is 11th gen worth it for AV1?"],
 ];
 
-const make = (a: ModelView, b: ModelView, question: string, kind: Comparison["kind"]): Comparison => ({
-  slug: pairSlug(a.slug, b.slug), a: a.slug, b: b.slug, title: `${a.shortName} vs ${b.shortName}`, question, kind,
-});
+const make = (a: ModelView, b: ModelView, question: string, kind: Comparison["kind"]): Comparison => {
+  const slug = pairSlug(a.slug, b.slug);
+  return { slug, a: a.slug, b: b.slug, title: `${a.shortName} vs ${b.shortName}`, question, kind, verdict: COMPARISON_VERDICTS[slug] };
+};
 
 const businessTier = (m: ModelView) => /M9\d|OptiPlex 7\d\d0|800 G/.test(m.name);
 

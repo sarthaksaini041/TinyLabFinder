@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- eBay's CDN already serves sized images; avoids image-optimisation quota */
+import Image from "next/image";
 
 /**
  * A real photo of the model from a representative eBay listing, or a neutral illustration
@@ -12,7 +12,7 @@ export function ModelPhoto({ name, image, listingUrl, priority = false, size = "
   size?: "card" | "hero";
 }) {
   const cls = `model-photo model-photo--${size}`;
-  if (!image) {
+  if (!image || !/^https:\/\/i\.ebayimg\.com\/images\/[^?]+$/.test(image)) {
     return (
       <div className={`${cls} model-photo--empty`} aria-hidden="true">
         <svg viewBox="0 0 120 60" width="96" height="48">
@@ -24,17 +24,15 @@ export function ModelPhoto({ name, image, listingUrl, priority = false, size = "
       </div>
     );
   }
-  const small = size === "card" && /^https:\/\/i\.ebayimg\.com\//.test(image)
-    ? image.replace(/\/s-l\d+\./, "/s-l225.")
-    : image;
-  const srcSet = small !== image ? `${small} 225w, ${image} 500w` : undefined;
   const img = (
-    <img src={image} srcSet={srcSet} sizes={srcSet ? "(min-width: 900px) 116px, 86px" : undefined} fetchPriority={priority ? "high" : undefined} alt={`${name} (photo from an eBay listing)`} loading={priority ? "eager" : "lazy"} decoding="async" width={500} height={375} referrerPolicy="no-referrer" />
+    <Image src={image} sizes={size === "hero" ? "(max-width: 599px) 90vw, 360px" : "(min-width: 900px) 116px, 86px"}
+      fetchPriority={priority ? "high" : undefined} alt={`${name} (photo from an eBay listing)`}
+      loading={priority ? "eager" : "lazy"} width={500} height={375} referrerPolicy="no-referrer" />
   );
   return (
     <figure className={cls}>
       {listingUrl ? <a href={listingUrl} target="_blank" rel="nofollow noopener" aria-label={`View the eBay listing this ${name} photo is from`}>{img}</a> : img}
-      {size === "hero" && <figcaption className="small muted">Photo from a current eBay listing{listingUrl ? " (click to view)" : ""}. Units vary.</figcaption>}
+      {size === "hero" && <figcaption className="small muted">Photo from an eBay listing{listingUrl ? " (click to view)" : ""}. Units vary.</figcaption>}
     </figure>
   );
 }

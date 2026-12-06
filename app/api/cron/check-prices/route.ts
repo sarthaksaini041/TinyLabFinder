@@ -37,8 +37,13 @@ export async function GET(req: Request) {
         unsubscribeUrl,
         accountUrl: absoluteUrl("/account"),
       });
-      await sendEmail({ to: a.email, ...mail, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` } });
-      await markNotified(a.id, new Date().toISOString());
+      const now = new Date().toISOString();
+      const sent = await sendEmail({
+        to: a.email, ...mail, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>` },
+        idempotencyKey: `price-alert/${a.id}/${now.slice(0, 10)}`,
+      });
+      if (!sent) { failed++; continue; }
+      await markNotified(a.id, now);
       notified++;
     } catch (e) {
       failed++;

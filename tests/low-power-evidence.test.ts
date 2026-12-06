@@ -12,7 +12,7 @@ test("low-power rows each use a qualifying observation’s matching source and h
     assert.match(r.source.url, /^https:\/\/www\.servethehome\.com\/[^/]+\/[34]\/$/);
   }
   const m = getView("lenovo-thinkcentre-m920q")!;
-  assert.match(measuredIdle(m, 15)!.config, /exact CPU uncertain/);
+  assert.match(measuredIdle(m, 15)!.config, /quad-core CPU but does not name the processor/);
   const r = m.power![0];
   const twoRuns = { ...m, power: [{ ...r, idleW: 8, idleMaxW: 20, config: "nonqualifying", source: { ...r.source, url: "https://example.invalid" } }, r] };
   assert.equal(measuredIdle(twoRuns)!.config, "nonqualifying");
