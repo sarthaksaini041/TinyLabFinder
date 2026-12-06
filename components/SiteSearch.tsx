@@ -7,7 +7,6 @@ type Entry = { href: string; title: string; kind: string; keywords: string };
 
 export function SiteSearch() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
@@ -54,11 +53,15 @@ export function SiteSearch() {
 
   return (
     <>
-      <button ref={trigger} type="button" className="btn search-trigger" onClick={show} aria-haspopup="dialog" aria-keyshortcuts="/">
+      <button type="button" className="btn search-trigger" onClick={show} aria-haspopup="dialog" aria-keyshortcuts="/">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
         <span>Search</span><kbd aria-hidden="true">/</kbd>
       </button>
-      <dialog ref={dialog} className="site-search" aria-labelledby="site-search-heading" onClose={() => setOpen(false)}>
+      <dialog ref={dialog} className="site-search" aria-labelledby="site-search-heading" onClose={() => setOpen(false)} onKeyDown={(event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        dialog.current?.close();
+      }}>
         <div className="dialog-heading">
           <h2 id="site-search-heading">Search TinyLab Finder</h2>
           <button type="button" className="btn" onClick={() => dialog.current?.close()} aria-label="Close search">×</button>

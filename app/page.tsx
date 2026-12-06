@@ -4,6 +4,7 @@ import { Finder } from "../components/Finder";
 import { BRAND_COLLECTIONS } from "../data/brands";
 import { BUDGET_USE_CASES, budgetIndexable, PUBLISHED_USE_CASES } from "../data/usecases";
 import { CATALOG } from "../lib/catalog";
+import { finderModel } from "../lib/finder-model";
 import { getAllMarket } from "../lib/prices/server";
 import { SITE, absoluteUrl } from "../lib/site";
 
@@ -78,7 +79,7 @@ export default async function Home() {
             </ul>
           </nav>
         </div>
-        <Finder items={CATALOG} initialPrices={market.prices} initialImages={market.images} initialMarket={marketplace}
+        <Finder items={CATALOG.map(finderModel)} initialPrices={market.prices} initialImages={market.images} initialMarket={marketplace}
           workloads={{
             proxmox: workloadModels("best-mini-pc-for-proxmox"),
             plex: workloadModels("best-mini-pc-for-plex-4k"),

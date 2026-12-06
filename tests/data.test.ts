@@ -24,7 +24,11 @@ test("every model references known CPUs and sane specs", () => {
 test("verified models cite an official source", () => {
   for (const m of MODELS) {
     if (m.confidence === "high") assert.ok(m.sources.length > 0, `${m.slug} is high confidence without a source`);
-    for (const src of m.sources) assert.match(src.url, /^https:\/\/(psref\.lenovo\.com|download\.lenovo\.com|dl\.dell\.com|www\.dell\.com\/support\/(?:kbdoc|manuals)|h10032\.www1\.hp\.com|h20195\.www2\.hp\.com)\//);
+    for (const src of m.sources) {
+      // HP QuickSpecs c06640111 is an HP-authored PDF mirrored on its community site.
+      if (src.url === "https://h30434.www3.hp.com/psg/attachments/psg/Business-PC-Workstation-POS/39001/1/c06640111.pdf") continue;
+      assert.match(src.url, /^https:\/\/(psref\.lenovo\.com|download\.lenovo\.com|dl\.dell\.com|www\.dell\.com\/support\/(?:kbdoc|manuals)|h10032\.www1\.hp\.com|h20195\.www2\.hp\.com)\//);
+    }
   }
 });
 

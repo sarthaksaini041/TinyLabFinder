@@ -1,4 +1,28 @@
-import { hasInternalSecondEthernet, type ModelView } from "./catalog";
+import type { ModelView } from "./catalog";
+
+export interface FinderModel {
+  slug: string;
+  name: string;
+  brand: ModelView["brand"];
+  vendor: ModelView["vendor"];
+  released: number;
+  subtitle: string;
+  searchText: string;
+  maxGen: number;
+  maxThreads: number;
+  nvme: number;
+  sata: number;
+  totalDrives: number;
+  pcie: boolean;
+  secondNic: boolean;
+  ram64: boolean;
+  ramLabel: string;
+  expansion: string;
+  verdict: string;
+  confidence: ModelView["confidence"];
+  hevc10: boolean;
+  av1: boolean;
+}
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Newest first" },
@@ -73,29 +97,29 @@ export function toQuery(f: Filters): URLSearchParams {
   return q;
 }
 
-export function applyFilters(items: ModelView[], f: Filters, prices: Record<string, Price>, workloadSlugs?: ReadonlySet<string>): ModelView[] {
-  const price = (m: ModelView) => prices[m.slug]?.min ?? Infinity;
-  const score = (m: ModelView) => m.maxThreads / (prices[m.slug]?.median ?? Infinity);
+export function applyFilters(items: FinderModel[], f: Filters, prices: Record<string, Price>, workloadSlugs?: ReadonlySet<string>): FinderModel[] {
+  const price = (m: FinderModel) => prices[m.slug]?.min ?? Infinity;
+  const score = (m: FinderModel) => m.maxThreads / (prices[m.slug]?.median ?? Infinity);
   const min = budget(f.min);
   const max = budget(f.max);
   const out = items.filter(
     (m) =>
       (!workloadSlugs || workloadSlugs.has(m.slug)) &&
       (!f.brands.length || f.brands.includes(m.brand)) &&
-      (!f.twoNvme || m.storage.m2Nvme >= 2) &&
-      (!f.pcie || m.pcieSlot !== "none") &&
-      (!f.secondNic || hasInternalSecondEthernet(m)) &&
-      (!f.ram64 || m.ram.maxOfficialGB >= 64) &&
+      (!f.twoNvme || m.nvme >= 2) &&
+      (!f.pcie || m.pcie) &&
+      (!f.secondNic || m.secondNic) &&
+      (!f.ram64 || m.ram64) &&
       (f.media === "any" || (f.media === "hevc10" ? m.hevc10 : m.av1)) &&
       (f.vendor === "any" || m.vendor === f.vendor) &&
       ((!min && !max) || (Object.hasOwn(prices, m.slug) && (!min || price(m) >= Number(min)) && (!max || price(m) <= Number(max)))),
   );
-  const newest = (a: ModelView, b: ModelView) => b.released - a.released || b.maxGen - a.maxGen;
-  const by: Record<Sort, (a: ModelView, b: ModelView) => number> = {
+  const newest = (a: FinderModel, b: FinderModel) => b.released - a.released || b.maxGen - a.maxGen;
+  const by: Record<Sort, (a: FinderModel, b: FinderModel) => number> = {
     newest,
     oldest: (a, b) => a.released - b.released,
     threads: (a, b) => b.maxThreads - a.maxThreads,
-    drives: (a, b) => b.totalDrives - a.totalDrives || b.storage.m2Nvme - a.storage.m2Nvme,
+    drives: (a, b) => b.totalDrives - a.totalDrives || b.nvme - a.nvme,
     price: (a, b) => price(a) - price(b) || newest(a, b),
     value: (a, b) => score(b) - score(a) || newest(a, b),
   };

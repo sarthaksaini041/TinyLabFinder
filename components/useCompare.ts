@@ -1,7 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { getModel } from "../data/models";
+import { useMemo, useSyncExternalStore } from "react";
 
 const KEY = "tlf-compare";
 const EVENT = "tlf-compare-change";
@@ -19,7 +18,7 @@ function snapshot() {
 function parse(raw: string): string[] {
   try {
     const values: unknown = JSON.parse(raw);
-    return Array.isArray(values) ? [...new Set(values.filter((value): value is string => typeof value === "string" && Boolean(getModel(value))))].slice(0, MAX) : [];
+    return Array.isArray(values) ? [...new Set(values.filter((value): value is string => typeof value === "string" && /^[a-z0-9-]{1,80}$/.test(value)))].slice(0, MAX) : [];
   } catch {
     return [];
   }
@@ -51,7 +50,8 @@ export function toggleCompare(slug: string) {
 
 /** Compare selection shared by the header, finder and comparison picker. */
 export function useCompare() {
-  const list = parse(useSyncExternalStore(subscribe, snapshot, () => "[]"));
+  const raw = useSyncExternalStore(subscribe, snapshot, () => "[]");
+  const list = useMemo(() => parse(raw), [raw]);
   return {
     list,
     max: MAX,

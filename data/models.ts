@@ -420,6 +420,55 @@ export const MODELS: Model[] = [
     ],
   }),
 
+  m({
+    slug: "dell-optiplex-5000-micro",
+    brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 5000 Micro", shortName: "OptiPlex 5000 Micro",
+    released: 2022, pageUpdated: "2026-12-06", chipset: "Q670",
+    cpus: ["i3-12100t", "i5-12500t", "i7-12700t"],
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200 },
+    storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2230, 2280], wifiM2: "Separate 2230 Wi-Fi/Bluetooth slot." },
+    pcieSlot: "none", nic: null, extraNicOption: null, vpro: "some-skus", psuW: [90, 130],
+    idleW: null, confidence: "high", searchAliases: ["5000 micro", "optiplex 5000 mff"],
+    notes: ["The Micro has one NVMe storage slot and one 2.5-inch SATA position. Confirm the drive bracket is included if the machine was sold with only M.2 storage."],
+    sources: [
+      { label: "Dell OptiPlex 5000 Micro Setup and Specifications (storage and internal slots)", url: "https://www.dell.com/support/manuals/en-us/optiplex-5000-micro/optiplex_5000_mff_setup_specs/internal-slots?guid=guid-647a9bd6-0be5-4b27-9df1-31e3c269abed&lang=en-us" },
+      { label: "Dell OptiPlex 5000 Micro memory specifications", url: "https://www.dell.com/support/manuals/en-us/optiplex-5000-micro/optiplex_5000_mff_setup_specs/memory?guid=guid-e9d2ea83-38a4-431d-803c-96d63c1dbc34&lang=en-us" },
+    ],
+  }),
+  m({
+    slug: "dell-optiplex-7000-micro",
+    brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 7000 Micro (DDR4 configuration)", shortName: "OptiPlex 7000 Micro DDR4",
+    released: 2022, pageUpdated: "2026-12-06", chipset: "Q670",
+    cpus: ["i3-12100t", "i5-12500t"],
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200 },
+    storage: { m2Nvme: 2, sata25: 0, m2FormFactors: [2230, 2280], wifiM2: "Separate 2230 Wi-Fi/Bluetooth slot." },
+    pcieSlot: "none", nic: null, extraNicOption: null, vpro: "some-skus", psuW: [90, 130],
+    idleW: null, confidence: "high", searchAliases: ["7000 micro", "optiplex 7000 mff", "7000 micro ddr4"],
+    notes: [
+      "This entry covers 35 W CPU configurations with DDR4. Dell also documents DDR5-4800 configurations. Verify which memory type the exact unit takes before ordering SO-DIMMs.",
+      "Dell specifies two NVMe SSD positions. The 7000 Micro does not have the 2.5-inch bay documented for the 5000 Micro.",
+    ],
+    sources: [
+      { label: "Dell OptiPlex 7000 Micro Setup and Specifications", url: "https://www.dell.com/support/manuals/en-us/optiplex-7000-micro/optiplex_7000_mff_setup_specs/Set-up-your-computer?guid=guid-a1f69421-4271-481e-8fc2-b2420778acee&lang=en-us" },
+      { label: "Dell OptiPlex 7000 Micro memory specifications", url: "https://www.dell.com/support/manuals/en-us/optiplex-7000-micro/optiplex_7000_mff_setup_specs/memory?guid=guid-e9d2ea83-38a4-431d-803c-96d63c1dbc34&lang=en-us" },
+    ],
+  }),
+  m({
+    slug: "dell-optiplex-7010-micro",
+    brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex Micro 7010", shortName: "OptiPlex Micro 7010",
+    released: 2023, pageUpdated: "2026-12-06", chipset: "Q670",
+    cpus: ["i3-12100t", "i5-12500t", "i5-13500t"],
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200 },
+    storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2230, 2280], wifiM2: "Separate 2230 Wi-Fi/Bluetooth slot." },
+    pcieSlot: "none", nic: "Intel I219-LM", extraNicOption: null, vpro: null, psuW: null,
+    idleW: null, confidence: "high", searchAliases: ["7010 micro", "optiplex 7010 mff"],
+    notes: ["This entry covers the 2023 standard Micro. Confirm the chassis and motherboard against the Service Tag before buying DDR4 memory or a drive assembly. Dell documents the Micro Plus separately."],
+    sources: [
+      { label: "Dell OptiPlex Micro 7010 Owner’s Manual (storage configurations)", url: "https://www.dell.com/support/manuals/en-us/optiplex-7010-micro/optiplex-micro-7010-owners-manual/storage?guid=guid-0e172724-3ca9-42d4-ad08-97cc95069e8f&lang=en-us" },
+      { label: "Dell OptiPlex Micro 7010 memory specifications", url: "https://www.dell.com/support/manuals/en-us/optiplex-7010-micro/optiplex-micro-7010-owners-manual/memory?guid=guid-e9d2ea83-38a4-431d-803c-96d63c1dbc34&lang=en-us" },
+    ],
+  }),
+
   // ---------------- HP EliteDesk / ProDesk Mini ----------------
   m({
     slug: "hp-elitedesk-800-g2-mini",
@@ -512,6 +561,56 @@ export const MODELS: Model[] = [
     idleW: null, confidence: "check", searchAliases: ["600 g3 mini", "prodesk g3"],
     notes: ["Frequently sold in 3-packs for Proxmox/K3s clusters in 2026."],
     sources: [{ label: "HP Maintenance and Service Guide (800 G3 / 600 G3 Mini)", url: "https://h10032.www1.hp.com/ctg/Manual/c05381695.pdf" }],
+  }),
+  m({
+    slug: "hp-prodesk-400-g4-mini",
+    brand: "HP", family: "ProDesk Mini", name: "HP ProDesk 400 G4 Mini", shortName: "ProDesk 400 G4 Mini",
+    released: 2018, pageUpdated: "2026-12-06", chipset: null,
+    cpus: ["i3-8100t", "i5-8500t", "i7-8700t"],
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2400 },
+    storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2230, 2280], wifiM2: "Separate M.2 Wi-Fi option." },
+    pcieSlot: "none", nic: null, extraNicOption: null, vpro: null, psuW: [65],
+    idleW: null, confidence: "high", searchAliases: ["400 g4 mini", "prodesk 400 g4 desktop mini"],
+    notes: ["The service guide specifies up to 32 GB and gives DDR4-2400 memory timings. Its parts list also includes DDR4-2666 modules. Check the installed CPU and BIOS for the actual operating speed."],
+    sources: [
+      { label: "HP ProDesk 400 G4 Desktop Mini Maintenance and Service Guide", url: "https://h10032.www1.hp.com/ctg/Manual/c06042257.pdf" },
+    ],
+  }),
+  m({
+    slug: "hp-prodesk-600-g4-mini",
+    brand: "HP", family: "ProDesk Mini", name: "HP ProDesk 600 G4 Mini", shortName: "ProDesk 600 G4 Mini",
+    released: 2018, pageUpdated: "2026-12-06", chipset: null,
+    cpus: ["i3-8100t", "i7-8700t"],
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2400 },
+    storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2280], wifiM2: "Separate M.2 Wi-Fi option." },
+    pcieSlot: "none", nic: null, extraNicOption: null, vpro: null, psuW: [65],
+    idleW: null, confidence: "high", searchAliases: ["600 g4 mini", "prodesk 600 g4 desktop mini"],
+    notes: ["The service guide specifies 32 GB across two SO-DIMM slots and lists an M.2 2280 NVMe drive. Obtain the 2.5-inch cage and connector before ordering a SATA drive."],
+    sources: [
+      { label: "HP ProDesk 600 G4 Desktop Mini Maintenance and Service Guide", url: "https://h10032.www1.hp.com/ctg/Manual/c06053268.pdf" },
+    ],
+  }),
+  m({
+    slug: "hp-prodesk-600-g6-mini",
+    brand: "HP", family: "ProDesk Mini", name: "HP ProDesk 600 G6 Mini", shortName: "ProDesk 600 G6 Mini",
+    released: 2020, pageUpdated: "2026-12-06", chipset: "Q470",
+    cpus: ["i3-10100t", "i5-10500t", "i7-10700t"],
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2666, speedByCpu: "up to 2666 MT/s for Core i5 and below; verify the speed for the exact Core i7 configuration" },
+    storage: {
+      m2Nvme: 2, sata25: 1, m2FormFactors: [2280],
+      wifiM2: "Separate 2230 slot for Wi-Fi.",
+      sataConfigNote: "HP states that M.2-storage factory configurations omit the SATA bracket. Check for the model-specific bracket before buying a 2.5-inch drive.",
+    },
+    pcieSlot: "none", nic: "Intel I219-LM", extraNicOption: null, vpro: "some-skus", psuW: [65, 90],
+    idleW: null, confidence: "high", searchAliases: ["600 g6 mini", "prodesk 600 g6 desktop mini"],
+    notes: ["HP lists factory-configured vPro on eligible CPUs. The listed Flex Port options do not include Ethernet."],
+    adapterNote: {
+      note: "HP lists a 65 W adapter and specifies the 90 W adapter for 65 W CPU configurations. Confirm the exact CPU and power adapter before buying.",
+      sourceUrl: "https://h30434.www3.hp.com/psg/attachments/psg/Business-PC-Workstation-POS/39001/1/c06640111.pdf",
+    },
+    sources: [
+      { label: "HP ProDesk 600 G6 QuickSpecs (Desktop Mini, c06640111)", url: "https://h30434.www3.hp.com/psg/attachments/psg/Business-PC-Workstation-POS/39001/1/c06640111.pdf" },
+    ],
   }),
   m({
     slug: "hp-elitedesk-705-g4-mini",

@@ -31,7 +31,7 @@ export function Quiz({ initialPrices, initialMarket }: { initialPrices: Record<s
   const [answers, setAnswers] = useState<Answers>(DEFAULT_ANSWERS);
   const [step, setStep] = useState(0);
   const focus = useRef<HTMLHeadingElement>(null);
-  const { prices, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, images: {}, market: initialMarket });
+  const { prices, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, market: initialMarket });
   const results = useMemo(() => recommend(answers, CATALOG, prices), [answers, prices]);
   const picks = (results.matches.length ? results.matches : results.nearMisses).slice(0, 3);
   const pricedMatches = picks.some(({ model }) => Boolean(prices[model.slug]));

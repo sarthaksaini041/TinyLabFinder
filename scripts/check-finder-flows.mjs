@@ -12,6 +12,7 @@ const accountlessRequests = [];
 
 async function openPage(country, width = 390) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, extraHTTPHeaders: { "x-vercel-ip-country": country } });
+  page.setDefaultTimeout(12_000);
   await page.route("**/_next/image?**", (route) => route.fulfill({ status: 204 }));
   if (priceFixture) await page.route("**/api/prices?market=EBAY_US", (route) => route.fulfill({ json: priceFixture }));
   await page.route("**/api/email-subscriptions", async (route) => {

@@ -27,7 +27,7 @@ export function ComparePicker({ items, editorialPairs, initialPrices, initialMar
   initialMarket: MarketplaceId;
 }) {
   const params = useSearchParams();
-  const { prices, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, images: {}, market: initialMarket });
+  const { prices, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, market: initialMarket });
   const available = new Map(items.map((model) => [model.slug, model]));
   const requested = [...new Set((params.get("m") ?? "").split(",").map((slug) => slug.trim()).filter(Boolean))];
   const slugs = requested

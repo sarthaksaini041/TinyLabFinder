@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AlertForm } from "../../components/AlertForm";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
-import { EmailSubscriptionForm } from "../../components/InlinePriceAlert";
+import { EmailSubscriptionForm } from "../../components/EmailSubscriptionForm";
 import { getSessionUser } from "../../lib/auth/session";
 import { CATALOG } from "../../lib/catalog";
 

@@ -17,7 +17,7 @@ export function SavedModels({ models, initialPrices, initialMarket, alerts }: {
   alerts: AlertView[];
 }) {
   const id = useId();
-  const { prices, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, images: {}, market: initialMarket });
+  const { prices, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, market: initialMarket });
   const [selected, setSelected] = useState<string[]>([]);
   const current = selected.filter((slug) => models.some((model) => model.slug === slug));
   const compare = models.length > 1;

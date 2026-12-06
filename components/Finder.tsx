@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { ModelView } from "../lib/catalog";
-import { applyFilters, DEFAULTS, fromQuery, SORT_OPTIONS, toQuery, WORKLOAD_LABELS, type Filters, type Price, type Sort, type Workload } from "../lib/finder";
+import { applyFilters, DEFAULTS, fromQuery, SORT_OPTIONS, toQuery, WORKLOAD_LABELS, type Filters, type FinderModel, type Price, type Sort, type Workload } from "../lib/finder";
+import { marketMoney } from "../lib/prices/format";
 import { MARKETPLACES, type MarketplaceId } from "../lib/listings";
 import { track } from "./analytics/track";
 import { DropdownSelect } from "./DropdownSelect";
@@ -92,7 +92,7 @@ function FilterFields({ filters: f, brands, update, money, bounds, marketName }:
 }
 
 export function Finder({ items, initialPrices, initialImages, initialMarket, workloads }: {
-  items: ModelView[];
+  items: FinderModel[];
   initialPrices: Record<string, Price>;
   initialImages: Record<string, ListingImage>;
   initialMarket: MarketplaceId;
@@ -141,25 +141,21 @@ export function Finder({ items, initialPrices, initialImages, initialMarket, wor
     return () => wide.removeEventListener("change", close);
   }, [open]);
 
-  const searchIndex = useMemo(() => items.map((model) => ({
-    model,
-    text: [model.name, ...model.searchAliases, ...model.cpuList.map((cpu) => cpu.name)].join(" ").toLowerCase(),
-  })), [items]);
   const workloadSlugs = useMemo(() => f.workload ? new Set(workloads[f.workload]) : undefined, [f.workload, workloads]);
   const results = useMemo(() => {
     const words = deferredSearch.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matches = words.length
-      ? searchIndex.filter(({ text }) => words.every((word) => text.includes(word))).map(({ model }) => model)
+      ? items.filter(({ searchText }) => words.every((word) => searchText.includes(word)))
       : items;
     return applyFilters(matches, f, prices, workloadSlugs);
-  }, [items, f, prices, deferredSearch, searchIndex, workloadSlugs]);
+  }, [items, f, prices, deferredSearch, workloadSlugs]);
   const update = (patch: Partial<Filters>, name: string) => {
     setF((prev) => ({ ...prev, ...patch }));
     track("filter_change", { filter: name });
   };
 
   const currency = MARKETPLACES[marketplace].currency;
-  const money = (value: string) => new Intl.NumberFormat("en", { style: "currency", currency }).format(Number(value));
+  const money = (value: string) => marketMoney(Number(value), marketplace);
   const chips: { label: string; remove: () => void }[] = [
     ...f.brands.map((brand) => ({ label: brand, remove: () => update({ brands: f.brands.filter((x) => x !== brand) }, "brand") })),
     ...CHECKS.filter(([key]) => f[key]).map(([key, label]) => ({ label, remove: () => update({ [key]: false }, key) })),

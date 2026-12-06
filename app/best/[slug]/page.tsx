@@ -71,7 +71,7 @@ export default async function UseCasePage({ params }: Props) {
       <Breadcrumbs items={[{ name: "Best for", href: "/best" }, { name: page.label, href: `/best/${slug}` }]} />
       <header className="collection-header">
         <h1>{title}</h1>
-        <p className="lede">{page.context}</p>
+        <p className="lede">{picks[0] && <><strong>{picks[0].shortName} is our top pick.</strong> </>}{page.context}</p>
         <EditorialCredit updated={EDITORIAL_UPDATED} />
       </header>
       <article>
@@ -113,8 +113,18 @@ export default async function UseCasePage({ params }: Props) {
           })}
         </ol>}
 
+        {list.length > 0 && <>
+          <h2 id="matching-models">Ranked comparison</h2>
+          <ModelTable models={list} cols={["threads", "ram", "drives", "pcie", "network", "media", "price", "why"]} price={(m) => {
+            const sample = market.prices[m.slug];
+            return isFreshUsPrice(sample) ? <>About {usMoney(sample.median)} median<br /><time dateTime={sample.at}>{marketDate(sample.at)}</time></> : "Awaiting a fresh US sample";
+          }} why={(m) => <>
+            {why(m)} · {Math.round(scoreModel(m, editorial.criteria))}/100
+            {slug === "low-power-mini-pc-home-server" && <> · <a href={measuredIdle(m, 15)?.source.url}>Original test</a></>}
+          </>} caption={page.title} />
+        </>}
         <h2 id="criteria">How the picks are ranked</h2>
-        <p className="prose">We screen for the requirements above, then rank qualifying models by their weighted score. Scores describe listed configurations. Check the unit in the listing before buying.</p>
+        <p className="prose">We screen for the requirements above, then rank qualifying models by their weighted score. Scores describe listed configurations. Affiliate commissions never change the ranking. Check the installed CPU, RAM and drives before buying.</p>
         <div className="table-scroll" role="region" aria-label="Ranking criteria and points by model" tabIndex={0}>
           <table className="grid-table">
             <thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">How points are awarded</th>
@@ -130,22 +140,15 @@ export default async function UseCasePage({ params }: Props) {
         </div>
         {slug === "best-mini-pc-for-plex-4k" && <p><Link href="/guides/jellyfin-direct-play-vs-transcoding">Check whether Jellyfin is converting the video</Link> before buying for 4K.</p>}
         {slug === "low-power-mini-pc-home-server" && <p><Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs with your own measurements</Link>.</p>}
-        <h2 id="costs">What to budget for</h2>
-        <p className="prose">{editorial.costs}</p>
+        <h2 id="costs">Total cost to get it running</h2>
+        <p className="prose">{editorial.costs} Add the price of any missing RAM, SSD and power brick to the unit price. For card upgrades, include the riser, bracket and network card. Part prices are currently unavailable from our price feed.</p>
         {budgets.length > 0 && <ul className="chips" aria-label="Shortlists by asking price">{budgets.map((item) =>
           <li key={item.slug}><Link href={`/best/${item.slug}`}>Used mini PCs {item.label.toLowerCase()}</Link></li>
         )}</ul>}
         <h2 id="risks">What to check before buying</h2>
         <p className="prose">{editorial.risk} <Link href="/guides/check-a-used-mini-pc-listing">Read the listing checklist</Link>.</p>
-        <h2 id="alternatives">When to consider an Intel N100 mini PC</h2>
-        <p className="prose">{editorial.n100} <Link href="/guides/used-mini-pc-vs-n100">Compare a used business mini PC with an N100 build</Link>.</p>
-        {list.length > 0 && <>
-          <h2 id="matching-models">All qualifying models</h2>
-          <ModelTable models={list} cols={["gen", "ram", "drives", "network", "why"]} why={(m) => <>
-            {why(m)} · {Math.round(scoreModel(m, editorial.criteria))}/100
-            {slug === "low-power-mini-pc-home-server" && <> · <a href={measuredIdle(m, 15)?.source.url}>Original test</a></>}
-          </>} caption={page.title} />
-        </>}
+        <h2 id="alternatives">When to consider a new Intel N100 or N150 system</h2>
+        <p className="prose">{editorial.n100} Compare the complete price and warranty of an N150 system as well. For a second seller, check the selection at <a href="https://www.dellrefurbished.com/desktop-computers">Dell Refurbished US</a>. <Link href="/guides/used-mini-pc-vs-n100">Compare a used business mini PC with an N100 build</Link>.</p>
         {slug === "mini-pcs-with-pcie-slot" && <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />}
         {useCase?.finderQuery && <p><Link href={`/${useCase.finderQuery}`}>Open this filter in the finder →</Link></p>}
         <h2>Related reading</h2>

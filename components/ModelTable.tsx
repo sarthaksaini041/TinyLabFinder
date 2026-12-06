@@ -2,17 +2,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { genRange, networkingLabel, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "../lib/catalog";
 
-export type Col = "gen" | "ram" | "ramType" | "nvme" | "drives" | "pcie" | "network" | "vpro" | "released" | "why";
+export type Col = "threads" | "media" | "price" | "gen" | "ram" | "ramType" | "nvme" | "drives" | "pcie" | "network" | "vpro" | "released" | "why";
 
 const HEAD: Record<Col, string> = {
-  gen: "CPU generations", ram: "Max RAM (official)", ramType: "Memory", nvme: "M.2 NVMe", drives: "Drives (NVMe + 2.5\")",
+  threads: "Max listed threads", media: "Video decoding", price: "US asking price", gen: "CPU generations", ram: "Max RAM (official)", ramType: "Memory", nvme: "M.2 NVMe", drives: "Drives (NVMe + 2.5\")",
   pcie: "PCIe", network: "Faster networking", vpro: "vPro", released: "Year", why: "Why it matches",
 };
 
 function cell(m: ModelView, c: Col, why?: (m: ModelView) => ReactNode): ReactNode {
   switch (c) {
+    case "threads": return m.maxThreads;
+    case "media": return m.av1 ? "HEVC and AV1" : m.hevc10 ? "10-bit HEVC" : "Check the source codec";
     case "gen": return genRange(m);
-    case "ram": return m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB`;
+    case "ram": return m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (sources differ)` : `${m.ram.maxOfficialGB} GB`;
     case "ramType": return `${m.ram.slots}× ${m.ram.type}${m.ram.speedByCpu ? " (speed varies by CPU)" : `-${m.ram.speedMTs}`}`;
     case "nvme": return String(m.storage.m2Nvme);
     case "drives": return `${m.storage.m2Nvme} + ${m.storage.sata25}`;
@@ -25,7 +27,7 @@ function cell(m: ModelView, c: Col, why?: (m: ModelView) => ReactNode): ReactNod
 }
 
 /** Data-driven table of models for guides and use-case pages. */
-export function ModelTable({ models, cols, why, caption }: { models: ModelView[]; cols: Col[]; why?: (m: ModelView) => ReactNode; caption?: string }) {
+export function ModelTable({ models, cols, why, caption, price }: { models: ModelView[]; cols: Col[]; why?: (m: ModelView) => ReactNode; caption?: string; price?: (m: ModelView) => ReactNode }) {
   return (
     <div className="table-scroll panel" tabIndex={caption ? 0 : undefined} role={caption ? "region" : undefined} aria-label={caption} style={{ padding: 0 }}>
       <table className="grid-table">
@@ -36,8 +38,8 @@ export function ModelTable({ models, cols, why, caption }: { models: ModelView[]
         <tbody>
           {models.map((m) => (
             <tr key={m.slug}>
-              <th scope="row"><Link href={`/models/${m.slug}`}>{m.name}</Link>{m.confidence === "check" && <span className="small muted"> (verify)</span>}</th>
-              {cols.map((c) => <td key={c}>{cell(m, c, why)}</td>)}
+              <th scope="row"><Link href={`/models/${m.slug}`}>{m.name}</Link>{m.confidence === "check" && <details className="small"><summary>Verify specs</summary>Confirm the configuration against its service label and manual.</details>}</th>
+              {cols.map((c) => <td key={c}>{c === "price" ? price?.(m) : cell(m, c, why)}</td>)}
             </tr>
           ))}
         </tbody>

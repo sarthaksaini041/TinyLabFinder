@@ -84,3 +84,23 @@ test("structured data matches visible ordered picks and only offers fresh US pri
   assert.equal(aggregateOffer(snapshot(), now)?.offerCount, 5);
   assert.equal(authorLd(editorialAuthor)["@type"], "Organization");
 });
+
+test("buying guidance contains wording specific to each sibling page", () => {
+  const workloads = PUBLISHED_USE_CASES.map((page) => {
+    const editorial = USE_CASE_EDITORIAL[page.slug];
+    return [page.slug, [page.context, editorial.costs, editorial.risk, editorial.n100].join(" ")] as const;
+  });
+  const budgets = BUDGET_USE_CASES.map((page) => [page.slug, [page.context, page.costs, page.risk].join(" ")] as const);
+  for (const family of [[...workloads, ...budgets], Object.entries(COMPARISON_VERDICTS)]) {
+    const pages = family.map(([slug, copy]) => {
+      const words = copy.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+      const phrases = new Set(words.slice(2).map((_, i) => words.slice(i, i + 3).join(" ")));
+      return { slug, phrases };
+    });
+    for (const page of pages) {
+      const siblings = new Set(pages.filter((other) => other !== page).flatMap((other) => [...other.phrases]));
+      const distinctive = [...page.phrases].filter((phrase) => !siblings.has(phrase));
+      assert.ok(distinctive.length >= 12, page.slug + " needs more distinctive buying guidance");
+    }
+  }
+});

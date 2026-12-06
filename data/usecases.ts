@@ -1,3 +1,5 @@
+import { scoreModel } from "../lib/ranking";
+export { scoreModel } from "../lib/ranking";
 import { newestCpu, CATALOG, fasterThanGigabit, hasInternalSecondEthernet, hasLan, measuredIdle, type ModelView } from "../lib/catalog";
 
 // "Best for X" / "which mini PCs have Y" landing pages. Every page is a transparent filter
@@ -201,10 +203,6 @@ USE_CASES.push({
   guides: ["mini-pc-power-consumption"],
   related: ["best-budget-mini-pc-home-server"],
 });
-
-export function scoreModel(model: ModelView, criteria: UseCaseEditorial["criteria"]): number {
-  return criteria.reduce((score, criterion) => score + criterion.fraction(model) * criterion.weight, 0);
-}
 
 export function matches(u: UseCase): ModelView[] {
   return CATALOG.filter(u.match).sort((a, b) => (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
-import { EmailSubscriptionForm } from "../../components/InlinePriceAlert";
+import { EmailSubscriptionForm } from "../../components/EmailSubscriptionForm";
 
 export const metadata: Metadata = {
   title: "Weekly used mini PC price drops",
