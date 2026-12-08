@@ -85,6 +85,8 @@ type Img = { imageUrl: string; listingUrl: string | null };
 export function Finder({ items, initialPrices = {}, initialImages = {} }: { items: ModelView[]; initialPrices?: Record<string, Price>; initialImages?: Record<string, Img> }) {
   const [f, setF] = useState<Filters>(DEFAULTS);
   const [searchText, setSearchText] = useState("");
+  const anyCpu = useRef<HTMLInputElement>(null);
+  const resultsSort = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -141,6 +143,12 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
   const update = (patch: Partial<Filters>, name: string) => {
     setF((prev) => ({ ...prev, ...patch }));
     track("filter_change", { filter: name });
+  };
+  const clearFilters = (from: "panel" | "results") => {
+    // Both reset buttons disappear when the last hardware filter is cleared.
+    const next = from === "panel" ? anyCpu.current : resultsSort.current?.querySelector<HTMLButtonElement>("button");
+    (next ?? searchInput.current)?.focus();
+    update({ ...DEFAULTS, sort: f.sort }, "reset");
   };
   const activeCount =
     f.brands.length + [f.twoNvme, f.pcie, f.secondNic, f.ram64, f.media !== "any", f.vendor !== "any"].filter(Boolean).length;
@@ -209,13 +217,13 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
             <legend>CPU</legend>
             {(["any", "Intel", "AMD"] as const).map((v) => (
               <label key={v} className="check">
-                <input type="radio" name="cpu" checked={f.vendor === v} onChange={() => update({ vendor: v }, "cpu")} />
+                <input type="radio" name="cpu" ref={v === "any" ? anyCpu : undefined} checked={f.vendor === v} onChange={() => update({ vendor: v }, "cpu")} />
                 {v === "any" ? "Any" : v}
               </label>
             ))}
           </fieldset>
           {active && (
-            <button type="button" className="btn" onClick={() => update({ ...DEFAULTS, sort: f.sort }, "reset")}>
+            <button type="button" className="btn" onClick={() => clearFilters("panel")}>
               Clear filters
             </button>
           )}
@@ -227,7 +235,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           <p className="muted" role="status" aria-live="polite" style={{ margin: 0 }}>
             {results.length} of {items.length} models
           </p>
-          <div className="sort-control">
+          <div className="sort-control" ref={resultsSort}>
             <span className="sort-label" id="sort-label">Sort</span>
             <DropdownSelect<Sort>
               id="sort-select"
@@ -244,7 +252,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           <div className="empty">
             <p><strong>No matching models.</strong></p>
             <p className="muted">{hasSearch ? "Try a shorter model name or CPU number." : "Try removing a hardware filter."}</p>
-            {active && <button type="button" className="btn" onClick={() => update({ ...DEFAULTS, sort: f.sort }, "reset")}>Clear filters</button>}
+            {active && <button type="button" className="btn" onClick={() => clearFilters("results")}>Clear filters</button>}
           </div>
         ) : (
           <ul className="cards finder-cards">
