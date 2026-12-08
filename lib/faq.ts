@@ -1,5 +1,6 @@
 import { newestCpu, hasLan, measuredIdle, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "./catalog";
 import { MEDIA } from "./media";
+import { HP_705_G4_MINI } from "../data/models";
 
 export interface Faq { q: string; a: string }
 
@@ -18,7 +19,7 @@ export function modelFaqs(m: ModelView): Faq[] {
   });
   f.push({
     q: `Does the ${m.shortName} have a PCIe slot?`,
-    a: m.pcieSlot === "none" ? `No. It has no internal PCIe slot${m.extraNicOption ? `; the only internal expansion is ${m.extraNicOption}` : ""}.` : `Yes: ${pcieLabel(m.pcieSlot)}. ${m.extraNicOption ?? ""}`.trim(),
+    a: m.slug === HP_705_G4_MINI ? (m.pcieNote?.note ?? "No general-purpose PCIe upgrade slot is documented.") : m.pcieSlot === "none" ? `No. It has no internal PCIe slot${m.extraNicOption ? `; the only internal expansion is ${m.extraNicOption}` : ""}.` : `Yes: ${pcieLabel(m.pcieSlot)}. ${m.extraNicOption ?? ""}`.trim(),
   });
   f.push({
     q: `Can the ${m.shortName} use 10GbE or 2.5GbE networking?`,
@@ -30,7 +31,9 @@ export function modelFaqs(m: ModelView): Faq[] {
   const best = newestCpu(m);
   f.push({
     q: `Is the ${m.shortName} good for Plex or Jellyfin?`,
-    a: `${MEDIA[m.bestIgpu].note} That applies to the best CPU option (${best.name}, ${best.igpu}); check which CPU a listing has.`,
+    a: m.slug === HP_705_G4_MINI
+      ? `${MEDIA[m.bestIgpu].note} This describes the catalogued Ryzen 5 PRO 2400GE, not HP PRO A-series processors or the optional Radeon RX 560. Check the exact processor in a listing.`
+      : `${MEDIA[m.bestIgpu].note} That applies to the best CPU option (${best.name}, ${best.igpu}); check which CPU a listing has.`,
   });
   const idle = measuredIdle(m);
   f.push({

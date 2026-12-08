@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ModelView } from "../lib/catalog";
+import { HP_705_G4_MINI } from "../data/models";
 import { genRange, hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
 import { VERDICT_TEXT } from "../lib/media";
 import { CompareScroll } from "./CompareScroll";
@@ -12,13 +13,13 @@ const ROWS: [string, (m: ModelView) => string][] = [
   ["Memory type", (m) => `${m.ram.type}${m.ram.speedByCpu ? ` (${m.ram.speedByCpu})` : `-${m.ram.speedMTs}`}`],
   ["Max RAM (official)", (m) => `${m.ram.maxOfficialGB} GB${m.ram.capacityDisagreement ? ` in service guide; ${m.ram.capacityDisagreement.otherGB} GB in datasheet` : ""}`],
   ["M.2 NVMe slots", (m) => String(m.storage.m2Nvme)],
-  ['2.5" bays', (m) => String(m.storage.sata25)],
-  ["PCIe expansion", (m) => m.internalNicNote ? "PCIe (select graphics or Ethernet options)" : pcieLabel(m.pcieSlot)],
+  ['2.5" bays', (m) => m.slug === HP_705_G4_MINI ? '1 on supported configurations (not with discrete graphics)' : String(m.storage.sata25)],
+  ["PCIe expansion", (m) => m.slug === HP_705_G4_MINI ? "Factory graphics option only; no general-purpose upgrade slot documented" : m.internalNicNote ? "PCIe (select graphics or Ethernet options)" : pcieLabel(m.pcieSlot)],
   ["Onboard NIC", (m) => m.nic ?? "Not listed"],
   ["Second NIC option", (m) => m.extraNicOption ?? (onlyGraphicsExpansionDocumented(m) ? "No internal NIC option documented" : "USB only")],
   ["2.5/10GbE path", (m) => (m.lanUpgrades ?? []).map((u) => `${u.speed}${m.internalNicNote ? " (optional; select configurations)" : u.basis === "community" ? " (owner-reported)" : ""}`).join(", ") || (onlyGraphicsExpansionDocumented(m) ? "No internal path documented" : "USB only")],
   ["AV1 decode", (m) => (m.av1 ? "Yes (best CPU option)" : "No")],
-  ["Transcoding", (m) => VERDICT_TEXT[m.verdict]],
+  ["Transcoding", (m) => m.slug === HP_705_G4_MINI ? "Catalog profile: Ryzen 5 PRO 2400GE only" : VERDICT_TEXT[m.verdict]],
   ["Idle power (measured)", idleLabel],
   ["Spec confidence", (m) => (m.confidence === "high" ? "Widely confirmed" : "Verify before buying")],
 ];

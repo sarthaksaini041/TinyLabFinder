@@ -1,4 +1,4 @@
-import type { Model } from "../data/models";
+import { HP_705_G4_MINI, type Model } from "../data/models";
 import { onlyGraphicsExpansionDocumented } from "./catalog";
 import { amazonSearchUrl } from "./affiliate/amazon";
 
@@ -44,7 +44,7 @@ export function buildList(m: Model): BuildItem[] {
       spec: m.storage.sataAssembly
         ? '2.5" SATA SSD (7 mm) plus the model-specific slide-in caddy if missing'
         : '2.5" SATA SSD (7 mm) plus the model-specific caddy and any required cable or adapter if missing',
-      compatibility: `${m.storage.sata25} × 2.5" bay.${m.storage.sataConfigNote ? " " + m.storage.sataConfigNote : ""}${m.storage.sataAssembly ? " " + m.storage.sataAssembly.note : ""}${m.pcieSlot !== "none" ? " Not usable at the same time as a PCIe riser card in this chassis." : ""}`,
+      compatibility: `${m.storage.sata25} × 2.5" bay${m.slug === HP_705_G4_MINI ? " on supported configurations" : ""}.${m.storage.sataConfigNote ? " " + m.storage.sataConfigNote : ""}${m.storage.sataAssembly ? " " + m.storage.sataAssembly.note : ""}${m.pcieSlot !== "none" ? " Not usable at the same time as a PCIe riser card in this chassis." : ""}`,
       keywords: '1TB 2.5" SATA SSD',
       optional: true,
     });
@@ -89,7 +89,9 @@ export function buildList(m: Model): BuildItem[] {
       optional: true,
     });
   }
-  if (m.psuW) {
+  if (m.slug === HP_705_G4_MINI && m.adapterNote) {
+    items.push({ id: "psu", label: "Power adapter (if missing)", spec: "HP adapter matched to the exact Desktop Mini configuration", compatibility: m.adapterNote.note, keywords: "", optional: true });
+  } else if (m.psuW) {
     items.push({
       id: "psu",
       label: "Power adapter (if missing)",
