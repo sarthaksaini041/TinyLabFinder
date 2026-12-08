@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY_COSTS, readCost, summarizeListing } from "../lib/listing-cost";
+import { EMPTY_COSTS, listingPriceCap, readCost, summarizeListing } from "../lib/listing-cost";
 
 test("listing amounts distinguish unknown costs, explicit zero and invalid formats", () => {
   assert.deepEqual(readCost(" "), { status: "blank" });
@@ -20,4 +20,21 @@ test("listing subtotals never assume unknown costs are zero or report a total fo
   assert.equal(summarizeListing(complete).total, 10000);
   assert.equal(summarizeListing({ ...complete, fees: "unknown" }).total, null);
   assert.equal(summarizeListing({ ...complete, fees: "unknown" }).subtotal, null);
+});
+
+test("all-in budget gives an inclusive price cap before the sticker price is known", () => {
+  const listing = { ...EMPTY_COSTS, shipping: "12,50", parts: "19.99", fees: "7.51" };
+  assert.deepEqual(listingPriceCap("150", listing), { kind: "ready", maxPrice: 11000 });
+  assert.deepEqual(listingPriceCap("40", listing), { kind: "ready", maxPrice: 0 });
+  assert.equal(summarizeListing({ ...listing, price: "110" }).total, 15000);
+  assert.equal(summarizeListing({ ...listing, price: "110.01" }).total, 15001);
+  assert.deepEqual(listingPriceCap("0",{ ...listing, fees:"0", shipping:"0", parts:"0" }), { kind: "ready", maxPrice: 0 });
+});
+
+test("budget never treats missing costs as free, but can prove a known overrun", () => {
+  assert.deepEqual(listingPriceCap("10", { ...EMPTY_COSTS, shipping:"9.99" }), { kind: "unknownExtra" });
+  assert.deepEqual(listingPriceCap("10", { ...EMPTY_COSTS, shipping:"10.01" }), { kind: "over", minimumOver: 1 });
+  assert.deepEqual(listingPriceCap("10", { ...EMPTY_COSTS, shipping:"11", fees:"oops" }), { kind: "invalidExtra" });
+  assert.deepEqual(listingPriceCap("bogus", EMPTY_COSTS), { kind: "invalid" });
+  assert.deepEqual(listingPriceCap("", EMPTY_COSTS), { kind: "blank" });
 });
