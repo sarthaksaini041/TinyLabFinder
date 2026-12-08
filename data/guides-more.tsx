@@ -234,7 +234,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC RAM upgrade guide: DDR4 vs DDR5, speeds and slots",
     description: "Which memory each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini takes (DDR4 or DDR5 SODIMM), the official maximum, speeds, and how to upgrade without wasting money.",
-    updated: "2026-12-06",
+    updated: "2026-12-08",
     models: () => true,
     related: [{ href: "/guides/do-mini-pcs-support-64gb-ram", label: "Do these mini PCs support 64 GB?" }],
     body: () => (
