@@ -25,3 +25,15 @@ export function summarizeListing(values: ListingCosts) {
     total: invalid.length === 0 && unknown.length === 0 ? amount : null,
   };
 }
+
+/** Budget and amounts are integer hundredths. A blank price is valid for planning before shopping. */
+export function listingPriceCap(budgetText: string, listing: ListingCosts) {
+  const budget = readCost(budgetText);
+  if (budget.status !== "valid") return { kind: budget.status } as const;
+  const extras = (["shipping", "parts", "fees"] as const).map((key) => readCost(listing[key]));
+  if (extras.some((cost) => cost.status === "invalid")) return { kind: "invalidExtra" } as const;
+  const known = extras.reduce((sum, cost) => sum + (cost.status === "valid" ? cost.units : 0), 0);
+  if (known > budget.units) return { kind: "over", minimumOver: known - budget.units } as const;
+  if (extras.some((cost) => cost.status === "blank")) return { kind: "unknownExtra" } as const;
+  return { kind: "ready", maxPrice: budget.units - known } as const;
+}
