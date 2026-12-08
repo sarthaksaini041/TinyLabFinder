@@ -11,6 +11,7 @@ import { isFreshUsPrice, type MarketSummary } from "../lib/prices/evidence";
 
 export const MIN_MATCHES = 3;
 export const EDITORIAL_UPDATED = "2026-12-06";
+export const BUYING_GUIDES_UPDATED = "2026-12-08";
 
 
 export interface UseCase {
@@ -139,11 +140,15 @@ export const USE_CASES: UseCase[] = [
     slug: "best-mini-pc-for-proxmox",
     label: "Proxmox node",
     title: "Best used mini PCs for a Proxmox node",
-    description: "Used Lenovo, Dell and HP tiny PCs that meet sensible Proxmox VE criteria: 6+ threads, two drives and 32 GB+ RAM, with vPro/AMT noted for remote management.",
-    criteria: "Best CPU option has 6+ threads, room for two drives and 32 GB+ official RAM, plus at least one kind of headroom: two NVMe slots, 64 GB official RAM, or a PCIe slot.",
+    description: "Compare used Lenovo, Dell and HP mini PCs for Proxmox by CPU threads, drive bays, RAM limits, expansion and remote management.",
+    criteria: "A listed CPU has at least six threads, and the catalog shows room for two drives and at least 32 GB RAM. Models also need two NVMe slots, a listed 64 GB RAM limit or a PCIe slot.",
     context: "Proxmox itself is light; what limits a node is RAM for VMs, a second drive for storage or mirroring, and enough threads to run several guests. Intel vPro (AMT) on some configurations gives out-of-band remote control, handy for a headless cluster.",
     match: (m) => m.maxThreads >= 6 && m.totalDrives >= 2 && m.ram.maxOfficialGB >= 32 && (m.storage.m2Nvme >= 2 || m.ram.maxOfficialGB >= 64 || m.pcieSlot !== "none"),
-    why: (m) => `${threads(m)}; ${[m.storage.m2Nvme >= 2 && "2× NVMe", m.ram.maxOfficialGB >= 64 && "64 GB official", m.pcieSlot !== "none" && "PCIe slot"].filter(Boolean).join(", ")}${m.vpro === "some-skus" ? "; vPro on some CPUs" : ""}`,
+    why: (m) => `${threads(m)}; ${[
+      m.storage.m2Nvme >= 2 && "2× NVMe",
+      m.ram.maxOfficialGB >= 64 && (m.confidence === "high" && !m.ram.capacityDisagreement ? "64 GB official" : "64 GB listed (verify)"),
+      m.pcieSlot !== "none" && "PCIe slot",
+    ].filter(Boolean).join(", ")}${m.vpro === "some-skus" ? "; vPro on select configurations" : ""}`,
     sort: (a, b) => b.maxThreads - a.maxThreads || newestFirst(a, b),
     guides: ["best-used-mini-pc-for-proxmox", "three-node-proxmox-mini-pc-cluster", "mini-pc-ram-upgrade"],
     related: ["mini-pcs-with-two-nvme-slots", "mini-pcs-that-support-64gb-ram"],

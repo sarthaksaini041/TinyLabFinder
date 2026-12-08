@@ -1,7 +1,7 @@
 import { BRAND_COLLECTIONS } from "../data/brands";
-import { COMPARISONS } from "../data/comparisons";
+import { COMPARISONS, COMPARISONS_UPDATED } from "../data/comparisons";
 import { GUIDES } from "../data/guides";
-import { BUDGET_USE_CASES, EDITORIAL_UPDATED, PUBLISHED_USE_CASES, budgetIndexable } from "../data/usecases";
+import { BUDGET_USE_CASES, BUYING_GUIDES_UPDATED, EDITORIAL_UPDATED, PUBLISHED_USE_CASES, budgetIndexable } from "../data/usecases";
 import { CATALOG, getView } from "./catalog";
 import { comparisonIndexable } from "./comparison-evidence";
 import { getAllMarket } from "./prices/server";
@@ -36,7 +36,7 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
       url: absoluteUrl(`/brands/${slug}`),
       lastModified: newest(EDITORIAL_UPDATED, ...CATALOG.filter((model) => model.brand === brand).map(({ pageUpdated }) => pageUpdated)),
     })),
-    ...[...PUBLISHED_USE_CASES, ...budgets].map(({ slug }) => ({ url: absoluteUrl(`/best/${slug}`), lastModified: EDITORIAL_UPDATED })),
+    ...[...PUBLISHED_USE_CASES, ...budgets].map(({ slug }) => ({ url: absoluteUrl(`/best/${slug}`), lastModified: BUYING_GUIDES_UPDATED })),
     ...CATALOG.map(({ slug, pageUpdated }) => ({
       url: absoluteUrl(`/models/${slug}`),
       lastModified: newest(EDITORIAL_UPDATED, pageUpdated),
@@ -45,7 +45,7 @@ export async function sitemapEntries(): Promise<SitemapEntry[]> {
     ...CATALOG.filter(({ confidence }) => confidence === "high").map(({ slug, pageUpdated }) => ({
       url: absoluteUrl(`/models/${slug}/parts`), lastModified: newest(EDITORIAL_UPDATED, pageUpdated),
     })),
-    ...comparisons.map(({ slug }) => ({ url: absoluteUrl(`/compare/${slug}`), lastModified: EDITORIAL_UPDATED })),
+    ...comparisons.map(({ slug }) => ({ url: absoluteUrl(`/compare/${slug}`), lastModified: COMPARISONS_UPDATED })),
     ...GUIDES.map(({ slug, updated }) => ({ url: absoluteUrl(`/guides/${slug}`), lastModified: updated })),
   ];
 }

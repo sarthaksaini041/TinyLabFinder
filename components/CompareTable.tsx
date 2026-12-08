@@ -3,39 +3,51 @@ import type { ModelView } from "../lib/catalog";
 import { genRange, hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
 import type { Price } from "../lib/finder";
 import { MARKETPLACES, type MarketplaceId } from "../lib/listings";
+import { marketDate, marketMoney } from "../lib/prices/format";
 import { VERDICT_TEXT } from "../lib/media";
 import { CompareScroll } from "./CompareScroll";
 
-const ROWS: [string, (m: ModelView) => string][] = [
+type Row = [label: string, display: (model: ModelView) => string, preference?: (model: ModelView) => number | null];
+
+const ROWS: Row[] = [
   ["Released", (m) => String(m.released)],
   ["CPU generations", genRange],
-  ["Most threads", (m) => String(m.maxThreads)],
+  ["Most threads", (m) => String(m.maxThreads), (m) => m.maxThreads],
   ["Chipset", (m) => m.chipset ?? "Not listed"],
   ["Memory type", (m) => `${m.ram.type}${m.ram.speedByCpu ? ` (${m.ram.speedByCpu})` : `-${m.ram.speedMTs}`}`],
-  ["Max RAM (official)", (m) => `${m.ram.maxOfficialGB} GB${m.ram.capacityDisagreement ? ` in service guide; ${m.ram.capacityDisagreement.otherGB} GB in datasheet` : ""}`],
-  ["M.2 NVMe slots", (m) => String(m.storage.m2Nvme)],
-  ['2.5" bays', (m) => String(m.storage.sata25)],
+  ["Max RAM", (m) => `${m.ram.maxOfficialGB} GB${m.ram.capacityDisagreement ? ` in service guide; ${m.ram.capacityDisagreement.otherGB} GB in datasheet` : m.confidence === "high" ? " (official)" : " (verify)"}`, (m) =>
+    m.confidence === "high" && !m.ram.capacityDisagreement ? m.ram.maxOfficialGB : null],
+  ["M.2 NVMe slots", (m) => String(m.storage.m2Nvme), (m) => m.confidence === "high" ? m.storage.m2Nvme : null],
+  ['2.5" bays', (m) => String(m.storage.sata25), (m) => m.confidence === "high" ? m.storage.sata25 : null],
   ["PCIe expansion", (m) => m.internalNicNote ? "PCIe (select graphics or Ethernet options)" : pcieLabel(m.pcieSlot)],
   ["Onboard NIC", (m) => m.nic ?? "Not listed"],
   ["Second NIC option", (m) => m.extraNicOption ?? (onlyGraphicsExpansionDocumented(m) ? "No internal NIC option documented" : "USB only")],
   ["2.5/10GbE path", (m) => (m.lanUpgrades ?? []).map((u) => `${u.speed}${m.internalNicNote ? " (optional; select configurations)" : u.basis === "community" ? " (owner-reported)" : ""}`).join(", ") || (onlyGraphicsExpansionDocumented(m) ? "No internal path documented" : "USB only")],
-  ["AV1 decode", (m) => (m.av1 ? "Yes (best CPU option)" : "No")],
+  ["AV1 decode", (m) => (m.av1 ? "Yes (on select CPUs)" : "No listed CPU option"), (m) => Number(m.av1)],
   ["Transcoding", (m) => VERDICT_TEXT[m.verdict]],
   ["Idle power (measured)", idleLabel],
   ["Spec confidence", (m) => (m.confidence === "high" ? "Widely confirmed" : "Verify before buying")],
 ];
 
-export function CompareTable({ models, remove, prices, market }: {
+export function CompareTable({ models, remove, prices, market, usMedians }: {
   models: ModelView[];
   remove?: (slug: string) => void;
   prices?: Record<string, Price>;
   market?: MarketplaceId;
+  usMedians?: Record<string, { median: number; at: string }>;
 }) {
-  const priceRow: [string, (model: ModelView) => string][] = market && prices ? [[
+  const priceRow: Row[] = usMedians ? [[
+    "eBay US median",
+    (model) => {
+      const price = usMedians[model.slug];
+      return price ? `About ${marketMoney(price.median, "EBAY_US")} · ${marketDate(price.at, "EBAY_US")}` : "No recent sample";
+    },
+    (model) => usMedians[model.slug] ? -usMedians[model.slug].median : null,
+  ]] : market && prices ? [[
     `From ${MARKETPLACES[market].label}`,
     (model) => {
       const price = prices[model.slug];
-      return price ? new Intl.NumberFormat("en", { style: "currency", currency: price.currency }).format(price.min) : "No recent asking price";
+      return price ? marketMoney(price.min, market) : "No recent asking price";
     },
   ]] : [];
   return (
@@ -53,13 +65,16 @@ export function CompareTable({ models, remove, prices, market }: {
           </tr>
         </thead>
         <tbody>
-          {[...priceRow, ...ROWS].map(([label, get]) => {
+          {[...priceRow, ...ROWS].map(([label, get, preference]) => {
             const vals = models.map(get);
             const differs = new Set(vals).size > 1;
+            const scores = usMedians && preference ? models.map(preference).filter((score) => score !== null) : [];
+            const best = scores.length === models.length ? Math.max(...scores) : null;
+            const winner = best !== null && scores.filter((score) => score === best).length === 1 ? scores.indexOf(best) : -1;
             return (
               <tr key={label} className={differs ? "diff" : undefined}>
                 <th scope="row">{label}</th>
-                {vals.map((v, i) => <td key={models[i].slug}>{v}</td>)}
+                {vals.map((v, i) => <td key={models[i].slug}>{v}{i === winner && <strong className="compare-row-lead">Leads this row</strong>}</td>)}
               </tr>
             );
           })}
@@ -92,7 +107,7 @@ export function differences(a: ModelView, b: ModelView): string[] {
       ? `${yes.shortName} has a recorded internal option for a second network port (${yes.extraNicOption}); ${no.shortName} has no internal Ethernet option documented here.`
       : `${yes.shortName} has a built-in path to a second network port (${yes.extraNicOption}); on ${no.shortName} you would need a USB adapter.`);
   }
-  if (!a.ram.capacityDisagreement && !b.ram.capacityDisagreement && a.ram.maxOfficialGB !== b.ram.maxOfficialGB) {
+  if (a.confidence === "high" && b.confidence === "high" && !a.ram.capacityDisagreement && !b.ram.capacityDisagreement && a.ram.maxOfficialGB !== b.ram.maxOfficialGB) {
     const [more, less] = a.ram.maxOfficialGB > b.ram.maxOfficialGB ? [a, b] : [b, a];
     out.push(`${more.shortName} officially supports ${more.ram.maxOfficialGB} GB of RAM versus ${less.ram.maxOfficialGB} GB, useful if you plan several VMs.`);
   }

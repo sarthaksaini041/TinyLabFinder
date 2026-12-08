@@ -3,7 +3,7 @@
 This is the short, actionable checklist. Background, research and reasons are in [`improvement.md`](improvement.md).
 Tick items as you go (`- [x]`). Items are ordered by value within each section.
 
-**Last updated:** 2026-09-27
+**Last updated:** 2026-12-08
 
 ---
 
@@ -19,16 +19,19 @@ Tick items as you go (`- [x]`). Items are ordered by value within each section.
 - [ ] **Change the Supabase database password.** It was shared in chat. After changing it, update `DATABASE_URL` in Vercel.
 - [ ] **Google Search Console:** click Verify, then submit `https://tinylabfinder.online/sitemap.xml`.
 - [ ] **Vercel:** enable Speed Insights (Analytics is already on).
+- [ ] Review the draft cookie notice wording and regional behavior before publishing it.
+- [ ] Add publishable author and reviewer profiles to `data/authors.ts` when verified names, bios and hardware experience are available.
 - [ ] **GitHub:** protect `main` and require the **CI / checks** status to pass, so a broken build can't be merged.
   - The repo moved to `sarthaksaini041/TinyLabFinder`. Check that Vercel's Git connection points there.
 - [ ] **GitHub:** delete the old branch `claude/youthful-rubin-kwmvqg`.
 
-### eBay: turns on live prices, price history and alert emails
-- [ ] Create a developer account at developer.ebay.com.
-- [ ] Create a **Production** keyset. For "Marketplace Account Deletion", choose the exemption (we store no eBay user data).
-- [ ] Add `EBAY_CLIENT_ID` (the App ID) and `EBAY_CLIENT_SECRET` (the Cert ID, marked Sensitive) in Vercel → Environment Variables.
+### eBay
+US asking prices and the daily sync are live.
+- [x] Create a developer account at developer.ebay.com.
+- [x] Create a **Production** keyset. For "Marketplace Account Deletion", choose the exemption (we store no eBay user data).
+- [x] Add `EBAY_CLIENT_ID` (the App ID) and `EBAY_CLIENT_SECRET` (the Cert ID, marked Sensitive) in Vercel → Environment Variables.
 - [ ] Optional: set `PRICE_MARKETS=EBAY_US,EBAY_GB,EBAY_DE`.
-- [ ] Redeploy, then run the first sync once:
+- [x] Redeploy, then run the first sync once:
   `curl -H "Authorization: Bearer <CRON_SECRET>" https://tinylabfinder.online/api/cron/sync-prices`
   - After that it runs daily on its own. The database table already exists.
 - [ ] eBay Partner Network: apply, create a campaign, then set `NEXT_PUBLIC_EPN_CAMPAIGN_ID`.
@@ -48,21 +51,22 @@ Tick items as you go (`- [x]`). Items are ordered by value within each section.
 ## 2. Development work (no accounts needed; can start any time)
 
 ### Content and data: biggest SEO impact
-- [ ] Add newer models from **official documents only** (Lenovo PSREF, Dell setup & specifications, HP QuickSpecs):
-  - [ ] Lenovo ThinkCentre M70q Gen 3 / M90q Gen 3 / M80q Gen 2
-  - [ ] Dell OptiPlex 7000 / 7010 Micro
-  - [ ] HP ProDesk 400/600 G4–G6 Mini
-  - [ ] Lenovo M900 / M910q, Dell OptiPlex 5000-series Micro
-  - Adding at least one more 11th-gen-or-newer model publishes the **AV1 decode** list automatically.
+- [ ] Expand coverage from official documents only (Lenovo PSREF, Dell setup and specifications, HP QuickSpecs):
+  - [x] Lenovo ThinkCentre M70q Gen 3, M90q Gen 3, M900 and M910q
+  - [x] Dell OptiPlex 5000, 7000 (DDR4 configuration) and 7010 Micro
+  - [x] HP ProDesk 400 G4, 600 G4 and 600 G6 Mini
+  - [x] Publish the AV1 decode shortlist.
+  - [ ] Resolve official documentation for HP ProDesk 400 G5/G6 and 600 G5. Confirm whether Lenovo published a separate M80q Gen 2 before adding it.
 - [ ] Verify the models marked `confidence: "check"` against official documents.
 - [ ] Add ENERGY STAR idle-state power figures where the configuration matches (`data/power.ts`, kind `manufacturer`).
 - [ ] Add more spec fields: PCIe generation per M.2 slot, dimensions, USB-C/Thunderbolt, IOMMU, ECC.
-- [ ] New guides: Proxmox 3-node cluster, HP Flex IO module compatibility, reading Lenovo MTM / HP product numbers, BIOS password issues, which power brick fits which model.
+- [x] Proxmox three-node cluster, Lenovo and HP product numbers, BIOS password, adapter, no-POST and first-week test guides.
+- [ ] HP Flex IO module compatibility guide.
 - [ ] Add "[model] vs N100" pages for the most-searched models.
 
 ### Features
 - [ ] Community power-reading submission form, with moderation. It must fill `PowerRecord` (config, method, date, source).
-- [ ] Connect the watchlist to alerts: "tell me when a saved model drops below X".
+- [x] Connect the watchlist to alerts: "tell me when a saved model drops below X".
 - [ ] Saved builds (a model plus chosen parts).
 - [ ] Embeddable comparison widget.
 
@@ -76,9 +80,9 @@ Tick items as you go (`- [x]`). Items are ordered by value within each section.
 
 ---
 
-## 3. Wait until eBay prices are live
-- [ ] "Best used mini PC under $X" pages. These need real prices, never estimates.
-- [ ] Show "Currently from $X" in finder cards and on comparison pages.
+## 3. eBay pricing follow-up
+- [x] "Best used mini PC under $X" pages. These need real prices, never estimates.
+- [x] Show "Currently from $X" in finder cards and on comparison pages.
 - [ ] Tune the listing filters (`NOT_A_UNIT` regex, outlier threshold) against real results.
 - [ ] Apply for eBay's Marketplace Insights API to get **sold** prices, which are better than asking prices.
 

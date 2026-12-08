@@ -6,4 +6,4 @@
 4. Check the production deployment status event in GitHub Actions. Notify IndexNow compares the published sitemap with the previous accepted snapshot and includes removed URLs. Its public key text file must resolve on the canonical host. The first successful run and any run after cache expiry submit the current sitemap. Record the response in the job log.
 5. Enable Vercel Speed Insights and filter field measurements by route and mobile device. Assess p75 LCP, INP and CLS after sufficient traffic. Record the time window and sample size. A Lighthouse navigation does not measure field INP.
 
-On the Dec 5 review, the public sitemap returned 113 URLs. The fetched production homepage omitted the verification meta tag. Only the property owner can confirm DNS verification or an earlier submission in Search Console.
+On Dec 8, 2026, both public hostnames resolved over HTTPS to https://tinylabfinder.online/. The production sitemap returned 113 URLs, and the production homepage omitted the verification meta tag. Check the property in Search Console for DNS verification and sitemap submission status.

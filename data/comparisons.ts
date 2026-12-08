@@ -11,6 +11,8 @@ import { COMPARISON_VERDICTS } from "./comparison-verdicts";
 // Random combinations (e.g. a 2016 box vs a 2022 one from another brand) are never made.
 export interface Comparison { slug: string; a: string; b: string; title: string; question: string; verdict?: string; kind: "curated" | "successor" | "tier" | "cross-brand" }
 
+export const COMPARISONS_UPDATED = "2026-12-08";
+
 const short = (slug: string) => slug.replace(/^(lenovo-thinkcentre|dell-optiplex|hp)-/, "");
 export const pairSlug = (a: string, b: string) => `${short(a)}-vs-${short(b)}`;
 

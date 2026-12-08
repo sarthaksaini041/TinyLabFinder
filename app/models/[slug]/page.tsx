@@ -45,6 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isOptiPlex3080Micro = m.slug === "dell-optiplex-3080-micro";
   const isM75qGen2 = m.slug === "lenovo-thinkcentre-m75q-gen-2";
   const isM90qGen1 = m.slug === "lenovo-thinkcentre-m90q-gen-1";
+  const memoryLimit = m.confidence === "high" ? "official max RAM" : "listed max RAM (verify)";
   const title = isOptiPlex3080Micro
     ? "Dell OptiPlex 3080 Micro Specs & RAM / SSD Upgrades"
     : isM75qGen2 ? "Lenovo ThinkCentre M75q Gen 2 Tiny: RAM & SSD Upgrades"
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : isM75qGen2 ? "Check the M75q Gen 2 Tiny’s 64 GB DDR4 ceiling, single M.2 NVMe slot, Lenovo-listed 2242 and 2280 SSDs, and optional 2.5-inch drive."
     : isM90qGen1 ? "Check the M90q Gen 1 Tiny’s two M.2 NVMe SSD slots, 64 GB DDR4 ceiling, and PCIe riser trade-off before buying one used."
     : m.ram.capacityDisagreement ? `Check ${m.name} SSD sizes, 2.5-inch drive options and HP’s conflicting ${m.ram.maxOfficialGB} GB and ${m.ram.capacityDisagreement.otherGB} GB RAM specifications before buying used.`
-    : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
+    : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB ${memoryLimit}, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
   return {
     title,
     description,
@@ -80,20 +81,25 @@ export default async function ModelPage({ params }: Props) {
   const offers = aggregateOffer(currentPrice);
   const amended = m.pageUpdated && m.pageUpdated > EDITORIAL_UPDATED ? m.pageUpdated : EDITORIAL_UPDATED;
   const families = m.cpuList.map((c) => c.igpuFamily);
+  const modelUrl = absoluteUrl(`/models/${m.slug}`);
+  const productId = `${modelUrl}#product`;
   const ld = [
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
       name: `${m.name} specifications`,
-      url: absoluteUrl(`/models/${m.slug}`),
+      url: modelUrl,
       dateModified: amended,
-      about: { "@type": "Thing", name: m.name, manufacturer: { "@type": "Organization", name: m.brand } },
+      mainEntity: { "@id": productId },
     },
     {
       "@context": "https://schema.org",
       "@type": "Product",
+      "@id": productId,
+      url: modelUrl,
       name: m.name,
       brand: { "@type": "Brand", name: m.brand },
+      manufacturer: { "@type": "Organization", name: m.brand },
       model: m.shortName,
       category: "Mini PC / small form factor desktop",
       description: m.ram.capacityDisagreement ? `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe. HP sources disagree on maximum RAM.` : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe, ${m.storage.sata25}× 2.5" SATA, up to ${m.ram.maxOfficialGB} GB ${m.ram.type}${m.confidence === "check" ? " listed; verify capacity" : " (official)"}.`,

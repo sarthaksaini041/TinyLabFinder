@@ -8,3 +8,12 @@
   z-index: 2;
   background: var(--card);
 }
+
+.stickyTable thead th:first-child {
+  z-index: 3;
+}
+
+.stickyTable :global(.compare-row-lead) {
+  display: block;
+  margin-block-start: var(--space-1);
+}

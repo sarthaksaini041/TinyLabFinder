@@ -6,10 +6,10 @@ import { Breadcrumbs } from "../../../components/Breadcrumbs";
 import { EditorialCredit } from "../../../components/EditorialCredit";
 import { ListingLinks } from "../../../components/ListingLinks";
 import { ModelPhoto } from "../../../components/ModelPhoto";
-import { ModelTable } from "../../../components/ModelTable";
+import { ModelTable, type Col } from "../../../components/ModelTable";
 import { PcieShortlist } from "../../../components/PcieShortlist";
 import { GUIDES } from "../../../data/guides";
-import { BUDGET_USE_CASES, EDITORIAL_UPDATED, MIN_MATCHES, PUBLISHED_USE_CASES, budgetIndexable, budgetMatches, getUseCase, matches, scoreModel } from "../../../data/usecases";
+import { BUDGET_USE_CASES, BUYING_GUIDES_UPDATED, MIN_MATCHES, PUBLISHED_USE_CASES, budgetIndexable, budgetMatches, getUseCase, matches, scoreModel } from "../../../data/usecases";
 import { USE_CASE_EDITORIAL } from "../../../data/usecase-editorial";
 import { isAffiliate } from "../../../lib/listings";
 import { itemListLd, serializeJsonLd } from "../../../lib/editorial-seo";
@@ -18,7 +18,21 @@ import { getAllMarket } from "../../../lib/prices/server";
 import styles from "./picks.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
-const editionTitle = (title: string) => `${title} (${EDITORIAL_UPDATED.slice(0, 4)})`;
+const editionTitle = (title: string) => `${title} (${BUYING_GUIDES_UPDATED.slice(0, 4)})`;
+const WORKLOAD_COLUMNS: Record<string, Col[]> = {
+  "mini-pcs-with-two-nvme-slots": ["drives", "ram", "threads"],
+  "mini-pcs-with-pcie-slot": ["pcie", "network", "drives", "threads"],
+  "mini-pcs-that-support-10gbe": ["network", "pcie", "drives", "threads", "ram"],
+  "mini-pcs-with-faster-than-gigabit-networking": ["network", "pcie", "drives"],
+  "mini-pcs-that-support-64gb-ram": ["ram", "ramType", "drives", "threads", "vpro"],
+  "mini-pcs-with-av1-decode": ["media", "drives", "threads"],
+  "best-mini-pc-for-plex-4k": ["media", "drives", "threads"],
+  "best-mini-pc-for-proxmox": ["threads", "ram", "drives", "pcie", "vpro"],
+  "mini-pcs-for-opnsense-router": ["network", "pcie", "threads"],
+  "best-budget-mini-pc-home-server": ["gen", "media", "drives", "threads"],
+  "mini-pcs-with-intel-vpro-amt": ["vpro", "threads", "drives", "ram"],
+  "low-power-mini-pc-home-server": ["idle", "drives"],
+};
 export const dynamicParams = false;
 // Eligibility and visible prices expire at the observation boundary. The stored sample refreshes daily.
 export const dynamic = "force-dynamic";
@@ -53,6 +67,7 @@ export default async function UseCasePage({ params }: Props) {
   if (!page) notFound();
   const market = await getAllMarket("EBAY_US");
   const list = budget ? budgetMatches(budget.cap, market.prices) : useCase ? matches(useCase) : [];
+  const tableColumns = WORKLOAD_COLUMNS[slug] ?? ["threads", "drives", "media"];
   const picks = list.slice(0, MIN_MATCHES);
   const editorial = budget?.editorial ?? USE_CASE_EDITORIAL[slug];
   const why = useCase?.why ?? ((m: ModelView) => `The current median asking price qualifies for this budget. ${m.hevc10 ? "A listed CPU option has 10-bit HEVC hardware decoding." : "Check the installed CPU against your workload."}`);
@@ -72,7 +87,7 @@ export default async function UseCasePage({ params }: Props) {
       <header className="collection-header">
         <h1>{title}</h1>
         <p className="lede">{picks[0] && <><strong>{picks[0].shortName} is our top pick.</strong> </>}{page.context}</p>
-        <EditorialCredit updated={EDITORIAL_UPDATED} />
+        <EditorialCredit updated={BUYING_GUIDES_UPDATED} />
       </header>
       <article>
         <h2 id="picks">Top picks</h2>
@@ -115,13 +130,10 @@ export default async function UseCasePage({ params }: Props) {
 
         {list.length > 0 && <>
           <h2 id="matching-models">Ranked comparison</h2>
-          <ModelTable models={list} cols={["threads", "ram", "drives", "pcie", "network", "media", "price", "why"]} price={(m) => {
+          <ModelTable models={list} cols={[...tableColumns, "price", "why"]} price={(m) => {
             const sample = market.prices[m.slug];
             return isFreshUsPrice(sample) ? <>About {usMoney(sample.median)} median<br /><time dateTime={sample.at}>{marketDate(sample.at)}</time></> : "Awaiting a fresh US sample";
-          }} why={(m) => <>
-            {why(m)} · {Math.round(scoreModel(m, editorial.criteria))}/100
-            {slug === "low-power-mini-pc-home-server" && <> · <a href={measuredIdle(m, 15)?.source.url}>Original test</a></>}
-          </>} caption={page.title} />
+          }} why={(m) => <>{why(m)} · {Math.round(scoreModel(m, editorial.criteria))}/100</>} caption={page.title} />
         </>}
         <h2 id="criteria">How the picks are ranked</h2>
         <p className="prose">We screen for the requirements above, then rank qualifying models by their weighted score. Scores describe listed configurations. Affiliate commissions never change the ranking. Check the installed CPU, RAM and drives before buying.</p>

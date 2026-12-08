@@ -5,25 +5,27 @@ A finder and comparison site for **used business mini PCs**: Lenovo ThinkCentre 
 Why this idea, with sources: [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## What it does
-- **Finder** (`/`): filter by brand, 2+ NVMe slots, PCIe expansion, second-NIC option, 64 GB RAM, 4K HEVC / AV1 decode, and CPU vendor. Sort by age, threads or drive bays. Filters live in the URL, so results are shareable.
-- **Model pages** (`/models/[slug]`): spec sheet, owner notes, a transcoding table per CPU option, a buying checklist, eBay search links (US/UK/DE), similar models, and a confidence badge.
-- **Compare** (`/compare?m=a,b,c`): up to 3 models, with differing rows highlighted. Six curated head-to-heads at `/compare/[pair]` cover pairs people actually ask about on Reddit.
+- **Finder** (`/`): choose a workload, filter by live prices or specs and sort by price, value, age, threads or drive bays. Filters live in the URL for sharing.
+- **Model pages** (`/models/[slug]`): specs, confidence and source notes, recent eBay asking prices, buying checks, related comparisons and links to parts compatibility.
+- **Compare** (`/compare?m=a,b,c`): share up to three models and see their biggest differences. Published head-to-heads at `/compare/[pair]` add decision guidance.
+- **Buying guides** (`/best`): ranked workload recommendations and US budget pages. Budget pages require at least three qualifying models with fresh US median prices to be indexed.
 - **Brand catalogs** (`/brands/[brand]`): manufacturer-specific specs, upgrade trade-offs and buying checks.
 - **Guides** (`/guides`): used hardware buying, home server workloads and upgrades.
-- **Accounts** (`/signup`, `/verify`, `/login`, `/forgot`, `/account`): name + email + password, confirmed with a 6-digit emailed code. Only price alerts need an account; everything else is open.
-- **Price alerts** (`/alerts`): logged-in users get an email when a fixed-price eBay listing is at or under their price; manage alerts on `/account`; one-click unsubscribe in every email.
+- **Accounts** (`/signup`, `/verify`, `/login`, `/forgot`, `/account`): name, email and password, confirmed with a 6-digit emailed code. Sign in to sync your saved models and manage your account alerts.
+- **Price alerts** (`/alerts`): confirm your email to start a guest alert. The daily check looks for fixed-price eBay listings at or below your target.
+- **Weekly digest** (`/digest`): opt in for recent asking-price drops with links to model pages.
 
 ## Data policy (read before editing `data/models.ts`)
 - `confidence: "high"` requires an official source in `sources` (Lenovo PSREF/manual, Dell spec guide, HP service guide); a test enforces this. `"check"` shows a "Verify specs" badge.
 - `idleW` stays `null` until someone actually measures it; a test enforces this. Never estimate it.
 - Unofficial facts (for example "64 GB works") go in `notes`, never in the official fields.
 - Transcoding facts live once per iGPU family in `lib/media.ts`.
-- **Status:** 16 of 23 models are verified against official documents. The 7 still marked `check` are listed in docs/RESEARCH.md; verify them before launch.
+- **Status:** See `data/models.ts` for current verification status and the sources attached to each model.
 
 ## Tech stack
 - **Next.js 16** (App Router) with React 19 and TypeScript.
-  - Pages are statically generated.
-  - API routes are only used for alerts.
+  - Content pages use static generation and revalidation where applicable. Routes with a live eligibility decision read the current price snapshot.
+  - API routes handle prices, alerts, subscriptions, accounts and scheduled jobs.
 - **Postgres** stores accounts, sessions and alerts (Supabase in production). The schema lives in `lib/schema.ts` and is applied automatically (idempotent) on first use.
 - **Auth** is built in (`lib/auth/`), no third-party auth service:
   - Passwords: scrypt (N=2^14, r=8, p=1) with per-user salt.
@@ -34,7 +36,7 @@ Why this idea, with sources: [docs/RESEARCH.md](docs/RESEARCH.md).
   - No account discovery through "forgot password" or code resends.
 - **eBay Browse API** supplies active listings.
 - **Resend** sends email (plain HTTP, no SDK).
-- **Scheduled price check:** a Vercel Cron job (or any external scheduler) calls `/api/cron/check-prices`.
+- **Scheduled jobs:** sync eBay snapshots daily, check alert thresholds daily and send the opt-in digest weekly.
 - **Hosting:** fits Vercel's free or low tiers. It's also a standard `next start` app, so any Node host works.
 
 ```
@@ -71,11 +73,11 @@ See `.env.example`.
    - The table has RLS on with no policies, so Supabase's public REST API can't read it. Only the server, using the database password, can.
 4. **eBay:** create a production keyset at developer.ebay.com, then set `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`.
 5. **Email:** verify your domain in Resend, then set `RESEND_API_KEY` and `EMAIL_FROM`.
-6. **Cron:** set `CRON_SECRET` to a long random string. `vercel.json` runs the check once a day at 06:17 UTC (the most often Vercel's free Hobby plan allows; on Pro you can shorten it to every 6 hours), and Vercel sends the secret as a Bearer token.
+6. **Cron:** set `CRON_SECRET` to a long random string. Vercel sends it as a Bearer token. See `vercel.json` for the snapshot, alert and digest schedules.
 7. **Domain:** in Vercel's Domains settings, add the domain and create the DNS records it shows you.
 8. **Search Console:** verify the domain property with a DNS record, or add `GOOGLE_SITE_VERIFICATION` in Vercel using the `content` value of the verification tag for the `https://tinylabfinder.online/` URL-prefix property and redeploy. Submit `https://tinylabfinder.online/sitemap.xml` in Sitemaps. Use URL Inspection to check the selected canonical and request a crawl of individual new pages.
 
-On any other host, run `npm run build && npm start` and call `/api/cron/check-prices` with the header `Authorization: Bearer $CRON_SECRET` on a schedule.
+On any other host, run `npm run build && npm start` and schedule the endpoints in `vercel.json` with the header `Authorization: Bearer $CRON_SECRET`.
 
 ## Analytics
 Analytics are cookieless (no consent banner needed for them).

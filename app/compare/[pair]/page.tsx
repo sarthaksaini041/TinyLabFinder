@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../components/Breadcrumbs";
 import { CompareTable, differences } from "../../../components/CompareTable";
-import { COMPARISONS, comparisonsFor } from "../../../data/comparisons";
-import { EDITORIAL_UPDATED, useCasesFor } from "../../../data/usecases";
+import { COMPARISONS, COMPARISONS_UPDATED, comparisonsFor } from "../../../data/comparisons";
+import { useCasesFor } from "../../../data/usecases";
 import { ShareLinks } from "../../../components/ShareLinks";
 import { ComparisonListingLinks, ComparisonMarketplace } from "../../../components/ComparisonMarketplace";
 import { EditorialCredit } from "../../../components/EditorialCredit";
@@ -59,6 +59,10 @@ export default async function PairPage({ params }: Props) {
   const specModels = [a, b];
   const { prices } = await getAllMarket("EBAY_US");
   const delta = comparisonPriceDelta(prices[a.slug], prices[b.slug]);
+  const usMedians = Object.fromEntries(specModels.flatMap(({ slug }) => {
+    const sample = prices[slug];
+    return isFreshUsPrice(sample) ? [[slug, { median: sample.median, at: sample.at }]] : [];
+  }));
   const winners = workloadWinners(a, b);
   const winner = winners[0].winner;
   const verdict = c.verdict ?? (winner
@@ -70,7 +74,7 @@ export default async function PairPage({ params }: Props) {
       <Breadcrumbs items={[{ name: "Compare", href: "/compare" }, { name: c.title, href: `/compare/${c.slug}` }]} />
       <h1>{c.title}</h1>
       <p className="lede">{c.question}</p>
-      <EditorialCredit updated={EDITORIAL_UPDATED} />
+      <EditorialCredit updated={COMPARISONS_UPDATED} />
       <section className="panel" aria-labelledby="verdict">
         <h2 id="verdict" style={{ marginTop: 0 }}>Verdict</h2>
         <p>{verdict}</p>
@@ -100,7 +104,8 @@ export default async function PairPage({ params }: Props) {
         </ul>
       ) : <ul className="prose">{differences(a, b).map((t) => <li key={t}>{t}</li>)}</ul>}
       <h2>Full spec comparison</h2>
-      <div className={styles.stickyTable}><CompareTable models={specModels} /></div>
+      <p className="small muted">Row leaders mark a lower median asking price or a documented advantage in capacity or codec support.</p>
+      <div className={styles.stickyTable}><CompareTable models={specModels} usMedians={usMedians} /></div>
       {(a.confidence === "check" || b.confidence === "check") && (
         <p className="notice small">At least one of these models has specs we have not fully verified against the official manual. Confirm slot counts for the exact machine type before buying.</p>
       )}

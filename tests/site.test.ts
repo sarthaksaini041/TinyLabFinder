@@ -4,6 +4,7 @@ import { BRAND_COLLECTIONS } from "../data/brands";
 import { COMPARISONS } from "../data/comparisons";
 import { GUIDES } from "../data/guides";
 import { MODELS } from "../data/models";
+import { renamedPaths } from "../data/redirects";
 import { BUDGET_USE_CASES, MIN_MATCHES, PUBLISHED_USE_CASES, USE_CASES, matches } from "../data/usecases";
 import { GET as getSitemap, dynamic as sitemapDynamic } from "../app/sitemap.xml/route";
 import { sitemapEntries as sitemap } from "../lib/sitemap-entries";
@@ -20,6 +21,7 @@ import { syncPrices } from "../lib/prices/sync";
 import type { PriceProvider } from "../lib/prices/types";
 import { DEFAULT_ANSWERS, recommend } from "../lib/quiz";
 import { absoluteUrl } from "../lib/site";
+import nextConfig from "../next.config";
 
 const withEnv = async (env: Record<string, string | undefined>, fn: () => unknown | Promise<unknown>) => {
   const saved: Record<string, string | undefined> = {};
@@ -97,6 +99,14 @@ test("sitemap lists every public page once", async () => {
     const { pathname, search, hash } = new URL(url);
     return search || hash || /^(?:\/(account|login|signup|verify|forgot|api)\b|\/alerts\/unsubscribe\b)/.test(pathname);
   }), "sitemap must contain only canonical public URLs");
+  const redirects = await nextConfig.redirects?.();
+  const retired = new Set(renamedPaths.map(({ source }) => source));
+  assert.equal(retired.size, renamedPaths.length, "duplicate retired paths");
+  for (const { source, destination } of renamedPaths) {
+    assert.ok(!uniqueUrls.has(absoluteUrl(source)), `retired sitemap URL: ${source}`);
+    assert.ok(uniqueUrls.has(absoluteUrl(destination)), `missing replacement URL: ${destination}`);
+    assert.ok(redirects?.some((rule) => rule.source === source && rule.destination === destination && rule.statusCode === 301), source);
+  }
 });
 
 test("public sitemap serves XML with a revalidating cache policy and fresh eligibility", async () => {

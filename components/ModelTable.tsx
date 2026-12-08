@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { genRange, networkingLabel, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "../lib/catalog";
+import { genRange, measuredIdle, networkingLabel, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "../lib/catalog";
 
-export type Col = "threads" | "media" | "price" | "gen" | "ram" | "ramType" | "nvme" | "drives" | "pcie" | "network" | "vpro" | "released" | "why";
+export type Col = "threads" | "media" | "price" | "gen" | "ram" | "ramType" | "nvme" | "drives" | "pcie" | "network" | "vpro" | "released" | "idle" | "why";
 
 const HEAD: Record<Col, string> = {
-  threads: "Max listed threads", media: "Video decoding", price: "US asking price", gen: "CPU generations", ram: "Max RAM (official)", ramType: "Memory", nvme: "M.2 NVMe", drives: "Drives (NVMe + 2.5\")",
-  pcie: "PCIe", network: "Faster networking", vpro: "vPro", released: "Year", why: "Why it matches",
+  threads: "Max listed threads", media: "Video decoding", price: "US asking price", gen: "CPU generations", ram: "Max RAM", ramType: "Memory", nvme: "M.2 NVMe", drives: "Drives (NVMe + 2.5\")",
+  pcie: "PCIe", network: "Internal networking options", vpro: "vPro", released: "Year", idle: "Measured idle", why: "Why it matches",
 };
 
 function cell(m: ModelView, c: Col, why?: (m: ModelView) => ReactNode): ReactNode {
@@ -14,14 +14,20 @@ function cell(m: ModelView, c: Col, why?: (m: ModelView) => ReactNode): ReactNod
     case "threads": return m.maxThreads;
     case "media": return m.av1 ? "HEVC and AV1" : m.hevc10 ? "10-bit HEVC" : "Check the source codec";
     case "gen": return genRange(m);
-    case "ram": return m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (sources differ)` : `${m.ram.maxOfficialGB} GB`;
+    case "ram": return m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (sources differ)`
+      : `${m.ram.maxOfficialGB} GB (${m.confidence === "high" ? "official" : "verify"})`;
     case "ramType": return `${m.ram.slots}× ${m.ram.type}${m.ram.speedByCpu ? " (speed varies by CPU)" : `-${m.ram.speedMTs}`}`;
     case "nvme": return String(m.storage.m2Nvme);
     case "drives": return `${m.storage.m2Nvme} + ${m.storage.sata25}`;
     case "pcie": return pcieLabel(m.pcieSlot);
-    case "network": return (m.lanUpgrades ?? []).length || onlyGraphicsExpansionDocumented(m) ? networkingLabel(m) : "1 GbE (USB for more)";
-    case "vpro": return m.vpro === "some-skus" ? "Some CPUs" : "No";
+    case "network": return (m.lanUpgrades ?? []).length || onlyGraphicsExpansionDocumented(m) ? networkingLabel(m)
+      : m.extraNicOption ?? "No extra internal port documented";
+    case "vpro": return m.vpro === "some-skus" ? "Select configurations" : m.vpro === "no" ? "No" : "Unverified";
     case "released": return String(m.released);
+    case "idle": {
+      const reading = measuredIdle(m, 15);
+      return reading ? <a href={reading.source.url}>{reading.label}</a> : "No qualifying measurement";
+    }
     case "why": return why ? why(m) : "";
   }
 }

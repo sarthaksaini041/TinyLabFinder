@@ -34,6 +34,25 @@ try {
     await remove.last().click();
     assert.equal(new URL(page.url()).searchParams.get("m").split(",").length, 2);
     console.log(`Passed budget, chips, tray and three-model comparison at ${width}px`);
+
+    await page.goto(base + "/compare/3080-micro-vs-7080-micro", { waitUntil: "domcontentloaded" });
+    const specRow = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "M.2 NVMe slots" }) });
+    const cells = specRow.getByRole("cell");
+    assert.equal(await cells.count(), 2);
+    assert.match(await cells.nth(0).innerText(), /^1$/);
+    assert.match(await cells.nth(1).innerText(), /^2\s+Leads this row$/);
+    const medianRow = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "eBay US median" }) });
+    const [a, b] = ["dell-optiplex-3080-micro", "dell-optiplex-7080-micro"].map((slug) => prices[slug]);
+    if (a && b && a.median !== b.median) {
+      assert.match(await medianRow.getByRole("cell").nth(a.median < b.median ? 0 : 1).innerText(), /Leads this row$/);
+    }
+    const sticky = await page.getByRole("columnheader", { name: "OptiPlex 7080 Micro" }).evaluate((header) => {
+      const tableScroll = header.closest(".table-scroll");
+      tableScroll.scrollTop = 100;
+      return tableScroll.scrollTop > 0 && Math.abs(header.getBoundingClientRect().top - tableScroll.getBoundingClientRect().top) < 3;
+    });
+    assert.equal(sticky, true, "Head-to-head model names stay at the top of the scrolling table");
+    console.log(`Passed head-to-head price and spec rows at ${width}px`);
     await page.close();
   }
 } finally {
