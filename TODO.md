@@ -61,7 +61,7 @@ US asking prices and the daily sync are live.
 - [ ] Add ENERGY STAR idle-state power figures where the configuration matches (`data/power.ts`, kind `manufacturer`).
 - [ ] Add more spec fields: PCIe generation per M.2 slot, dimensions, USB-C/Thunderbolt, IOMMU, ECC.
 - [x] Proxmox three-node cluster, Lenovo and HP product numbers, BIOS password, adapter, no-POST and first-week test guides.
-- [ ] HP Flex IO module compatibility guide.
+- [x] HP Flex IO module compatibility guide.
 - [ ] Add "[model] vs N100" pages for the most-searched models.
 
 ### Features

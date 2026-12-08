@@ -5,6 +5,47 @@ const published = "2026-11-23";
 
 export const HARDWARE_PLANNING_GUIDES: Guide[] = [
   {
+    slug: "hp-flex-io-mini-compatibility",
+    category: "upgrades",
+    title: "HP Flex IO compatibility for used Desktop Minis",
+    description: "Match HP Flex IO ports to the Desktop Mini’s product number. Check ProDesk 600 G6 module part numbers and the Elite Mini 800 G9 factory Ethernet option.",
+    published: "2026-12-08",
+    updated: "2026-12-08",
+    models: (model) => model.slug === "hp-prodesk-600-g6-mini" || model.slug === "hp-elite-mini-800-g9",
+    body: () => (
+      <>
+        <p>Buy a Flex IO module only after matching its part number, the Desktop Mini model and the position HP lists for it. An opening or blank cover on the back does not tell you which module works there.</p>
+        <h2>Check the exact model and port position</h2>
+        <p>Start with the label on the chassis and <Link href="/guides/used-mini-pc-model-numbers">read the HP product number</Link>. HP groups Desktop Mini, Small Form Factor and tower configurations in some QuickSpecs. Use the Desktop Mini row and rear-panel drawing for the exact machine.</p>
+        <div className="table-scroll" role="region" aria-label="HP Flex IO options by Desktop Mini model" tabIndex={0}>
+          <table className="grid-table">
+            <caption>Selected options documented by HP</caption>
+            <thead><tr><th scope="col">Desktop Mini</th><th scope="col">What HP documents</th><th scope="col">What to ask the seller</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row"><Link href="/models/hp-prodesk-600-g6-mini">ProDesk 600 G6</Link></th>
+                <td>The aftermarket table lists DisplayPort Flex IO v2 (13L54AA) and HDMI Flex IO v2 (13L55AA) for Desktop Mini. The rear diagram lists separate choices for the first and second positions.</td>
+                <td>Ask for a rear photo and the module label. The documented rear port choices for this model do not list a second Ethernet module.</td>
+              </tr>
+              <tr>
+                <th scope="row"><Link href="/models/hp-elite-mini-800-g9">Elite Mini 800 G9</Link></th>
+                <td>HP lists an Intel I226-V 2.5GbE Flex IO port as a factory option.</td>
+                <td>For a second port, choose a listing where the seller can show the option fitted and both Ethernet interfaces detected.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h2>Check the port before the return window closes</h2>
+        <p>Compare the fitted module with the listing and test it with the display or network you intend to use. For Ethernet, confirm the operating system sees both interfaces and check the negotiated speed with your switch. See the <Link href="/guides/1gbe-vs-2-5gbe-vs-10gbe-home-server">guide to checking Ethernet link speed</Link> and <Link href="/best/mini-pcs-for-opnsense-router">compare minis with documented or recorded second-port options</Link> if the required module is missing.</p>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://h30434.www3.hp.com/psg/attachments/psg/Business-PC-Workstation-POS/39001/1/c06640111.pdf">HP ProDesk 600 G6 QuickSpecs, Desktop Mini rear panel and aftermarket I/O table</a></li>
+          <li><a href="https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf">HP Elite Series 800 G9 QuickSpecs, Desktop Mini networking</a></li>
+        </ul>
+      </>
+    ),
+  },
+  {
     slug: "used-mini-pc-for-frigate",
     category: "workloads",
     title: "Choosing a used mini PC for Frigate and Home Assistant",
