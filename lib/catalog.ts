@@ -1,5 +1,5 @@
 import { CPUS, type Cpu, type IgpuFamily } from "../data/cpus";
-import { MODELS, type Model } from "../data/models";
+import { HP_705_G4_MINI, MODELS, type Model } from "../data/models";
 import { MEDIA, transcodeVerdict, type TranscodeVerdict } from "./media";
 
 export interface ModelView extends Model {
@@ -71,6 +71,7 @@ export function nvmeStorageLabel({ m2Nvme, m2FormFactors, m2Layout }: Model["sto
 }
 
 export function genRange(v: ModelView): string {
+  if (v.slug === HP_705_G4_MINI) return "AMD PRO A-series or Ryzen PRO 2000";
   const gens = [...new Set(v.cpuList.map((c) => c.generation))];
   return gens.join(" / ");
 }

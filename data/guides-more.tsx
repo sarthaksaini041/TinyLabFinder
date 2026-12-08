@@ -37,6 +37,7 @@ export const NEW_GUIDES: Guide[] = [
         <h2>Official maximum by model</h2>
         <ModelTable models={byGen} cols={["released", "gen", "ramType", "ram"]} caption="Official RAM limits" />
         <p className="small muted">&quot;(verify)&quot; means we could not confirm every figure against an official document; check the machine type in a listing.</p>
+        <p>For the <Link href="/models/hp-elitedesk-705-g4-mini">HP EliteDesk 705 G4 Mini</Link>, HP lists 32 GB maximum. The CPU determines the documented speed: up to 2400 MT/s with AMD PRO A-series or 2666 MT/s with Ryzen.</p>
         <h2>What about 64 GB in a 32 GB-rated model?</h2>
         <p>
           Owner reports of 64 GB working are common for the Lenovo M720q/M920q and HP EliteDesk 800 G4/G5, and the model pages
@@ -250,6 +251,7 @@ export const NEW_GUIDES: Guide[] = [
           <li>Speed: check the model and processor limits before buying. A compatible module may run below its advertised speed.</li>
           <li>Keep the old modules if you run a cluster: they can go into another node.</li>
         </ol>
+        <p>Check the processor before buying RAM for an <Link href="/models/hp-elitedesk-705-g4-mini">HP EliteDesk 705 G4 Mini</Link>. HP lists up to 2400 MT/s with AMD PRO A-series or 2666 MT/s with Ryzen; both use DDR4 SODIMMs.</p>
       </>
     ),
   },

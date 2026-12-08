@@ -10,6 +10,7 @@ import { mediaCheckHref } from "../../../lib/media-deeplink";
 import { MEDIA, VERDICT_TEXT } from "../../../lib/media";
 import { SITE, absoluteUrl } from "../../../lib/site";
 import { BRAND_COLLECTIONS } from "../../../data/brands";
+import { HP_705_G4_MINI } from "../../../data/models";
 import { comparisonsFor } from "../../../data/comparisons";
 import { GUIDES } from "../../../data/guides";
 import { useCasesFor } from "../../../data/usecases";
@@ -39,15 +40,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isOptiPlex3080Micro = m.slug === "dell-optiplex-3080-micro";
   const isM75qGen2 = m.slug === "lenovo-thinkcentre-m75q-gen-2";
   const isM90qGen1 = m.slug === "lenovo-thinkcentre-m90q-gen-1";
+  const isHp705G4 = m.slug === HP_705_G4_MINI;
   const title = isOptiPlex3080Micro
     ? "Dell OptiPlex 3080 Micro Specs & RAM / SSD Upgrades"
     : isM75qGen2 ? "Lenovo ThinkCentre M75q Gen 2 Tiny: RAM & SSD Upgrades"
     : isM90qGen1 ? "Lenovo ThinkCentre M90q Gen 1 Tiny: Dual NVMe & PCIe Riser"
+    : isHp705G4 ? "HP EliteDesk 705 G4 Mini: RAM, Storage and Used Buying Guide"
     : `${m.shortName} specs, used price & upgrades: RAM, NVMe, PCIe`;
   const description = isOptiPlex3080Micro
     ? "Check Dell OptiPlex 3080 Micro CPU options, DDR4 RAM upgrades, M.2 NVMe storage and the 2.5-inch bay. See what to check before buying one used."
     : isM75qGen2 ? "Check the M75q Gen 2 Tiny’s Ryzen PRO 4000 and 5000 options, 64 GB DDR4 ceiling, and Lenovo-listed 2242 and 2280 SSD sizes for its single M.2 slot."
     : isM90qGen1 ? "Check the M90q Gen 1 Tiny’s two M.2 NVMe SSD slots, 64 GB DDR4 ceiling, and PCIe riser trade-off before buying one used."
+    : isHp705G4 ? "Check the HP 705 G4 Mini’s AMD processor options, 32 GB DDR4 limit, SSD and SATA cage, and which adapter the exact configuration needs."
     : m.ram.capacityDisagreement ? `Check ${m.name} SSD sizes, 2.5-inch drive options and HP’s conflicting ${m.ram.maxOfficialGB} GB and ${m.ram.capacityDisagreement.otherGB} GB RAM specifications before buying used.`
     : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
   return {
@@ -69,6 +73,7 @@ export default async function ModelPage({ params }: Props) {
   const faqs = modelFaqs(m);
   const guides = GUIDES.filter((g) => g.models?.(m));
   const power = m.power ?? [];
+  const isHp705G4 = m.slug === HP_705_G4_MINI;
   const { price, image } = await getModelMarket(m.slug);
   const money = (v: number, c: string) => new Intl.NumberFormat("en-US", { style: "currency", currency: c, maximumFractionDigits: 0 }).format(v);
   const families = m.cpuList.map((c) => c.igpuFamily);
@@ -87,7 +92,7 @@ export default async function ModelPage({ params }: Props) {
       name: m.name,
       brand: { "@type": "Brand", name: m.brand },
       category: "Mini PC / small form factor desktop",
-      description: m.ram.capacityDisagreement ? `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe. HP sources disagree on maximum RAM.` : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe, ${m.storage.sata25}× 2.5" SATA, up to ${m.ram.maxOfficialGB} GB ${m.ram.type} (official).`,
+      description: isHp705G4 ? `${m.name}: 1 M.2 NVMe slot; 2.5-inch SATA bay only on supported configurations; 32 GB official DDR4 maximum.` : m.ram.capacityDisagreement ? `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe. HP sources disagree on maximum RAM.` : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe, ${m.storage.sata25}× 2.5" SATA, up to ${m.ram.maxOfficialGB} GB ${m.ram.type} (official).`,
       ...(image ? { image: [image.imageUrl] } : {}),
       offers: { "@type": "AggregateOffer", priceCurrency: price.currency, lowPrice: price.min, offerCount: price.n, availability: "https://schema.org/InStock", itemCondition: "https://schema.org/UsedCondition" },
     }] : []),
@@ -110,11 +115,11 @@ export default async function ModelPage({ params }: Props) {
           <p className="lede">
             A {m.released} {m.family} {m.chipset ? `on the ${m.chipset} chipset ` : ""}with {m.storage.m2Nvme} M.2 NVMe{" "}
             {m.storage.m2Nvme === 1 ? "slot" : "slots"}, {m.storage.sata25} 2.5&quot; {m.storage.sataConfigNote ? "bay on supported configurations" : "bay"}{m.ram.capacityDisagreement ? ". HP’s published RAM limits disagree; check the exact unit." : ` and up to ${m.ram.maxOfficialGB} GB of RAM (official).`}{" "}
-            {m.internalNicNote ? "Dell lists optional Ethernet and graphics configurations; verify the exact used unit." : onlyGraphicsExpansionDocumented(m) ? "Dell documents a graphics-card option; other PCIe cards are not verified." : m.pcieSlot !== "none" ? "It can take a PCIe card, which is rare in this size." : m.extraNicOption ? "It has a vendor slot for a second network port." : "It has no internal expansion slot."}
+            {isHp705G4 ? "Some factory graphics configurations replace the SATA cage. Verify the exact used unit." : m.internalNicNote ? "Dell lists optional Ethernet and graphics configurations; verify the exact used unit." : onlyGraphicsExpansionDocumented(m) ? "Dell documents a graphics-card option; other PCIe cards are not verified." : m.pcieSlot !== "none" ? "It can take a PCIe card, which is rare in this size." : m.extraNicOption ? "It has a vendor slot for a second network port." : "It has no internal expansion slot."}
           </p>
           <p style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
             <SaveButton slug={m.slug} />
-            <span className="verdict"><span className={`dot dot--${m.verdict}`} aria-hidden="true" />{VERDICT_TEXT[m.verdict]}</span>
+            <span className="verdict"><span className={`dot dot--${m.verdict}`} aria-hidden="true" />{isHp705G4 ? "Media support depends on the exact CPU" : VERDICT_TEXT[m.verdict]}</span>
             {m.confidence === "high" ? (
               <span className="badge badge--high">Specs widely confirmed</span>
             ) : (
@@ -137,7 +142,7 @@ export default async function ModelPage({ params }: Props) {
             <p className="prose small muted" style={{ marginTop: 0 }}>
               Used {m.shortName} units on eBay US currently start at {money(price.min, price.currency)}, and the typical asking price is about{" "}
               {money(price.median, price.currency)} across {price.n} fixed-price listings. The spread mostly reflects the CPU fitted
-              ({m.cpuList.map((c) => c.name.replace("Core ", "")).join(", ")}), RAM and SSD included, and whether a power adapter is in the box.
+              {isHp705G4 ? "(check whether it is AMD PRO A-series or Ryzen)" : `(${m.cpuList.map((c) => c.name.replace("Core ", "")).join(", ")})`}, RAM and SSD included, and whether a power adapter is in the box.
             </p>
           )}
 
@@ -190,7 +195,7 @@ export default async function ModelPage({ params }: Props) {
           <BuildList m={m} />
 
           <h2>Plex and Jellyfin transcoding</h2>
-          <p className="prose">{MEDIA[m.bestIgpu].note} The table covers the graphics families in our CPU catalog, not every configuration sold. Check the exact CPU in a listing. {m.additionalCpuOptions?.length ? "We list some other processor options above but do not provide codec results for them here." : null}</p>
+          <p className="prose">{MEDIA[m.bestIgpu].note} {isHp705G4 ? "The table covers the Ryzen 5 PRO 2400GE only, not the AMD PRO A-series APUs or optional discrete Radeon RX 560. Check which CPU a listing actually has." : "The table covers the graphics families in our CPU catalog, not every configuration sold. Check the exact CPU in a listing."} {m.additionalCpuOptions?.length ? "We list some other processor options above but do not provide codec results for them here." : null}</p>
           <p><Link href={mediaCheckHref(m.slug)}>Check this model’s hardware decoding and H.264 output</Link></p>
           <MediaTable families={families} />
           <p className="small muted">
@@ -200,10 +205,10 @@ export default async function ModelPage({ params }: Props) {
 
           <h2 id="buying-checks">Before you buy one used</h2>
           <ul className="prose">
-            <li>Confirm the exact CPU model in the listing photos or System Information screenshot, not just &quot;Core i5&quot;.</li>
-            <li>Check that a power adapter of the right wattage is included{m.psuW ? ` (${m.psuW.map((w) => `${w} W`).join(" or ")})` : ""}. Many ex-office units ship without one.</li>
+            <li>{isHp705G4 ? "Confirm the full AMD processor model and HP product number from the seller." : <>Confirm the exact CPU model in the listing photos or System Information screenshot, not just &quot;Core i5&quot;.</>}</li>
+            {isHp705G4 ? <li>{m.adapterNote?.note}</li> : <li>Check that a power adapter of the right wattage is included{m.psuW ? ` (${m.psuW.map((w) => `${w} W`).join(" or ")})` : ""}. Many ex-office units ship without one.</li>}
             <li>Ask whether the BIOS is unlocked. Ex-corporate machines sometimes keep an admin password.</li>
-            {m.storage.sata25 > 0 && !m.storage.sataAssembly && <li>A 2.5&quot; drive needs the caddy and cable, which are often missing when a unit shipped with only an M.2 SSD.</li>}
+            {m.storage.sata25 > 0 && !m.storage.sataAssembly && <li>{isHp705G4 ? m.storage.sataConfigNote : <>A 2.5&quot; drive needs the caddy and cable, which are often missing when a unit shipped with only an M.2 SSD.</>}</li>}
             {m.pcieSlot !== "none" && <li>The PCIe riser is usually not included. Budget for it separately.</li>}
           </ul>
           <p><Link href="/guides/check-a-used-mini-pc-listing">Full listing checklist →</Link></p>

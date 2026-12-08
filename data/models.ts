@@ -11,6 +11,8 @@
 // - Unofficial-but-common facts (e.g. 64 GB working where 32 GB is official) go in `notes`,
 //   never in the official field.
 
+export const HP_705_G4_MINI = "hp-elitedesk-705-g4-mini";
+
 export type Brand = "Lenovo" | "Dell" | "HP";
 
 /**
@@ -458,16 +460,22 @@ export const MODELS: Model[] = [
     sources: [{ label: "HP Maintenance and Service Guide (800 G3 / 600 G3 Mini)", url: "https://h10032.www1.hp.com/ctg/Manual/c05381695.pdf" }],
   }),
   m({
-    slug: "hp-elitedesk-705-g4-mini",
+    slug: HP_705_G4_MINI,
     brand: "HP", family: "EliteDesk Mini", name: "HP EliteDesk 705 G4 Mini", shortName: "EliteDesk 705 G4 Mini",
-    released: 2018, chipset: null,
-    cpus: ["r5-2400ge"],
-    ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
-    storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
-    nic: "Realtek RTL8111EPH", extraNicOption: null, vpro: null, psuW: [65],
+    released: 2018, chipset: null, pageUpdated: "2026-12-08",
+    cpus: ["r5-2400ge"], // This is the only CPU of this model with a codec profile in this catalog.
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666, speedByCpu: "up to 2400 MT/s with AMD PRO A-series or 2666 MT/s with Ryzen" },
+    storage: { m2Nvme: 1, sata25: 1, sataConfigNote: "The factory discrete graphics assembly replaces the SATA drive and cage. Check the cage and HP connector cable on the exact unit before buying a SATA drive." },
+    pcieSlot: "none",
+    pcieNote: { note: "HP documents a factory discrete Radeon RX 560 assembly on select units, not a general-purpose PCIe upgrade slot.", sourceUrl: "https://h10032.www1.hp.com/ctg/Manual/c06112892.pdf#page=31" },
+    nic: "Realtek RTL8111EPH", extraNicOption: null, vpro: null, psuW: null,
+    adapterNote: { note: "HP lists 65 W, 90 W and 150 W options for the Desktop Mini. Match the exact product number and original adapter label; the processor's wattage alone is not enough.", sourceUrl: "https://h20195.www2.hp.com/v2/getpdf.aspx/c06040429.pdf?ver=6#page=76" },
     idleW: null, confidence: "high", searchAliases: ["705 g4 mini", "elitedesk 705"],
-    notes: ["AMD APU variant of the EliteDesk Mini line."],
-    sources: [{ label: "HP QuickSpecs (EliteDesk 705 G4)", url: "https://h20195.www2.hp.com/v2/getpdf.aspx/c06040429.pdf" }, { label: "HP Maintenance and Service Guide", url: "https://h10032.www1.hp.com/ctg/Manual/c06112892.pdf" }],
+    notes: ["HP lists AMD PRO A6-9500E and A10-9700E, and Ryzen PRO 2200GE, 2400GE, 2200G and 2400G configurations. These are examples, not a CPU swap list. Check the exact product number and processor in a listing."],
+    sources: [
+      { label: "HP QuickSpecs (Desktop Mini processor and memory tables)", url: "https://h20195.www2.hp.com/v2/getpdf.aspx/c06040429.pdf?ver=6#page=9" },
+      { label: "HP Maintenance and Service Guide (2.5-inch drive and graphics assembly)", url: "https://h10032.www1.hp.com/ctg/Manual/c06112892.pdf#page=29" },
+    ],
   }),
 
   // ---------------- HP, 11th/12th gen (added 2026-09) ----------------
