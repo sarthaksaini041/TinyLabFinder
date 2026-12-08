@@ -86,16 +86,6 @@ export default async function ModelPage({ params }: Props) {
       dateModified: m.pageUpdated ?? SITE.dataUpdated,
       about: { "@type": "Thing", name: m.name, manufacturer: { "@type": "Organization", name: m.brand } },
     },
-    ...(price ? [{
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: m.name,
-      brand: { "@type": "Brand", name: m.brand },
-      category: "Mini PC / small form factor desktop",
-      description: isHp705G4 ? `${m.name}: 1 M.2 NVMe slot; 2.5-inch SATA bay only on supported configurations; 32 GB official DDR4 maximum.` : m.ram.capacityDisagreement ? `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe. HP sources disagree on maximum RAM.` : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe, ${m.storage.sata25}× 2.5" SATA, up to ${m.ram.maxOfficialGB} GB ${m.ram.type} (official).`,
-      ...(image ? { image: [image.imageUrl] } : {}),
-      offers: { "@type": "AggregateOffer", priceCurrency: price.currency, lowPrice: price.min, offerCount: price.n, availability: "https://schema.org/InStock", itemCondition: "https://schema.org/UsedCondition" },
-    }] : []),
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
