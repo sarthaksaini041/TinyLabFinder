@@ -214,7 +214,7 @@ export function Finder({ items, initialPrices, initialImages, initialMarket, wor
         <div className="finder-quick" aria-label="Workload quick picks">
           {(Object.entries(WORKLOAD_LABELS) as [Workload, string][]).map(([value, label]) =>
             <button key={value} type="button" className="btn" aria-pressed={f.workload === value} onClick={() => update({ workload: f.workload === value ? "" : value }, "workload")}>{label}</button>)}
-          <Link href="/which-mini-pc" className="btn">Take the quiz</Link>
+          <Link href="/which-mini-pc" className="btn" prefetch={false}>Take the quiz</Link>
         </div>
         {f.workload && <p className="finder-workload-note small muted">{WORKLOAD_GUIDES[f.workload].explanation} <Link href={WORKLOAD_GUIDES[f.workload].href}>See criteria and buying tips</Link></p>}
         {chips.length > 0 && (

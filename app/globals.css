@@ -650,6 +650,12 @@ select option { background: var(--card); color: var(--ink); }
   padding: clamp(12px, 1.7vw, 18px);
 }
 .finder-cards .card:hover, .finder-cards .card:focus-within { border-color: var(--rule-strong); }
+@media (max-width: 599px) {
+  .finder-cards .card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 380px;
+  }
+}
 .finder-cards .card__top { display: block; }
 .finder-cards .card__title { font-size: clamp(1rem, 1.55vw, 1.25rem); line-height: 1.2; }
 .finder-cards .card__top .small { display: block; margin-top: 3px; }

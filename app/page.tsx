@@ -50,7 +50,7 @@ export default async function Home() {
           <p className="lede">Compare {CATALOG.length} Lenovo, Dell and HP mini PCs by memory, storage and the jobs they can handle.</p>
           <div className="btn-row">
             <a className="btn btn--primary" href="#finder">Find a mini PC <span aria-hidden="true">↓</span></a>
-            <Link className="btn" href="/which-mini-pc">Help me choose</Link>
+            <Link className="btn" href="/which-mini-pc" prefetch={false}>Help me choose</Link>
           </div>
         </div>
         <nav className="finder-hero__workloads" aria-labelledby="workload-heading">
@@ -58,7 +58,7 @@ export default async function Home() {
           <ul>
             {workloads.map((workload) => (
               <li key={workload.href}>
-                <Link href={workload.href}>
+                <Link href={workload.href} prefetch={false}>
                   <span><strong>{workload.title}</strong><small>{workload.description}</small></span>
                   <span aria-hidden="true">→</span>
                 </Link>
@@ -74,7 +74,7 @@ export default async function Home() {
           <nav aria-label="Mini PC brands">
             <ul className="chips">
               {BRAND_COLLECTIONS.map((collection) => (
-                <li key={collection.slug}><Link href={`/brands/${collection.slug}`}>{collection.brand} {collection.family}</Link></li>
+                <li key={collection.slug}><Link href={`/brands/${collection.slug}`} prefetch={false}>{collection.brand} {collection.family}</Link></li>
               ))}
             </ul>
           </nav>

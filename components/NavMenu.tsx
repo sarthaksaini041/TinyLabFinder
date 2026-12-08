@@ -50,7 +50,8 @@ export function NavMenu() {
     <div className="header-navigation">
       <nav className="nav header-primary" aria-label="Main">
         {MAIN.map(([href, label]) => (
-          <Link key={href} href={href === "/compare" ? compareHref : href} aria-current={isActive(path, href) ? "page" : undefined}>
+          <Link key={href} href={href === "/compare" ? compareHref : href} prefetch={path === "/" ? false : undefined}
+            aria-current={isActive(path, href) ? "page" : undefined}>
             {label}{href === "/compare" && list.length > 0 && <span className="nav-count" aria-label={`${list.length} selected`}>{list.length}</span>}
           </Link>
         ))}

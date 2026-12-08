@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { getImageProps, type ImageProps } from "next/image";
 
 /**
  * A real photo of the model from a representative eBay listing, or a neutral illustration
@@ -24,11 +24,17 @@ export function ModelPhoto({ name, image, listingUrl, priority = false, size = "
       </div>
     );
   }
-  const img = (
-    <Image src={image} sizes={size === "hero" ? "(max-width: 599px) 90vw, 360px" : "(min-width: 900px) 116px, 86px"}
-      fetchPriority={priority ? "high" : undefined} alt={`${name} (photo from an eBay listing)`}
-      loading={priority ? "eager" : "lazy"} width={500} height={375} referrerPolicy="no-referrer" />
-  );
+  const photo: ImageProps = {
+    src: image,
+    sizes: size === "hero" ? "(max-width: 599px) 90vw, 360px" : "(min-width: 900px) 116px, 86px",
+    fetchPriority: priority ? "high" : undefined,
+    alt: `${name} (photo from an eBay listing)`,
+    loading: priority ? "eager" : "lazy",
+    width: 500,
+    height: 375,
+    referrerPolicy: "no-referrer",
+  };
+  const img = size === "hero" ? <Image {...photo} /> : <img {...getImageProps(photo).props} />;
   return (
     <figure className={cls}>
       {listingUrl ? <a href={listingUrl} target="_blank" rel="nofollow noopener" aria-label={`View the eBay listing this ${name} photo is from`}>{img}</a> : img}
