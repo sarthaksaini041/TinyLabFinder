@@ -381,7 +381,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "buying",
     title: "Lenovo Tiny, OptiPlex Micro and EliteDesk Mini names explained (TinyMiniMicro)",
     description: "Decode the model names of used 1-litre business PCs: which Lenovo M-series, Dell OptiPlex Micro and HP EliteDesk/ProDesk Mini generations use which CPUs, and what the tiers mean.",
-    updated: UPDATED,
+    updated: "2026-12-06",
     models: () => true,
     related: [{ href: "/", label: "Filter every model in the finder" }],
     body: () => (
@@ -398,8 +398,9 @@ export const NEW_GUIDES: Guide[] = [
           <li><strong>HP:</strong> ProDesk 400/600 is the value tier and EliteDesk 800 the business tier; G2, G3, G4 … is the generation. From G9 the line is called &quot;Elite Mini 800&quot;.</li>
           <li><strong>AMD versions</strong> have their own names: Lenovo M75q, HP EliteDesk 705.</li>
         </ul>
-        <h2>Every model we track, by generation</h2>
-        <ModelTable models={byGen} cols={["released", "gen", "ramType"]} caption="Model generations" />
+        <h2>Every model we track, by catalogued CPU generation</h2>
+        <p>The table lists the CPU generations covered by our catalog, not every option a vendor shipped. For example, the <Link href="/models/lenovo-thinkcentre-m75q-gen-2">Lenovo M75q Gen 2</Link> also comes in Lenovo-listed Ryzen PRO 5000 configurations, including the 5650GE and 5750GE. Check the model page and verify the exact CPU in the listing.</p>
+        <ModelTable models={byGen} cols={["released", "gen", "ramType"]} caption="CPU generations covered by our catalog" />
         <p>Looking for a specific capability? <Link href="/which-mini-pc">Answer four questions</Link> and see which of these fit.</p>
       </>
     ),
