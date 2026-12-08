@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ModelView } from "../lib/catalog";
 import { HP_705_G4_MINI } from "../data/models";
 import { genRange, hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
+import { comparisonNetworkLabel, comparisonNetworkSummary } from "../lib/comparison-evidence";
 import { VERDICT_TEXT } from "../lib/media";
 import { CompareScroll } from "./CompareScroll";
 
@@ -17,7 +18,7 @@ const ROWS: [string, (m: ModelView) => string][] = [
   ["PCIe expansion", (m) => m.slug === HP_705_G4_MINI ? "Factory graphics option only; no general-purpose upgrade slot documented" : m.internalNicNote ? "PCIe (select graphics or Ethernet options)" : pcieLabel(m.pcieSlot)],
   ["Onboard NIC", (m) => m.nic ?? "Not listed"],
   ["Second NIC option", (m) => m.extraNicOption ?? (onlyGraphicsExpansionDocumented(m) ? "No internal NIC option documented" : "USB only")],
-  ["2.5/10GbE path", (m) => (m.lanUpgrades ?? []).map((u) => `${u.speed}${m.internalNicNote ? " (optional; select configurations)" : u.basis === "community" ? " (owner-reported)" : ""}`).join(", ") || (onlyGraphicsExpansionDocumented(m) ? "No internal path documented" : "USB only")],
+  ["2.5/10GbE path", (m) => comparisonNetworkLabel(m) ?? (onlyGraphicsExpansionDocumented(m) ? "No internal path documented" : "USB only")],
   ["AV1 decode", (m) => (m.av1 ? "Yes (best CPU option)" : "No")],
   ["Transcoding", (m) => m.slug === HP_705_G4_MINI ? "Catalog profile: Ryzen 5 PRO 2400GE only" : VERDICT_TEXT[m.verdict]],
   ["Idle power (measured)", idleLabel],
@@ -64,15 +65,15 @@ export function differences(a: ModelView, b: ModelView): string[] {
       ? `${yes.shortName} has Dell-documented graphics and Ethernet options for select configurations, not blanket PCIe-card or HBA compatibility. ${no.shortName} has no PCIe card slot.`
       : onlyGraphicsExpansionDocumented(yes)
       ? `${yes.shortName} has a documented graphics-card option, not a verified internal Ethernet or HBA option. ${no.shortName} has no PCIe card slot.`
-      : `${yes.shortName} can take a PCIe card (${pcieLabel(yes.pcieSlot)}); ${no.shortName} cannot. Choose ${yes.shortName} for a router, 10GbE or an HBA.`);
+      : `${yes.shortName} can take a PCIe card (${pcieLabel(yes.pcieSlot)}); ${no.shortName} cannot. Check the exact card, riser, bracket, cooling and power before buying.`);
   }
   if (hasInternalSecondEthernet(a) !== hasInternalSecondEthernet(b)) {
-    const [yes, no] = a.extraNicOption ? [a, b] : [b, a];
+    const [yes, no] = hasInternalSecondEthernet(a) ? [a, b] : [b, a];
     out.push(yes.internalNicNote
       ? `${yes.shortName} has a configuration-dependent second Ethernet option. ${yes.internalNicNote.checks}`
       : onlyGraphicsExpansionDocumented(no)
       ? `${yes.shortName} has a recorded internal option for a second network port (${yes.extraNicOption}); ${no.shortName} has no internal Ethernet option documented here.`
-      : `${yes.shortName} has a built-in path to a second network port (${yes.extraNicOption}); on ${no.shortName} you would need a USB adapter.`);
+      : `${yes.shortName} has an internal option for a second network port (${yes.extraNicOption}); no internal option is documented here for ${no.shortName}.`);
   }
   if (!a.ram.capacityDisagreement && !b.ram.capacityDisagreement && a.ram.maxOfficialGB !== b.ram.maxOfficialGB) {
     const [more, less] = a.ram.maxOfficialGB > b.ram.maxOfficialGB ? [a, b] : [b, a];
@@ -84,8 +85,9 @@ export function differences(a: ModelView, b: ModelView): string[] {
   }
   if (a.ram.type !== b.ram.type) out.push(`${a.shortName} takes ${a.ram.type} and ${b.shortName} takes ${b.ram.type} SODIMMs: RAM is not interchangeable between them.`);
   if ((a.lanUpgrades?.length ?? 0) !== (b.lanUpgrades?.length ?? 0)) {
-    const [yes, no] = a.lanUpgrades?.length ? [a, b] : [b, a];
-    out.push(`${yes.shortName} has a path to ${yes.lanUpgrades!.map((u) => u.speed).join("/")} networking; ${no.shortName} is limited to 1 GbE plus USB adapters.`);
+    const model = a.lanUpgrades?.length ? a : b;
+    const network = comparisonNetworkSummary(model);
+    if (network) out.push(network);
   }
   if (a.verdict !== b.verdict) out.push(`Transcoding: ${a.shortName}: ${VERDICT_TEXT[a.verdict].toLowerCase()}; ${b.shortName}: ${VERDICT_TEXT[b.verdict].toLowerCase()}.`);
   if ((a.nic ?? "") !== (b.nic ?? "") && a.nic && b.nic) out.push(`Onboard Ethernet differs: ${a.shortName} uses ${a.nic}, ${b.shortName} uses ${b.nic}.`);
