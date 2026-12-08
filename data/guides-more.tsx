@@ -1,4 +1,5 @@
 import { PowerCostCalculator } from "../components/PowerCostCalculator";
+import { RamUpgradePlanner } from "../components/RamUpgradePlanner";
 import { NasMirror } from "../components/NasMirror";
 import Link from "next/link";
 import { ModelTable } from "../components/ModelTable";
@@ -233,19 +234,20 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC RAM upgrade guide: DDR4 vs DDR5, speeds and slots",
     description: "Which memory each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini takes (DDR4 or DDR5 SODIMM), the official maximum, speeds, and how to upgrade without wasting money.",
-    updated: UPDATED,
+    updated: "2026-12-06",
     models: () => true,
     related: [{ href: "/guides/do-mini-pcs-support-64gb-ram", label: "Do these mini PCs support 64 GB?" }],
     body: () => (
       <>
         <p>Every model here has two SODIMM slots (laptop-size memory). The generation decides DDR4 or DDR5; the two are not interchangeable.</p>
+        <RamUpgradePlanner />
         <h2>Memory by model</h2>
         <ModelTable models={byGen} cols={["released", "ramType", "ram"]} caption="Memory type and limits" />
         <h2>How to upgrade sensibly</h2>
         <ol>
-          <li>Check what is installed first: 2 × 8 GB leaves no free slot, so going to 32 GB means replacing both.</li>
+          <li>Check what is installed first: 2 × 8 GB leaves no free slot. If you want a matched 2 × 16 GB setup, replace both; some models also list a single 32 GB stick as an option.</li>
           <li>Buy a matched 2-module kit for dual-channel bandwidth.</li>
-          <li>Speed: buy the listed speed or faster; faster modules run at the platform&apos;s maximum.</li>
+          <li>Speed: check the model and processor limits before buying. A compatible module may run below its advertised speed.</li>
           <li>Keep the old modules if you run a cluster: they can go into another node.</li>
         </ol>
       </>
