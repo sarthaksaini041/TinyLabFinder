@@ -35,8 +35,9 @@ export function Quiz() {
         ))}
         <div className="btn-row"><button className="btn" type="button" onClick={() => setA(DEFAULT_ANSWERS)}>Reset answers</button></div>
       </form>
-      <section id="quiz-results" aria-live="polite" aria-label="Results">
-        <h2 style={{ marginTop: 0 }}>{r.matches.length ? `${r.matches.length} ${r.matches.length === 1 ? "model fits" : "models fit"}` : "No model meets every requirement"}</h2>
+      <section id="quiz-results-region" aria-labelledby="quiz-results">
+        <h2 id="quiz-results" tabIndex={-1} style={{ marginTop: 0 }}>{r.matches.length ? `${r.matches.length} ${r.matches.length === 1 ? "model fits" : "models fit"}` : "No model meets every requirement"}</h2>
+        <p className="quiz-results-status" role="status">{r.matches.length} matching {r.matches.length === 1 ? "model" : "models"}.</p>
         {r.rules.length > 0 && <p className="small muted">Requirements: {r.rules.join(" · ")}</p>}
         <ul className="cards">
           {r.matches.map(({ model: m, met }) => (

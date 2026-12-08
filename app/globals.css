@@ -821,3 +821,7 @@ select option { background: var(--card); color: var(--ink); }
   .btn { transition: background-color .16s, border-color .16s, transform .16s; }
   .btn:active { transform: translateY(1px); }
 }
+
+.quiz-results-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#quiz-results { scroll-margin-top: 5rem; }
