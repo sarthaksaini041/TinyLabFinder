@@ -53,6 +53,8 @@ export interface Model {
   pageUpdated?: string;
   chipset: string | null;
   cpus: string[]; // ids from data/cpus.ts (common configurations, not exhaustive)
+  /** Vendor-listed examples not yet modeled by the CPU/media catalog. */
+  additionalCpuOptions?: { name: string; cores: number; threads: number }[];
   ram: { slots: number; type: "DDR4" | "DDR5"; maxOfficialGB: number; speedMTs: number; speedByCpu?: string; capacityDisagreement?: { otherGB: number; details: string } };
   storage: {
     m2Nvme: number;
@@ -180,15 +182,19 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m75q-gen-2",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M75q Gen 2 Tiny", shortName: "M75q Gen 2",
-    pageUpdated: "2026-12-04",
+    pageUpdated: "2026-12-06",
     released: 2020, chipset: "AMD PRO 500",
     cpus: ["r5-4650ge", "r7-4750ge"],
-    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200 },
+    additionalCpuOptions: [
+      { name: "Ryzen 5 PRO 5650GE", cores: 6, threads: 12 },
+      { name: "Ryzen 7 PRO 5750GE", cores: 8, threads: 16 },
+    ],
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200, speedByCpu: "2666, 2933 or 3200 MT/s depending on the processor" },
     storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "none",
     nic: "Realtek RTL8111FP or RTL8111HN", extraNicOption: null, vpro: null, psuW: [65, 90],
     idleW: null, confidence: "high", searchAliases: ["m75q gen 2", "m75q-2"],
-    notes: ["Lenovo lists 2242 and 2280 NVMe formats for the single SSD slot; the other M.2 connector is for WLAN. Check the mounting point on a used unit before ordering a shorter drive.", "6–8 Zen 2 cores at 35 W: one of the strongest CPUs in this class for VMs and containers."],
-    sources: [{ label: "Lenovo PSREF spec sheet", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Gen_2/ThinkCentre_M75q_Gen_2_Spec.pdf" }],
+    notes: ["Lenovo lists 2242 and 2280 NVMe formats for the single SSD slot; the other M.2 connector is for WLAN. Check the mounting point on a used unit before ordering a shorter drive.", "Lenovo lists other Athlon and Ryzen options as well. Check the seller’s exact CPU model rather than assuming every M75q Gen 2 uses a Ryzen PRO 4000 chip."],
+    sources: [{ label: "Lenovo PSREF specifications and processor list", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Gen_2/ThinkCentre_M75q_Gen_2_Spec.html" }],
   }),
   m({
     slug: "lenovo-thinkcentre-m70q-gen-1",

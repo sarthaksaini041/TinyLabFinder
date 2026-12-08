@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : `${m.shortName} specs, used price & upgrades: RAM, NVMe, PCIe`;
   const description = isOptiPlex3080Micro
     ? "Check Dell OptiPlex 3080 Micro CPU options, DDR4 RAM upgrades, M.2 NVMe storage and the 2.5-inch bay. See what to check before buying one used."
-    : isM75qGen2 ? "Check the M75q Gen 2 Tiny’s 64 GB DDR4 ceiling, single M.2 NVMe slot, Lenovo-listed 2242 and 2280 SSDs, and optional 2.5-inch drive."
+    : isM75qGen2 ? "Check the M75q Gen 2 Tiny’s Ryzen PRO 4000 and 5000 options, 64 GB DDR4 ceiling, and Lenovo-listed 2242 and 2280 SSD sizes for its single M.2 slot."
     : isM90qGen1 ? "Check the M90q Gen 1 Tiny’s two M.2 NVMe SSD slots, 64 GB DDR4 ceiling, and PCIe riser trade-off before buying one used."
     : m.ram.capacityDisagreement ? `Check ${m.name} SSD sizes, 2.5-inch drive options and HP’s conflicting ${m.ram.maxOfficialGB} GB and ${m.ram.capacityDisagreement.otherGB} GB RAM specifications before buying used.`
     : `${m.name}: ${m.storage.m2Nvme}× M.2 NVMe + ${m.storage.sata25}× 2.5" SATA, ${m.ram.maxOfficialGB} GB official max RAM, ${m.pcieSlot === "none" ? "no PCIe slot" : "PCIe expansion"}. ${VERDICT_TEXT[m.verdict]}. What to check before buying one used.`;
@@ -190,7 +190,7 @@ export default async function ModelPage({ params }: Props) {
           <BuildList m={m} />
 
           <h2>Plex and Jellyfin transcoding</h2>
-          <p className="prose">{MEDIA[m.bestIgpu].note} The table covers every CPU option sold in this chassis. Check which CPU a listing actually has.</p>
+          <p className="prose">{MEDIA[m.bestIgpu].note} The table covers the graphics families in our CPU catalog, not every configuration sold. Check the exact CPU in a listing. {m.additionalCpuOptions?.length ? "We list some other processor options above but do not provide codec results for them here." : null}</p>
           <p><Link href={mediaCheckHref(m.slug)}>Check this model’s hardware decoding and H.264 output</Link></p>
           <MediaTable families={families} />
           <p className="small muted">

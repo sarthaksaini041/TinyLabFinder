@@ -6,6 +6,10 @@ export function SpecSheet({ m }: { m: ModelView }) {
   const rows: [string, ReactNode][] = [
     ["CPU generations", genRange(m)],
     ["Typical CPUs", m.cpuList.map((c) => `${c.name} (${c.cores}C/${c.threads}T, ${c.tdpW} W)`).join("; ")],
+    ...(m.additionalCpuOptions?.length ? [[
+      "Other vendor-listed CPU examples",
+      m.additionalCpuOptions.map((c) => `${c.name} (${c.cores}C/${c.threads}T)`).join("; "),
+    ] as [string, string]] : []),
     ["Chipset", m.chipset ?? "Not listed"],
     ["Memory", `${m.ram.slots}× ${m.ram.type} SO-DIMM, ${m.ram.speedByCpu ?? (m.ram.capacityDisagreement ? `${m.ram.speedMTs} MT/s per HP datasheet` : `up to ${m.ram.speedMTs} MT/s`)}, ${m.ram.capacityDisagreement ? m.ram.capacityDisagreement.details : `${m.ram.maxOfficialGB} GB official maximum`}`],
     ["M.2 NVMe (storage)", nvmeStorageLabel(m.storage)],
