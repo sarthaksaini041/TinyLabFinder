@@ -1,12 +1,11 @@
 "use client";
-import type { Model } from "../data/models";
-import { MARKETPLACES, ebaySearchUrl, isAffiliate, type ListingPlacement, type MarketplaceId } from "../lib/listings";
+import { MARKETPLACES, ebaySearchUrl, isAffiliate, type ListingModel, type ListingPlacement, type MarketplaceId } from "../lib/listings";
 import { track } from "./analytics/track";
 
 export function ListingLinks({
   model, market, placement = "model", disclosure = true,
 }: {
-  model: Model;
+  model: ListingModel;
   market?: MarketplaceId;
   placement?: ListingPlacement;
   disclosure?: boolean;

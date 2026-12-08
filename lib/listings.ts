@@ -9,17 +9,18 @@ export const MARKETPLACES = {
 } as const;
 export type MarketplaceId = keyof typeof MARKETPLACES;
 
-export function searchQuery(model: Model): string {
+export function searchQuery(model: Pick<Model, "name">): string {
   return model.name.replace(/^(Lenovo|Dell|HP) /, "$1 ").replace(" Tiny", "");
 }
 
 export type ListingPlacement = "model" | "comparison" | "best";
+export type ListingModel = Pick<Model, "name" | "slug">;
 
 function affiliateCampaign() {
   return process.env.NEXT_PUBLIC_EPN_CAMPAIGN_ID?.trim();
 }
 
-export function ebaySearchUrl(model: Model, market: MarketplaceId = "EBAY_US", placement: ListingPlacement = "model"): string {
+export function ebaySearchUrl(model: ListingModel, market: MarketplaceId = "EBAY_US", placement: ListingPlacement = "model"): string {
   const mk = MARKETPLACES[market];
   const params = new URLSearchParams({ _nkw: searchQuery(model), _sacat: "0" });
   const campaign = affiliateCampaign();

@@ -86,6 +86,7 @@ export default async function ModelPage({ params }: Props) {
   const families = m.cpuList.map((c) => c.igpuFamily);
   const modelUrl = absoluteUrl(`/models/${m.slug}`);
   const productId = `${modelUrl}#product`;
+  const listingModel = { name: m.name, slug: m.slug };
   const ld = [
     {
       "@context": "https://schema.org",
@@ -113,7 +114,7 @@ export default async function ModelPage({ params }: Props) {
 
   return (
     <>
-      <Breadcrumbs items={[...(brand ? [{ name: brand.brand, href: `/brands/${brand.slug}` }] : []), { name: m.shortName, href: `/models/${m.slug}` }]} />
+      <Breadcrumbs prefetch={false} items={[...(brand ? [{ name: brand.brand, href: `/brands/${brand.slug}` }] : []), { name: m.shortName, href: `/models/${m.slug}` }]} />
       <div className="layout">
         <article>
           <div className="model-hero">
@@ -161,7 +162,7 @@ export default async function ModelPage({ params }: Props) {
           <section className="panel" aria-labelledby="price">
             <h2 id="price" style={{ marginTop: 0 }}>Used price and listings</h2>
             <PriceBox key={m.slug} slug={m.slug} initial={currentPrice} />
-            <ListingLinks model={m} market="EBAY_US" />
+            <ListingLinks model={listingModel} market="EBAY_US" />
             <InlinePriceAlert modelSlug={m.slug} modelName={m.name} />
           </section>
 
@@ -249,7 +250,7 @@ export default async function ModelPage({ params }: Props) {
           <p><Link prefetch={false} href="/guides/check-a-used-mini-pc-listing">Full listing checklist</Link> · <Link prefetch={false} href="/guides/used-mini-pc-bios-password">BIOS locks</Link> · <Link prefetch={false} href="/guides/used-mini-pc-model-numbers">Model numbers</Link> · <Link prefetch={false} href="/guides/used-mini-pc-first-week">First-week checks</Link></p>
 
           <h2 id="where-to-buy">Find one</h2>
-          <ListingLinks model={m} />
+          <ListingLinks model={listingModel} />
           <AffiliateDisclosure />
           <h2 id="faq">Frequently asked questions</h2>
           <dl className="faq">
