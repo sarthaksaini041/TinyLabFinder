@@ -503,6 +503,7 @@ select option { background: var(--card); color: var(--ink); }
 }
 @media (max-width: 699px) {
   .site-header { position: sticky; top: 0; z-index: 40; }
+  #ram-planner { scroll-margin-top: 64px; }
   .site-header .wrap { flex-wrap: nowrap; min-height: 56px; }
   .navmenu { position: static; }
   .navmenu__toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer; }
