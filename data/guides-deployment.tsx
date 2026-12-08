@@ -9,15 +9,63 @@ const backup = { href: "/guides/mini-pc-home-server-backup-checklist", label: "H
 
 export const DEPLOYMENT_GUIDES: Guide[] = [
   {
+    slug: "proxmox-lxc-quick-sync",
+    category: "workloads",
+    title: "Set up Intel Quick Sync in a Proxmox LXC container",
+    description: "Pass the Intel render device into a Proxmox container and verify that Plex or Jellyfin is using hardware acceleration.",
+    published: "2026-12-08", updated: "2026-12-08",
+    related: [
+      { href: "/guides/quick-sync-generations-plex-jellyfin", label: "Check video codec support for your exact CPU" },
+      { href: "/guides/jellyfin-direct-play-vs-transcoding", label: "Find out why Jellyfin is transcoding" },
+    ],
+    body: () => (
+      <>
+        <p>First confirm that the Proxmox host sees your Intel GPU. Then pass its render device into the LXC container and give the media server’s service account access to it.</p>
+        <h2>Find the Intel render device on the host</h2>
+        <p>Run <code>ls -l /dev/dri /dev/dri/by-path</code> on the Proxmox host. If there are several GPUs, match the render node to the Intel device before choosing its path. If no render device is present, check that the integrated GPU is enabled in firmware and that the host loaded the Intel graphics driver.</p>
+        <p>Check <Link href="/guides/quick-sync-generations-plex-jellyfin">the codec support of the exact CPU</Link>. An iGPU that can decode one source format may still need CPU decoding for another.</p>
+        <h2>Expose the render device to the container</h2>
+        <ol>
+          <li>Inside the container, use <code>getent group render</code> to look up the container’s render group ID. Confirm the media service runs with access to that group.</li>
+          <li>With the container stopped, use Proxmox device passthrough to add the Intel render device. Set the group to the container’s render group and grant read and write access to the owner and group.</li>
+          <li>For example, use <code>pct set CTID --dev0 path=/dev/dri/renderD128,gid=RENDER_GID,mode=0660</code> on the host. Replace <code>CTID</code>, the device path and <code>RENDER_GID</code> with the values you found. Use a free device entry if <code>dev0</code> is already in use.</li>
+          <li>Start the container and confirm the render node is present and accessible to the account running the media server. If the app runs inside another container, map the device and its permissions into that container too.</li>
+        </ol>
+        <p>Follow the media server’s Intel driver and hardware acceleration instructions. Direct Play leaves the video stream unchanged, so <Link href="/guides/jellyfin-direct-play-vs-transcoding">force a real transcode and check playback information</Link> when validating acceleration.</p>
+        <h2>Verify the workload you bought the machine for</h2>
+        <p>Test a representative source file, subtitles and HDR tone mapping if you rely on them. Plex’s hardware transcoding requires Plex Pass. If the installed GPU cannot decode your source format, use the <Link href="/best/best-mini-pc-for-plex-4k">Plex and Jellyfin shortlist</Link> to compare CPU options that can.</p>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://pve.proxmox.com/pve-docs/pct.1.html">Proxmox pct command and device passthrough options</a></li>
+          <li><a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel/">Jellyfin Intel Quick Sync setup</a></li>
+          <li><a href="https://support.plex.tv/articles/115002178853-using-hardware-accelerated-streaming/">Plex hardware acceleration requirements</a></li>
+        </ul>
+      </>
+    ),
+  },
+  {
     slug: "three-node-proxmox-mini-pc-cluster",
     category: "workloads",
     title: "Plan a three-node Proxmox cluster with used mini PCs",
     description: "Plan quorum, networking, guest placement, backups and failure tests before buying three used Tiny, Mini or Micro PCs for a Proxmox VE cluster.",
-    published: edition, updated: edition,
+    published: edition, updated: "2026-12-08",
     related: [{ href: "/best/best-mini-pc-for-proxmox", label: "Ranked Proxmox mini PC picks" }, backup, setup],
     body: () => (
       <>
         <p>Choose the cluster for a problem you can describe. If your goal is to learn corosync, migration or high availability, three nodes let you see how quorum behaves when one host goes offline. If the goal is one reliable file server, a single host plus tested backups may be sufficient.</p>
+        <h2 id="hardware">Choose the hardware for your budget</h2>
+        <p>Price three complete nodes before committing to the cluster. For each listing, include the adapter, RAM and boot or VM storage if the seller leaves them out. Price the switch, cables and an independent backup target once for the cluster.</p>
+        <div className="table-scroll" role="region" aria-label="Cluster hardware choices by budget priority" tabIndex={0}>
+          <table className="grid-table">
+            <caption>Example configurations to price from current listings</caption>
+            <thead><tr><th scope="col">Budget priority</th><th scope="col">Three matching nodes</th><th scope="col">What to include</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Lowest complete cost</th><td><Link href="/models/dell-optiplex-3080-micro">OptiPlex 3080 Micro</Link></td><td>One NVMe SSD per host for local boot and guest storage, fitted memory, matching adapters and an independent backup. Compare current per-node prices in the <Link href="/best/best-used-mini-pc-under-150">under-$150 shortlist</Link>.</td></tr>
+              <tr><th scope="row">Room for two SSDs</th><td><Link href="/models/hp-prodesk-600-g6-mini">ProDesk 600 G6 Mini</Link></td><td>Two NVMe drives per host if you plan a local mirror. Verify the fitted RAM, adapters and which storage hardware is present.</td></tr>
+              <tr><th scope="row">Budget for expansion</th><td><Link href="/models/lenovo-thinkcentre-m90q-gen-3">ThinkCentre M90q Gen 3</Link></td><td>Allow for the exact riser, bracket, network card and suitable adapter if the lab requires an additional port. Confirm clearance in the intended configuration.</td></tr>
+            </tbody>
+          </table>
+        </div>
         <h2 id="quorum">Give quorum a reliable network</h2>
         <p>Start with three independently reachable nodes, stable hostnames, fixed addresses or reservations, synchronized time and wired Ethernet. Proxmox VE recommends at least three nodes for reliable quorum when using high availability. A QDevice provides an additional vote in deployments that need one, such as a two-node lab, and runs on an independent system.</p>
         <p>Keep corosync latency predictable. If backups or replication can saturate the only physical link, measure latency under load and separate cluster traffic where needed. Multiple VLANs on one saturated physical link cannot create additional bandwidth.</p>

@@ -27,6 +27,8 @@ const CHECKS = [
   ["ram64", "64 GB RAM officially"],
 ] as const;
 
+const INITIAL_RESULT_COUNT = 12;
+
 function FilterFields({ filters: f, brands, update, money, bounds, marketName }: {
   filters: Filters;
   brands: string[];
@@ -103,8 +105,10 @@ export function Finder({ items, initialPrices, initialImages, initialMarket, wor
   const deferredSearch = useDeferredValue(searchText);
   const searchInput = useRef<HTMLInputElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
+  const cards = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const compare = useCompare();
   const brands = useMemo(() => [...new Set(items.map((model) => model.brand))], [items]);
   const { prices, images, marketplace, setMarketplace } = useMarketPrices({ prices: initialPrices, images: initialImages, market: initialMarket });
@@ -140,6 +144,9 @@ export function Finder({ items, initialPrices, initialImages, initialMarket, wor
     wide.addEventListener("change", close);
     return () => wide.removeEventListener("change", close);
   }, [open]);
+  useEffect(() => {
+    if (showAll) cards.current?.children.item(INITIAL_RESULT_COUNT)?.querySelector<HTMLAnchorElement>(".card__title a")?.focus();
+  }, [showAll]);
 
   const workloadSlugs = useMemo(() => f.workload ? new Set(workloads[f.workload]) : undefined, [f.workload, workloads]);
   const results = useMemo(() => {
@@ -149,6 +156,8 @@ export function Finder({ items, initialPrices, initialImages, initialMarket, wor
       : items;
     return applyFilters(matches, f, prices, workloadSlugs);
   }, [items, f, prices, deferredSearch, workloadSlugs]);
+  const visibleResults = showAll ? results : results.slice(0, INITIAL_RESULT_COUNT);
+  const hiddenCount = results.length - visibleResults.length;
   const update = (patch: Partial<Filters>, name: string) => {
     setF((prev) => ({ ...prev, ...patch }));
     track("filter_change", { filter: name });
@@ -253,13 +262,20 @@ export function Finder({ items, initialPrices, initialImages, initialMarket, wor
             {chips.length > 0 && <button type="button" className="btn" onClick={reset}>Clear filters</button>}
           </div>
         ) : (
-          <ul className="cards finder-cards">
-            {results.map((model) => {
-              const selected = compare.list.includes(model.slug);
-              return <FinderCard key={model.slug} model={model} price={prices[model.slug]} image={images[model.slug]} marketplace={marketplace}
-                selected={selected} compareDisabled={!selected && compare.full} />;
-            })}
-          </ul>
+          <>
+            <ul id="finder-models" className="cards finder-cards" ref={cards}>
+              {visibleResults.map((model) => {
+                const selected = compare.list.includes(model.slug);
+                return <FinderCard key={model.slug} model={model} price={prices[model.slug]} image={images[model.slug]} marketplace={marketplace}
+                  selected={selected} compareDisabled={!selected && compare.full} />;
+              })}
+            </ul>
+            {hiddenCount > 0 && <div className="btn-row">
+              <button type="button" className="btn" aria-controls="finder-models" onClick={() => setShowAll(true)}>
+                Show {hiddenCount} more {hiddenCount === 1 ? "model" : "models"}
+              </button>
+            </div>}
+          </>
         )}
         {compare.list.length > 0 && (
           <div className="compare-tray" role="region" aria-label="Compare selection">

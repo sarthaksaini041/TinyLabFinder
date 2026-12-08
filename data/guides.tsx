@@ -39,7 +39,7 @@ export const GUIDES: Guide[] = [
     category: "workloads",
     title: "Plex and Jellyfin: check 4K codec support by mini PC CPU",
     description: "Check whether a used mini PC CPU can decode 10-bit HEVC or AV1 and encode H.264 in hardware. Verify playback separately in Plex or Jellyfin.",
-    updated: "2026-12-06",
+    updated: "2026-12-08",
     models: (m) => m.vendor === "Intel",
     related: [{ href: "/guides/jellyfin-direct-play-vs-transcoding", label: "Diagnose Direct Play and transcoding in Jellyfin" }, { href: "/best/best-mini-pc-for-plex-4k", label: "Best used mini PCs for Plex 4K" }, { href: "/best/mini-pcs-with-av1-decode", label: "Mini PCs with AV1 decode" }, { href: "/?media=av1", label: "Filter the finder for AV1 decode" }],
     body: () => (
@@ -63,7 +63,7 @@ export const GUIDES: Guide[] = [
           <dt><strong>Test subtitles separately</strong></dt>
           <dd>Try the same scene with subtitles off, then on. If the client cannot draw a subtitle track, such as a PGS image track, the server may have to burn it into the video. That turns an otherwise compatible stream into a video transcode.</dd>
           <dt><strong>Check hardware acceleration is actually enabled</strong></dt>
-          <dd>Plex requires Plex Pass for hardware-accelerated streaming. Jellyfin does not charge for hardware acceleration, but you still need the right driver and acceleration option. If the server runs in a Linux container, follow the <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/">Jellyfin hardware setup</a> for GPU access and permissions.</dd>
+          <dd>Plex requires Plex Pass for hardware-accelerated streaming. Jellyfin does not charge for hardware acceleration, but you still need the right driver and acceleration option. For a Proxmox container, follow the <Link href="/guides/proxmox-lxc-quick-sync">Quick Sync device and permission checks</Link>.</dd>
           <dt><strong>Verify HDR separately when the client is SDR</strong></dt>
           <dd>Decoding 10-bit HEVC does not prove hardware HDR-to-SDR tone mapping works. Check <a href="https://support.plex.tv/articles/hdr-to-sdr-tone-mapping/">Plex’s tone-mapping requirements</a> for your OS and GPU, and use an HDR sample on the actual SDR client.</dd>
           <dt><strong>Confirm it during playback</strong></dt>

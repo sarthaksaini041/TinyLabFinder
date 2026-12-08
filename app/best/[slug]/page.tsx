@@ -150,7 +150,7 @@ export default async function UseCasePage({ params }: Props) {
             </tr>}</tbody>
           </table>
         </div>
-        {slug === "best-mini-pc-for-plex-4k" && <p><Link href="/guides/jellyfin-direct-play-vs-transcoding">Check whether Jellyfin is converting the video</Link> before buying for 4K.</p>}
+        {slug === "best-mini-pc-for-plex-4k" && <p><Link href="/guides/jellyfin-direct-play-vs-transcoding">Check whether Jellyfin is converting the video</Link> before buying for 4K. If you run your media server in Proxmox, <Link href="/guides/proxmox-lxc-quick-sync">verify Quick Sync in the container</Link>.</p>}
         {slug === "low-power-mini-pc-home-server" && <p><Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs with your own measurements</Link>.</p>}
         <h2 id="costs">Total cost to get it running</h2>
         <p className="prose">{editorial.costs} Add the price of any missing RAM, SSD and power brick to the unit price. For card upgrades, include the riser, bracket and network card. Part prices are currently unavailable from our price feed.</p>

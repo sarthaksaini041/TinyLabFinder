@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "../../../components/Breadcrumbs";
@@ -27,6 +28,7 @@ import { InlinePriceAlert } from "../../../components/InlinePriceAlert";
 import { aggregateOffer, serializeJsonLd } from "../../../lib/editorial-seo";
 import { compactSpecs, modelVerdict } from "../../../lib/model-editorial";
 import { isFreshUsPrice, marketDate, usMoney } from "../../../lib/prices/evidence";
+import { SESSION_COOKIE } from "../../../lib/auth/session";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -76,6 +78,7 @@ export default async function ModelPage({ params }: Props) {
   const faqs = modelFaqs(m);
   const guides = GUIDES.filter((g) => g.models?.(m));
   const power = m.power ?? [];
+  const hasSession = Boolean((await cookies()).get(SESSION_COOKIE)?.value);
   const { price, image } = await getModelMarket(m.slug, "EBAY_US");
   const currentPrice = isFreshUsPrice(price) ? price : null;
   const offers = aggregateOffer(currentPrice);
@@ -127,7 +130,9 @@ export default async function ModelPage({ params }: Props) {
           </div>
           <EditorialCredit updated={amended} />
           <p style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-            <SaveButton slug={m.slug} />
+            {hasSession ? <SaveButton slug={m.slug} /> : (
+              <Link className="btn" prefetch={false} href={`/login?next=/models/${m.slug}`}>☆ Log in to save</Link>
+            )}
             <span className="verdict"><span className={`dot dot--${m.verdict}`} aria-hidden="true" />{VERDICT_TEXT[m.verdict]}</span>
             {m.confidence === "high" ? (
               <span className="badge badge--high">Specs widely confirmed</span>
@@ -141,7 +146,7 @@ export default async function ModelPage({ params }: Props) {
             <p className="notice small">
               We could not confirm every field on this page from an official {m.brand} document. Treat slot counts and
               RAM limits as a starting point and confirm them for the exact machine type in a listing.{" "}
-              <Link href="/contact">Know the answer? Send a correction.</Link>
+              <Link prefetch={false} href="/contact">Know the answer? Send a correction.</Link>
             </p>
           )}
 
@@ -155,7 +160,7 @@ export default async function ModelPage({ params }: Props) {
           </nav>
           <section className="panel" aria-labelledby="price">
             <h2 id="price" style={{ marginTop: 0 }}>Used price and listings</h2>
-            <PriceBox slug={m.slug} initial={currentPrice} />
+            <PriceBox key={m.slug} slug={m.slug} initial={currentPrice} />
             <ListingLinks model={m} market="EBAY_US" />
             <InlinePriceAlert modelSlug={m.slug} modelName={m.name} />
           </section>
@@ -206,31 +211,31 @@ export default async function ModelPage({ params }: Props) {
               ))}</tbody>
             </table></div>
           ) : null}
-          {power.length > 0 && <p className="small muted">Third-party readings we have not re-measured. Your drives, BIOS power settings and OS change idle draw; see <Link href="/guides/mini-pc-power-consumption">how to measure it</Link> or <Link href="/contact">send your own reading</Link>.</p>}
+          {power.length > 0 && <p className="small muted">Third-party readings we have not re-measured. Your drives, BIOS power settings and OS change idle draw; see <Link prefetch={false} href="/guides/mini-pc-power-consumption">how to measure it</Link> or <Link prefetch={false} href="/contact">send your own reading</Link>.</p>}
           {power.length ? null : (
             <p className="prose">
               <strong>Not measured yet.</strong> We only publish idle figures with a source, the configuration and the method.
-              {measuredIdle(m) ? "" : " If you have measured one at the wall, "}<Link href="/contact">send us your reading</Link>{" "}
-              (CPU, RAM, drives, OS, meter and date). See <Link href="/guides/mini-pc-power-consumption">how to measure idle power</Link>.
+              {measuredIdle(m) ? "" : " If you have measured one at the wall, "}<Link prefetch={false} href="/contact">send us your reading</Link>{" "}
+              (CPU, RAM, drives, OS, meter and date). See <Link prefetch={false} href="/guides/mini-pc-power-consumption">how to measure idle power</Link>.
             </p>
           )}
 
           <h2 id="upgrades">What to buy with it</h2>
           <BuildList m={m} />
-          <p><Link href={`/models/${m.slug}/parts`}>See compatible parts for the {m.shortName}</Link></p>
+          <p><Link prefetch={false} href={`/models/${m.slug}/parts`}>See compatible parts for the {m.shortName}</Link></p>
 
           <h2 id="proxmox">Running Proxmox</h2>
-          <p>Plan guest memory around the fitted RAM and reserve space for backups outside the node. This chassis has {m.storage.m2Nvme} NVMe storage {m.storage.m2Nvme === 1 ? "slot" : "slots"}. <Link href="/best/best-mini-pc-for-proxmox">Compare Proxmox candidates</Link>.</p>
+          <p>Plan guest memory around the fitted RAM and reserve space for backups outside the node. This chassis has {m.storage.m2Nvme} NVMe storage {m.storage.m2Nvme === 1 ? "slot" : "slots"}. <Link prefetch={false} href="/best/best-mini-pc-for-proxmox">Compare Proxmox candidates</Link>.</p>
           <h2 id="transcoding">Plex and Jellyfin transcoding</h2>
           <p className="small">Video terms <GlossaryTerm term="hevc" /> · <GlossaryTerm term="av1" />
             {m.vendor === "Intel" && <> · <GlossaryTerm term="quick-sync" /></>}
           </p>
           <p className="prose">{MEDIA[m.bestIgpu].note} These capabilities depend on the installed processor. Check which CPU a listing actually has.</p>
-          <p><Link href={mediaCheckHref(m.slug)}>Check this model’s hardware decoding and H.264 output</Link></p>
+          <p><Link prefetch={false} href={mediaCheckHref(m.slug)}>Check this model’s hardware decoding and H.264 output</Link></p>
           {new Set(families).size > 1 ? <MediaTable families={families} /> : <p>{MEDIA[m.bestIgpu].label} supports hardware decoding for {Object.entries(MEDIA[m.bestIgpu].decode).filter(([, supported]) => supported).map(([codec]) => ({ h264: "H.264", hevc10: "10-bit HEVC", vp9: "VP9", av1: "AV1" }[codec] ?? codec)).join(", ")}.</p>}
           <p className="small muted">
             Plex needs a Plex Pass for hardware transcoding; Jellyfin does not. More detail in{" "}
-            <Link href="/guides/quick-sync-generations-plex-jellyfin">our Quick Sync generations guide</Link>.
+            <Link prefetch={false} href="/guides/quick-sync-generations-plex-jellyfin">our Quick Sync generations guide</Link>.
           </p>
 
           <h2 id="buying-checks">Before you buy one used</h2>
@@ -241,7 +246,7 @@ export default async function ModelPage({ params }: Props) {
             {m.storage.sata25 > 0 && !m.storage.sataAssembly && <li>A 2.5&quot; drive needs the caddy and cable, which are often missing when a unit shipped with only an M.2 SSD.</li>}
             {m.pcieSlot !== "none" && <li>Ask whether the PCIe riser and matching bracket are included.</li>}
           </ul>
-          <p><Link href="/guides/check-a-used-mini-pc-listing">Full listing checklist</Link> · <Link href="/guides/used-mini-pc-bios-password">BIOS locks</Link> · <Link href="/guides/used-mini-pc-model-numbers">Model numbers</Link> · <Link href="/guides/used-mini-pc-first-week">First-week checks</Link></p>
+          <p><Link prefetch={false} href="/guides/check-a-used-mini-pc-listing">Full listing checklist</Link> · <Link prefetch={false} href="/guides/used-mini-pc-bios-password">BIOS locks</Link> · <Link prefetch={false} href="/guides/used-mini-pc-model-numbers">Model numbers</Link> · <Link prefetch={false} href="/guides/used-mini-pc-first-week">First-week checks</Link></p>
 
           <h2 id="where-to-buy">Find one</h2>
           <ListingLinks model={m} />
@@ -251,25 +256,25 @@ export default async function ModelPage({ params }: Props) {
             {faqs.map((f) => (<div key={f.id} id={f.id}><dt>{f.q}</dt><dd>{f.a}</dd></div>))}
           </dl>
 
-          <details className="model-next"><summary>Explore related guides, workloads and comparisons</summary>
+          <details className="model-next"><summary>Related workloads, guides and comparisons ({uses.length + guides.length + related.length})</summary>
           {uses.length > 0 && (
             <>
               <h2>Good for</h2>
-              <ul className="chips">{uses.map((u) => <li key={u.slug}><Link href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul>
+              <ul className="chips">{uses.map((u) => <li key={u.slug}><Link prefetch={false} href={`/best/${u.slug}`}>{u.label}</Link></li>)}</ul>
             </>
           )}
 
           {guides.length > 0 && (
             <>
               <h2>Related guides</h2>
-              <ul>{guides.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}>{g.title}</Link></li>)}</ul>
+              <ul>{guides.map((g) => <li key={g.slug}><Link prefetch={false} href={`/guides/${g.slug}`}>{g.title}</Link></li>)}</ul>
             </>
           )}
 
           {related.length > 0 && (
             <>
               <h2>Head-to-head comparisons</h2>
-              <ul>{related.map((c) => <li key={c.slug}><Link href={`/compare/${c.slug}`}>{c.title}</Link></li>)}</ul>
+              <ul>{related.map((c) => <li key={c.slug}><Link prefetch={false} href={`/compare/${c.slug}`}>{c.title}</Link></li>)}</ul>
             </>
           )}
 
@@ -278,14 +283,14 @@ export default async function ModelPage({ params }: Props) {
           <ul className="cards">
             {alts.map((a) => (
               <li key={a.slug} className="card">
-                <Link href={`/models/${a.slug}`} className="card__title">{a.name}</Link>
+                <Link prefetch={false} href={`/models/${a.slug}`} className="card__title">{a.name}</Link>
                 <span className="small muted">
                   {a.storage.m2Nvme}× NVMe · {a.ram.capacityDisagreement ? "Verify RAM limit" : `${a.ram.maxOfficialGB} GB max`} · {a.pcieSlot === "none" ? "no PCIe" : "PCIe"} · {VERDICT_TEXT[a.verdict]}
                 </span>
               </li>
             ))}
           </ul>
-          <p><Link href={`/compare?m=${[m.slug, ...alts.slice(0, 2).map((a) => a.slug)].join(",")}`}>Compare these side by side →</Link></p>
+          <p><Link prefetch={false} href={`/compare?m=${[m.slug, ...alts.slice(0, 2).map((a) => a.slug)].join(",")}`}>Compare these side by side →</Link></p>
         </article>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(ld) }} />

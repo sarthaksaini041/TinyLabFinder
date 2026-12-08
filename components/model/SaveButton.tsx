@@ -30,7 +30,7 @@ function SaveControl({ slug }: { slug: string }) {
     setAttempt((n) => n + 1);
   }}>Couldn&apos;t load saved status. Retry</button>;
   if (state === "loading") return <span className="btn" aria-hidden="true" style={{ visibility: "hidden" }}>☆ Save model</span>;
-  if (state === "anon") return <Link className="btn" href={`/login?next=/models/${slug}`}>☆ Log in to save</Link>;
+  if (state === "anon") return <Link className="btn" prefetch={false} href={`/login?next=/models/${slug}`}>☆ Log in to save</Link>;
   const saved = state === "saved";
   return (
     <>

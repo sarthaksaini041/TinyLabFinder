@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
 const base = process.env.AUDIT_ORIGIN || "http://localhost:3000";
+const initialResults = 12;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] });
 try {
   for (const width of [390, 1366]) {
@@ -9,6 +10,19 @@ try {
       extraHTTPHeaders: { "x-vercel-ip-country": "US" } });
     await page.goto(base, { waitUntil: "networkidle" });
     assert.equal(await page.getByRole("region", { name: "Cookie notice" }).count(), 0);
+    const cards = page.locator(".finder-cards > li");
+    const count = page.locator(".results-count");
+    const total = Number((await count.innerText()).split(" ")[0]);
+    assert(total > initialResults, "The catalog has more models than the initial Finder list");
+    assert.equal(await cards.count(), initialResults);
+    const showMore = page.getByRole("button", { name: /^Show \d+ more models?$/ });
+    const expandResults = async () => {
+      const url = page.url();
+      await showMore.press("Enter");
+      await page.waitForFunction((index) =>
+        document.activeElement === document.querySelectorAll(".finder-cards .card__title a")[index], initialResults);
+      assert.equal(page.url(), url, "Expanding the Finder preserves the URL");
+    };
     const prices = await page.evaluate(async () => (await (await fetch("/api/prices?market=EBAY_US")).json()).prices);
     const lows = Object.values(prices).map(({ min }) => min).sort((a, b) => a - b);
     assert(lows.length > 0, "Buyer-flow test requires a database with fresh US price observations");
@@ -17,11 +31,18 @@ try {
     const fields = width === 390 ? page.getByRole("dialog", { name: "Filters" }) : page.locator(".finder-sidebar");
     await fields.getByRole("spinbutton", { name: "Maximum price" }).fill(String(cap));
     if (width === 390) await fields.getByRole("button", { name: /^Show .*model/ }).click();
-    const cards = page.locator(".finder-cards > li");
     const expected = lows.filter((price) => price <= cap).length;
+    assert.equal(await count.innerText(), `${expected} of ${total} models`);
+    assert.equal(await cards.count(), Math.min(expected, initialResults));
+    if (expected > initialResults) await expandResults();
     await page.waitForFunction((n) => document.querySelectorAll(".finder-cards > li").length === n, expected);
     await page.getByRole("button", { name: /Remove Max/ }).click();
-    for (let i = 0; i < 3; i++) await cards.nth(i).getByRole("button", { name: "Add to compare" }).click();
+    await cards.first().getByRole("button", { name: "Add to compare" }).click();
+    if (expected <= initialResults) await expandResults();
+    assert.equal(await cards.count(), total);
+    assert.equal(await cards.first().getByRole("button", { name: "In compare" }).getAttribute("aria-pressed"), "true");
+    await cards.nth(1).getByRole("button", { name: "Add to compare" }).click();
+    await cards.last().getByRole("button", { name: "Add to compare" }).click();
     await cards.last().scrollIntoViewIfNeeded();
     const action = cards.last().getByRole("link", { name: "View specs" });
     await action.scrollIntoViewIfNeeded();
@@ -33,7 +54,7 @@ try {
     assert.equal(await remove.count(), 3);
     await remove.last().click();
     assert.equal(new URL(page.url()).searchParams.get("m").split(",").length, 2);
-    console.log(`Passed budget, chips, tray and three-model comparison at ${width}px`);
+    console.log(`Passed budget, Finder expansion, chips, tray and three-model comparison at ${width}px`);
 
     await page.goto(base + "/compare/3080-micro-vs-7080-micro", { waitUntil: "domcontentloaded" });
     const specRow = page.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "M.2 NVMe slots" }) });
