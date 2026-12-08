@@ -182,7 +182,7 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m75q-gen-2",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M75q Gen 2 Tiny", shortName: "M75q Gen 2",
-    pageUpdated: "2026-12-06",
+    pageUpdated: "2026-12-08",
     released: 2020, chipset: "AMD PRO 500",
     cpus: ["r5-4650ge", "r7-4750ge"],
     additionalCpuOptions: [
