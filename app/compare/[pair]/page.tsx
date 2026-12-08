@@ -7,6 +7,7 @@ import { COMPARISONS, comparisonsFor } from "../../../data/comparisons";
 import { useCasesFor } from "../../../data/usecases";
 import { ShareLinks } from "../../../components/ShareLinks";
 import { ComparisonListingLinks, ComparisonMarketplace } from "../../../components/ComparisonMarketplace";
+import { comparisonEvidence, comparisonNetworkSources } from "../../../lib/comparison-evidence";
 import { absoluteUrl } from "../../../lib/site";
 import { getView, nvmeStorageLabel } from "../../../lib/catalog";
 
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${d.c.title} for a home server`;
   const description = d.c.slug === DELL_MICRO_PAIR
     ? "Compare the Dell OptiPlex 3080 and 7080 Micro: one vs two NVMe storage slots, and optional Ethernet or graphics configurations on select 7080 Micro units."
-    : `${d.c.question} ${differences(d.a, d.b)[0]}`;
+    : comparisonEvidence(d.c.slug)?.description ?? `${d.c.question} ${differences(d.a, d.b)[0]}`;
   return {
     title,
     description,
@@ -46,8 +47,10 @@ export default async function PairPage({ params }: Props) {
   if (!d) notFound();
   const { c, a, b } = d;
   const dellPair = c.slug === DELL_MICRO_PAIR;
+  const evidence = comparisonEvidence(c.slug);
   const modelWithGraphicsOption = dellPair ? [a, b].find((m) => m.slug === "dell-optiplex-7080-micro") : undefined;
   const specModels = [a, b];
+  const sources = evidence?.sources ?? comparisonNetworkSources(specModels);
   const others = [...comparisonsFor(a.slug), ...comparisonsFor(b.slug)].filter((o, i, arr) => o.slug !== c.slug && arr.findIndex((x) => x.slug === o.slug) === i).slice(0, 6);
   return (
     <>
@@ -60,7 +63,14 @@ export default async function PairPage({ params }: Props) {
           <li><strong>Expansion:</strong> The 3080 Micro does not have a PCIe card slot. The <a href={modelWithGraphicsOption.pcieNote.sourceUrl}>Dell 7080 Micro service manual</a> documents an optional graphics-card setup. This is not a guarantee that arbitrary network or storage cards will fit.</li>
           <li><strong>Networking:</strong> The 3080 Micro has no documented internal second Ethernet option. On select 7080 Micro configurations, <a href={modelWithGraphicsOption.internalNicNote.specUrl}>Dell lists second GbE and 5/2.5GbE add-in cards</a>. {modelWithGraphicsOption.internalNicNote.checks} See the <a href={modelWithGraphicsOption.internalNicNote.serviceUrl}>Dell riser and bracket procedure</a>.</li>
         </ul>
+      ) : evidence ? (
+        <ul className="prose">
+          {evidence.findings.map(({ label, text }) => <li key={label}><strong>{label}:</strong> {text}</li>)}
+        </ul>
       ) : <ul className="prose">{differences(a, b).map((t) => <li key={t}>{t}</li>)}</ul>}
+      {sources.length > 0 && <p className="small muted">Manufacturer references: {sources.map(({ label, href }, index) =>
+        <span key={href}>{index > 0 && " · "}<a href={href}>{label}</a></span>
+      )}.</p>}
       <h2>Full spec comparison</h2>
       <CompareTable models={specModels} />
       {(a.confidence === "check" || b.confidence === "check") && (
