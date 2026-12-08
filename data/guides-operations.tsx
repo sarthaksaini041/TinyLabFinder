@@ -5,6 +5,34 @@ const published = "2026-11-23";
 
 export const OPERATIONS_GUIDES: Guide[] = [
   {
+    slug: "wake-on-lan-used-mini-pc",
+    category: "workloads",
+    title: "Set up and troubleshoot Wake-on-LAN on a used mini PC",
+    description: "Check the wired port, firmware and operating system, then test Wake-on-LAN from the power state you actually use.",
+    published: "2026-12-08", updated: "2026-12-08",
+    body: () => (
+      <>
+        <p>Enable Wake-on-LAN in firmware and in the operating system, then send a magic packet to the wired Ethernet port’s MAC address from a second device on the same network. Test the specific sleep or shutdown state you plan to use while the mini PC is still plugged in.</p>
+        <h2>Check the listing before buying</h2>
+        <p>Look up the exact machine type or Service Tag with the <Link href="/guides/used-mini-pc-model-numbers">model number guide</Link> and find Wake-on-LAN in its manual. Ask the seller to show the firmware menu if waking remotely is essential. It is also worth confirming that the <Link href="/guides/used-mini-pc-bios-password">firmware setup is unlocked</Link>.</p>
+        <h2>Test from a second device on the same wired network</h2>
+        <ol>
+          <li>Plug the host into its intended Ethernet port. Record the MAC address of that interface. Start with the onboard wired port if the system also has an optional Ethernet module.</li>
+          <li>Enable Wake-on-LAN in firmware. On Linux, <code>ethtool INTERFACE</code> shows supported wake modes and the active mode. If the adapter lists <code>g</code> support, test <code>sudo ethtool -s INTERFACE wol g</code>, substituting your interface name. Use your network manager’s settings to persist it if the test succeeds. On Windows, check the adapter’s power management and Wake on Magic Packet settings.</li>
+          <li>Put the mini PC in the expected sleep state and send a magic packet from a device on the same network. Repeat from a normal shutdown if the exact machine documents wake from that state.</li>
+        </ol>
+        <h2>Find where the wake path stops</h2>
+        <dl className="faq">
+          <div><dt>It wakes from sleep but fails after shutdown</dt><dd>Check which power states the system supports. Check any firmware deep sleep option and review Windows Advanced power settings and Fast Startup if Windows manages shutdown.</dd></div>
+          <div><dt>No link at the switch</dt><dd>Check that the adapter is still connected to AC power and the Ethernet cable is on the intended port. Check that the network adapter retains standby power.</dd></div>
+          <div><dt>It wakes on the same LAN only</dt><dd>Keep the sender on the target network. An automation service can run on that network and send the wake packet locally. See <Link href="/guides/home-assistant-mini-pc">how to plan a Home Assistant host</Link>.</dd></div>
+        </dl>
+        <p>Record the settings and test once more during the <Link href="/guides/used-mini-pc-first-week">seller’s return window</Link>. For remote console and firmware access, check the exact unit’s <Link href="/best/mini-pcs-with-intel-vpro-amt">vPro and AMT options</Link>.</p>
+        <p>See <a href="https://www.dell.com/support/kbdoc/en-us/000129137/wake-on-lan-wol-troubleshooting-best-practices">Dell’s Wake-on-LAN guide</a> and the <a href="https://man7.org/linux/man-pages/man8/ethtool.8.html">ethtool manual</a>. Use the matched owner’s manual for model-specific settings.</p>
+      </>
+    ),
+  },
+  {
     slug: "jellyfin-direct-play-vs-transcoding",
     category: "workloads",
     title: "Jellyfin Direct Play vs transcoding on a mini PC",

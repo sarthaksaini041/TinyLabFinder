@@ -62,7 +62,7 @@ US asking prices and the daily sync are live.
 - [ ] Add more spec fields: PCIe generation per M.2 slot, dimensions, USB-C/Thunderbolt, IOMMU, ECC.
 - [x] Proxmox three-node cluster, Lenovo and HP product numbers, BIOS password, adapter, no-POST and first-week test guides.
 - [x] HP Flex IO module compatibility guide.
-- [ ] Add "[model] vs N100" pages for the most-searched models.
+- [x] Add N100/N150 comparisons for five models selected by recent production model-page views. See `docs/SEO-PLAN.md` for the period and tie-break.
 
 ### Features
 - [ ] Community power-reading submission form, with moderation. It must fill `PowerRecord` (config, method, date, source).

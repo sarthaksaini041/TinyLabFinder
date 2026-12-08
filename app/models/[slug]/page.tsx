@@ -31,6 +31,7 @@ import { isFreshUsPrice, marketDate, usMoney } from "../../../lib/prices/evidenc
 import { SESSION_COOKIE } from "../../../lib/auth/session";
 
 type Props = { params: Promise<{ slug: string }> };
+const measurementDate = (date: string) => date.length === 4 ? date : marketDate(date);
 
 export function generateStaticParams() {
   return CATALOG.map((m) => ({ slug: m.slug }));
@@ -202,12 +203,12 @@ export default async function ModelPage({ params }: Props) {
 
 
           <h2 id="power">Power consumption</h2>
-          {power.length === 1 && <p className="prose">{power[0].config} Measured idle draw was {measuredIdle(m)?.label}. {power[0].loadW && <>Load draw was {power[0].loadW} W. </>}{power[0].method}. <a href={power[0].source.url}>{power[0].source.label}</a> ({power[0].measuredOn}). {power[0].via && <a href={power[0].via.url}>{power[0].via.label}</a>}</p>}
+          {power.length === 1 && <p className="prose">{power[0].config} Measured idle draw was {measuredIdle(m)?.label}. {power[0].loadW && <>Load draw was {power[0].loadW} W. </>}{power[0].method}. <a href={power[0].source.url}>{power[0].source.label}</a> ({measurementDate(power[0].measuredOn)}). {power[0].via && <a href={power[0].via.url}>{power[0].via.label}</a>}</p>}
           {power.length > 1 ? (
             <div className="table-scroll"><table className="grid-table">
               <thead><tr><th>Idle</th><th>Load</th><th>Configuration</th><th>Method</th><th>Source</th></tr></thead>
               <tbody>{power.map((p) => (
-                <tr key={p.source.url + p.config}><td>{p.idleMaxW ? `${p.idleW}–${p.idleMaxW}` : `~${p.idleW}`} W</td><td>{p.loadW ? `${p.loadW} W` : "–"}</td><td>{p.config}</td><td>{p.method} ({p.measuredOn})</td>
+                <tr key={p.source.url + p.config}><td>{p.idleMaxW ? `${p.idleW}–${p.idleMaxW}` : `~${p.idleW}`} W</td><td>{p.loadW ? `${p.loadW} W` : "–"}</td><td>{p.config}</td><td>{p.method} ({measurementDate(p.measuredOn)})</td>
                   <td><a href={p.source.url} rel="nofollow noopener" target="_blank">{p.source.label}</a>{p.via && <span className="small muted"> (cited via <a href={p.via.url} rel="nofollow noopener" target="_blank">{p.via.label}</a>)</span>}</td></tr>
               ))}</tbody>
             </table></div>

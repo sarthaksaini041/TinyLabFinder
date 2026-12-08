@@ -10,7 +10,6 @@ import type { Guide } from "./guides";
 // they cannot drift from the spec pages. Anything unofficial is labelled as such.
 
 const byGen = [...CATALOG].sort((a, b) => a.brand.localeCompare(b.brand) || a.released - b.released);
-const intel = CATALOG.filter((m) => m.vendor === "Intel");
 const UPDATED = "2026-09-25";
 
 export const NEW_GUIDES: Guide[] = [
@@ -341,9 +340,9 @@ export const NEW_GUIDES: Guide[] = [
     slug: "used-mini-pc-vs-n100",
     published: "2026-09-25",
     category: "buying",
-    title: "Used business mini PC vs a new Intel N100 mini PC for a home server",
+    title: "Used business mini PC vs Intel N100 or N150 for a home server",
     description: "A used Lenovo Tiny, OptiPlex Micro or EliteDesk Mini against a new Intel N100/N150 mini PC: cores, RAM ceiling, expansion, media decoding and warranty, compared on published specs.",
-    updated: UPDATED,
+    updated: "2026-12-08",
     models: (m) => m.vendor === "Intel",
     related: [
       { href: "/best/best-budget-mini-pc-home-server", label: "Best budget used mini PCs" },
@@ -352,34 +351,34 @@ export const NEW_GUIDES: Guide[] = [
     body: () => (
       <>
         <p>
-          New Intel N100/N150 boxes are the other common starting point for a home server. Both are good choices; they are good at
-          different things. The N100 figures below are from <a href="https://www.intel.com/content/www/us/en/products/sku/231803/intel-processor-n100-6m-cache-up-to-3-40-ghz/specifications.html" rel="nofollow noopener" target="_blank">Intel&apos;s specification page</a>.
+          Choose an N100 or N150 mini PC if a complete new unit fits your memory, storage and port needs. Choose a used business mini PC when you need a documented higher RAM ceiling, more drive bays or a specific internal expansion path.
         </p>
-        <div className="table-scroll panel" style={{ padding: 0 }}>
+        <div className="table-scroll panel" role="region" aria-label="N100, N150 and used mini PC specifications" tabIndex={0}>
           <table className="grid-table">
-            <thead><tr><th scope="col"></th><th scope="col">Intel N100 (new mini PC)</th><th scope="col">Typical used 1-litre business PC</th></tr></thead>
+            <caption>Published processor specs and chassis checks</caption>
+            <thead><tr><th scope="col">Feature</th><th scope="col">Intel N100</th><th scope="col">Intel N150</th><th scope="col">Used business mini PC</th></tr></thead>
             <tbody>
-              <tr><th scope="row">CPU</th><td>4 cores / 4 threads, 6 W TDP</td><td>2–14 cores, 35 W &quot;T&quot; desktop CPUs (e.g. i5-8500T: 6 cores)</td></tr>
-              <tr><th scope="row">Max memory</th><td>16 GB (Intel spec), single channel</td><td>32–64 GB official, two SODIMM slots</td></tr>
-              <tr><th scope="row">Media decode</th><td>Includes AV1 decode</td><td>10-bit HEVC from 7th gen; AV1 from 11th gen</td></tr>
-              <tr><th scope="row">Expansion</th><td>Varies by model; many have 2.5GbE ports built in</td><td>PCIe riser on some Lenovo Tiny models; vendor NIC modules on HP</td></tr>
-              <tr><th scope="row">CPU upgrade</th><td>Soldered</td><td>Socketed on most (swap to a better CPU of the same generation)</td></tr>
-              <tr><th scope="row">Warranty</th><td>New, with warranty</td><td>Usually a short seller warranty</td></tr>
+              <tr><th scope="row">CPU</th><td>4 cores / 4 threads, up to 3.4 GHz</td><td>4 cores / 4 threads, up to 3.6 GHz</td><td>Check the fitted processor. A Core i5-8500T has six cores and six threads.</td></tr>
+              <tr><th scope="row">Max memory</th><td>16 GB (Intel spec), single channel</td><td>16 GB (Intel spec), single channel</td><td>Many models document 32 or 64 GB across two SO-DIMM slots. Check the exact model.</td></tr>
+              <tr><th scope="row">Media acceleration</th><td colSpan={2}>Intel Quick Sync Video. Check the media server’s support for each codec and your operating system.</td><td>Use the <Link href="/guides/quick-sync-generations-plex-jellyfin">CPU codec checker</Link> for your source format.</td></tr>
+              <tr><th scope="row">Expansion</th><td colSpan={2}>Check the finished box for usable SSD positions and the number and speed of Ethernet ports.</td><td>Some ThinkCentre Tiny models take a PCIe riser. Some HP Minis take optional port modules.</td></tr>
+              <tr><th scope="row">Warranty</th><td colSpan={2}>Compare the manufacturer’s warranty and the seller’s return terms.</td><td>Check the seller’s coverage and who pays for a return.</td></tr>
             </tbody>
           </table>
         </div>
-        <h2>Pick the N100 if</h2>
+        <h2>When the N150 is worth a closer look</h2>
+        <p>Intel lists a higher maximum turbo frequency for the N150. Both have the same published core count and memory limit. Compare the finished systems for included RAM, SSDs, ports and warranty before paying extra for either. Use the exact configuration’s <Link href="/guides/mini-pc-power-consumption">wall-power measurements</Link> when electricity cost matters.</p>
+        <h2>When to buy used</h2>
+        <p>For several VMs, compare the <Link href="/best/mini-pcs-that-support-64gb-ram">models with documented 64 GB RAM</Link>. For a router or fast storage, check the <Link href="/best/mini-pcs-with-faster-than-gigabit-networking">specific built-in or upgradeable Ethernet path</Link>. Include any missing memory, SSD and adapter in your checkout total.</p>
+        <h2>Compare a specific used model</h2>
         <ul>
-          <li>You want the lowest likely idle power, built-in 2.5GbE and a warranty.</li>
-          <li>Your services fit in 16 GB (Home Assistant, Pi-hole, a few containers, Jellyfin with AV1).</li>
+          <li><Link href="/guides/dell-optiplex-7080-micro-vs-n100">Dell OptiPlex 7080 Micro vs Intel N100 and N150</Link></li>
+          <li><Link href="/guides/lenovo-thinkcentre-m720q-vs-n100">Lenovo ThinkCentre M720q vs Intel N100 and N150</Link></li>
+          <li><Link href="/guides/lenovo-thinkcentre-m920q-vs-n100">Lenovo ThinkCentre M920q vs Intel N100 and N150</Link></li>
+          <li><Link href="/guides/hp-elite-mini-800-g9-vs-n100">HP Elite Mini 800 G9 vs Intel N100 and N150</Link></li>
+          <li><Link href="/guides/dell-optiplex-7050-micro-vs-n100">Dell OptiPlex 7050 Micro vs Intel N100 and N150</Link></li>
         </ul>
-        <h2>Pick a used business mini PC if</h2>
-        <ul>
-          <li>You need more than 16 GB of RAM for VMs, or more CPU threads.</li>
-          <li>You want a PCIe slot for 10GbE or a multi-port NIC, or plan a matching three-node cluster cheaply.</li>
-        </ul>
-        <p>Used models that decode AV1 too: <Link href="/?media=av1">filter the finder for AV1 decode</Link>.</p>
-        <p className="small muted">Intel-based used models in our database: {intel.length}.</p>
+        <p>Processor specifications are from <a href="https://www.intel.com/content/www/us/en/products/sku/231803/intel-processor-n100-6m-cache-up-to-3-40-ghz/specifications.html">Intel N100</a> and <a href="https://www.intel.com/content/www/us/en/products/sku/241636/intel-processor-n150-6m-cache-up-to-3-60-ghz/specifications.html">Intel N150</a>.</p>
       </>
     ),
   },

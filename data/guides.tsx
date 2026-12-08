@@ -11,6 +11,7 @@ import { HOME_SERVER_GUIDES } from "./guides-home-server";
 import { OPERATIONS_GUIDES } from "./guides-operations";
 import { DEPLOYMENT_GUIDES } from "./guides-deployment";
 import { HARDWARE_PLANNING_GUIDES } from "./guides-hardware-planning";
+import { N_SERIES_GUIDES } from "./guides-n-series";
 
 export const GUIDE_CATEGORIES = {
   buying: "Buying & power",
@@ -124,6 +125,7 @@ export const GUIDES: Guide[] = [
   ...OPERATIONS_GUIDES,
   ...HOME_SERVER_GUIDES,
   ...NEW_GUIDES,
+  ...N_SERIES_GUIDES,
 ];
 
 export const getGuide = (slug: string) => GUIDES.find((g) => g.slug === slug);

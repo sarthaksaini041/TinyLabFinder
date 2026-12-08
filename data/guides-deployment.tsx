@@ -190,18 +190,19 @@ export const DEPLOYMENT_GUIDES: Guide[] = [
     category: "buying",
     title: "Your first week with a used mini PC home server",
     description: "Use the return window to check the included hardware, unlock status, drive health, network link, real workload and restore process before a mini PC goes live.",
-    published: edition, updated: edition,
+    published: edition, updated: "2026-12-08",
     related: [backup, { href: "/guides/check-used-nvme-ssd-health", label: "Check used SSD health" }, { href: "/guides/used-mini-pc-no-post", label: "Diagnose startup problems" }],
     body: () => (
       <>
+        <p>Use the seller’s return window to confirm the unit matches the listing, test its memory and storage, and run a real workload. Save the results before moving important services onto the machine.</p>
         <h2>On arrival</h2>
         <p>Photograph the unit and adapter labels, inspect the chassis and ports, and match the CPU, RAM, SSD and included hardware to the listing. Check firmware access and reconnect power once to confirm expected startup behavior.</p>
         <h2>Before installing a workload</h2>
-        <p>Check the storage health counters and run the system’s built-in diagnostics when available. Install the operating system on storage you have verified. Record the exact model, BIOS version and network settings. Use the vendor’s update instructions before changing firmware.</p>
+        <p>Run the vendor’s built-in diagnostics if available and run a bootable memory test with the RAM you intend to keep. Check the <Link href="/guides/check-used-nvme-ssd-health">SSD’s SMART health log</Link> before installing the operating system. Record the exact model, BIOS version and network settings.</p>
         <h2>During the first few days</h2>
-        <p>Test the service you bought the machine to run. Try a representative video, guest migration, camera recording or backup job. Watch for thermal throttling, link drops and storage errors. If electrical cost affected the choice, measure average draw at the wall during idle and ordinary use.</p>
+        <p>Try a representative video, guest migration, camera recording or backup job. If a sustained workload makes the fan rattle or causes throttling, <Link href="/guides/used-mini-pc-fan-noise-thermal-paste">check the airflow and fan</Link> before buying parts. Use <code>powertop</code> on Linux to identify unexpected wakeups and measure average draw at the wall if electrical cost affected the purchase.</p>
         <h2>Before the return window closes</h2>
-        <p>Run and restore a backup. Reboot the machine and make sure it returns to service. Compare any faults with the seller’s terms while a return is still possible. Document your results so a later disk or network fault has a baseline.</p>
+        <p>Run and restore a backup. Reboot the machine and make sure it returns to service. If you depend on remote startup, <Link href="/guides/wake-on-lan-used-mini-pc">test Wake-on-LAN</Link> from the power state you actually use. Document repeat faults while a return is still possible.</p>
       </>
     ),
   },

@@ -5,6 +5,30 @@ const published = "2026-11-23";
 
 export const HARDWARE_PLANNING_GUIDES: Guide[] = [
   {
+    slug: "used-mini-pc-fan-noise-thermal-paste",
+    category: "upgrades",
+    title: "Fix fan noise and overheating on a used mini PC",
+    description: "Separate normal fan activity from blocked airflow, a damaged fan or poor heatsink contact before buying parts or replacing thermal paste.",
+    published: "2026-12-08", updated: "2026-12-08",
+    body: () => (
+      <>
+        <p>Start with an unobstructed air path and check whether the CPU is busy. A fan that rattles or a mini PC that shuts down under normal use needs a hardware check before you change thermal paste.</p>
+        <h2>Separate workload noise from a cooling problem</h2>
+        <dl className="faq">
+          <div><dt>Fan speeds up only during a backup, transcode or update</dt><dd>Check CPU activity and compare the same task after it settles. If media conversion is the cause, <Link href="/guides/jellyfin-direct-play-vs-transcoding">check why the stream is transcoding</Link>.</dd></div>
+          <div><dt>Fan stays fast at idle</dt><dd>Check for background work and make sure the intake and exhaust are open. Inspect the fan and heatsink fins for dust. Use the same placement and workload when comparing before and after.</dd></div>
+          <div><dt>Grinding, fan errors or thermal shutdown</dt><dd>Stop the workload and run the manufacturer’s fan diagnostics if available. Document the fault for the seller while you can still return the unit.</dd></div>
+        </dl>
+        <h2>Check the service manual before opening the case</h2>
+        <p>Use the <Link href="/guides/used-mini-pc-model-numbers">exact model and chassis identifier</Link> to find the service manual. Shut down and unplug the unit before cleaning or replacing a fan. Follow the manual for removing the cover, cleaning the cooling assembly and identifying the right replacement part.</p>
+        <h2>Replace thermal material when the work calls for it</h2>
+        <p>If the heatsink has to come off, follow the model’s service instructions for thermal paste, pads and screw order. Keep pads where the manufacturer specifies them. Replacement thermal material will not fix a blocked exhaust or a failing fan.</p>
+        <p>After service, repeat an ordinary workload with the cover installed and record fan behavior or throttling. Use the <Link href="/guides/used-mini-pc-first-week">first-week checks</Link> to document repeat faults. If you are comparing wall power too, keep the configuration and load the same as described in the <Link href="/guides/mini-pc-power-consumption">mini PC power guide</Link>.</p>
+        <p>Source <a href="https://www.dell.com/support/kbdoc/en-us/000130867/how-to-troubleshoot-a-overheating-shutdown-or-thermal-issue-on-a-dell-pc">Dell’s overheating and fan noise guidance</a>.</p>
+      </>
+    ),
+  },
+  {
     slug: "hp-flex-io-mini-compatibility",
     category: "upgrades",
     title: "HP Flex IO compatibility for used Desktop Minis",
