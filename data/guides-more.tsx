@@ -257,8 +257,8 @@ export const NEW_GUIDES: Guide[] = [
     slug: "mini-pc-opnsense-pfsense-router",
     category: "workloads",
     title: "Using a used mini PC as an OPNsense or pfSense router",
-    description: "Which used 1-litre PCs make good OPNsense or pfSense routers, how to get a second (or fourth) network port without USB, and what to avoid.",
-    updated: "2026-12-05",
+    description: "Choose between two Ethernet ports and one port with a VLAN-capable managed switch for a used OPNsense or pfSense mini PC. Check what hardware the listing includes.",
+    updated: "2026-12-08",
     models: hasInternalSecondEthernet,
     related: [
       { href: "/best/mini-pcs-for-opnsense-router", label: "Mini PCs that work as a router" },
@@ -266,14 +266,21 @@ export const NEW_GUIDES: Guide[] = [
     ],
     body: () => (
       <>
+        <h2>Does a mini PC router need two Ethernet ports?</h2>
         <p>
-          For separate physical WAN and LAN links, look for a real second Ethernet option rather than just a spare-looking slot. A single port can also carry separate VLANs with a managed switch.
+          With an unmanaged switch, choose a mini PC with two supported physical Ethernet ports: one for WAN and one for LAN.
+          Check a rear photo for both jacks. A spare-looking expansion slot is not a second port.
         </p>
-        <h2>Ways to get a second port, best first</h2>
+        <p>
+          Already have a managed switch that supports 802.1Q VLANs? A single built-in Ethernet port can carry WAN and LAN on separate tagged networks.
+          This is a <a href="https://docs.netgate.com/pfsense/en/latest/multiwan/single-interface.html">router on a stick</a>: it does not add a physical port or require a USB adapter.
+          Both networks share the switch-to-router link. If you do not want to configure VLAN separation, choose two physical ports instead.
+        </p>
+        <h2>How to add a second physical Ethernet port</h2>
         <ol>
-          <li><strong>PCIe card</strong> (Lenovo Tiny riser models): a dual- or quad-port Intel NIC gives the most reliable result and room for VLANs.</li>
+          <li><strong>PCIe card</strong> (Lenovo Tiny riser models): a compatible dual- or quad-port NIC adds physical jacks. Check the exact card, riser and bracket.</li>
           <li><strong>Vendor module</strong> (HP Flex IO): a second Ethernet port in the chassis. Match the module version to the generation.</li>
-          <li><strong>USB adapter:</strong> works, especially with VLANs on a managed switch (&quot;router on a stick&quot;), but is the least robust option for a firewall.</li>
+          <li><strong>USB adapter:</strong> adds a separate physical jack. Verify the adapter chipset is supported by your firewall software before buying.</li>
         </ol>
         <h2>Models with an internal second-port option</h2>
         <p>
