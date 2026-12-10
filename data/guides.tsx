@@ -93,7 +93,7 @@ export const GUIDES: Guide[] = [
       <>
         <p>Refurbished office mini PCs are cheap because they come by the pallet. Listings are often vague, so the same model can be a bargain or a dud depending on what is actually in the box. Check these before you pay, or <a href="#listing-cost">compare the ready-to-use cost of two listings</a>.</p>
         <h2>1. The exact CPU, not &quot;Core i5&quot;</h2>
-        <p>An &quot;EliteDesk 800 G3 Mini i5&quot; can be a 6th-gen i5-6500T or a 7th-gen i5-7500T, and only the second hardware-decodes 4K HEVC. Look for the full model number in the title, a photo of the BIOS or System Information screen, or ask the seller.</p>
+        <p>An &quot;EliteDesk 800 G3 Mini i5&quot; can be a 6th-gen i5-6500T or a 7th-gen i5-7500T. Both support hardware decoding for 8-bit HEVC (4:2:0), but only the i5-7500T supports it for 10-bit HEVC (4:2:0). That distinction matters if your server needs to convert the video; Direct Play does not require the server to decode it. See <a href="https://www.intel.com/content/www/us/en/docs/onevpl/developer-reference-media-intel-hardware/1-1/overview.html">Intel’s generation-by-generation decode tables</a>. Look for the full model number in the title, a photo of the BIOS or System Information screen, or ask the seller.</p>
         <h2>2. RAM: how much, and in how many sticks</h2>
         <p>On a two-slot model, one 16 GB stick leaves a slot free for a compatible second stick. Two 8 GB sticks leave no free slot, so budget for replacement RAM if you need more.</p>
         <p>For an <Link href="/models/hp-elitedesk-800-g5-mini">HP EliteDesk 800 G5 Desktop Mini</Link> advertised with 16 GB, there is a trade-off: 1 × 16 GB leaves a socket free but runs in single-channel mode; 2 × 8 GB uses both sockets and runs in dual-channel mode. Mixed capacities use flex mode, not dual-channel across all memory. Check the two installed module sizes rather than relying on the total. <a href="https://h10032.www1.hp.com/ctg/Manual/c06439994.pdf#page=39">HP memory channel guide</a>.</p>
@@ -109,6 +109,9 @@ export const GUIDES: Guide[] = [
         </ul>
         <h2>5. BIOS and management locks</h2>
         <p>Ex-corporate machines sometimes keep a BIOS administrator password or remote-management settings. Ask the seller to confirm the BIOS is unlocked, and avoid listings that mention a locked BIOS unless you know how to deal with it.</p>
+        <h3 id="windows-organization-setup">Will Windows setup ask for the previous company’s account?</h3>
+        <p>An unlocked BIOS and a working Windows desktop do not prove a PC was released from Windows Autopilot. Before paying for an ex-office PC you intend to use with Windows, ask whether the original organization deregistered the device and whether you can return it if setup still requires its account.</p>
+        <p>If internet-connected Windows setup names an unfamiliar organization and requires its work account, stop before entering credentials. Ask the seller to arrange deregistration with the previous owner or return the PC within the return window. A generic Microsoft sign-in prompt alone is not the same warning, and a fresh Windows installation is not proof of deregistration. See Microsoft’s <a href="https://learn.microsoft.com/en-us/autopilot/user-driven">organization sign-in example</a> and <a href="https://learn.microsoft.com/en-us/autopilot/registration-overview#deregister-a-device">device deregistration guidance</a>.</p>
         <h2>6. Expansion parts are sold separately</h2>
         <p>PCIe risers for Lenovo Tiny models and HP Flex IO network modules are almost never included. If you need a second NIC, price the part before choosing the model.</p>
         <h2>7. Judge the price by configuration</h2>
