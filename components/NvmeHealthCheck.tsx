@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { assessHealth, EMPTY_HEALTH, type HealthInputs } from "../lib/nvme-health";
+import { assessHealth, boundNvmeInput, EMPTY_HEALTH, type HealthInputs } from "../lib/nvme-health";
 import { parseSmartctlText, SMARTCTL_MAX_CHARS } from "../lib/smartctl-text";
 
 const fields: { key: keyof HealthInputs; label: string; hint: string; max: number }[] = [
@@ -38,7 +38,7 @@ export function NvmeHealthCheck() {
         if (!event.currentTarget.open && logInput.current) logInput.current.value = "";
       }}>
         <summary>Paste a smartctl NVMe health log</summary>
-        <p className="small" id="nvme-import-help">Include the SMART/Health Information header and one drive’s values from English smartctl output. Import replaces all five entries. Missing readings become blank. The pasted text stays in this browser and is cleared after import.</p>
+        <p className="small" id="nvme-import-help">Paste the SMART/Health Information section from one English smartctl report, without the serial number or device identity. Import replaces all five entries. Missing readings become blank. The pasted text stays in this browser and is cleared after import.</p>
         <label htmlFor="nvme-log-input">SMART/Health Information log</label>
         <textarea id="nvme-log-input" ref={logInput} rows={5} spellCheck={false}
           autoComplete="off" autoCorrect="off" aria-describedby="nvme-import-help"
@@ -56,11 +56,9 @@ export function NvmeHealthCheck() {
         {fields.map(({ key, label, hint, max }) => (
           <div key={key} style={{ minWidth: 0, maxWidth: "100%" }}>
             <label htmlFor={`nvme-health-${key}`}>{label}</label><br />
-            <input id={`nvme-health-${key}`} type="text" style={{ boxSizing: "border-box", width: "100%", maxWidth: "16rem" }} maxLength={key === "errors" ? undefined : max} autoComplete="off" inputMode={key === "warning" ? "text" : "numeric"} aria-invalid={result.invalid.includes(key)}
+            <input id={`nvme-health-${key}`} type="text" style={{ boxSizing: "border-box", width: "100%", maxWidth: "16rem" }} autoComplete="off" inputMode={key === "warning" ? "text" : "numeric"} aria-invalid={result.invalid.includes(key)}
               aria-describedby={`nvme-hint-${key}`} value={input[key]} onChange={e => {
-                const value = e.target.value;
-                const trimmed = key === "errors" && value.length > max ? value.trim() : value;
-                setInput({ ...input, [key]: trimmed.length > max ? trimmed.slice(0, max - 1) + "…" : trimmed });
+                setInput({ ...input, [key]: boundNvmeInput(e.target.value, max) });
               }} />
             <p className="small muted" id={`nvme-hint-${key}`}>{hint}</p>
           </div>
