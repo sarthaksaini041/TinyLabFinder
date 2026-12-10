@@ -83,7 +83,7 @@ export const GUIDES: Guide[] = [
     category: "buying",
     title: "How to check a used mini PC listing before you buy",
     description: "A practical checklist for buying an ex-office ThinkCentre Tiny, OptiPlex Micro or EliteDesk Mini: CPU, RAM, power adapter, drive caddies, BIOS locks and fair prices.",
-    updated: "2026-12-08",
+    updated: "2026-12-10",
     models: () => true,
     related: [
       { href: "/which-mini-pc", label: "Which mini PC is right for me? (quiz)" },
@@ -96,6 +96,7 @@ export const GUIDES: Guide[] = [
         <p>An &quot;EliteDesk 800 G3 Mini i5&quot; can be a 6th-gen i5-6500T or a 7th-gen i5-7500T, and only the second hardware-decodes 4K HEVC. Look for the full model number in the title, a photo of the BIOS or System Information screen, or ask the seller.</p>
         <h2>2. RAM: how much, and in how many sticks</h2>
         <p>On a two-slot model, one 16 GB stick leaves a slot free for a compatible second stick. Two 8 GB sticks leave no free slot, so budget for replacement RAM if you need more.</p>
+        <p>For an <Link href="/models/hp-elitedesk-800-g5-mini">HP EliteDesk 800 G5 Desktop Mini</Link> advertised with 16 GB, there is a trade-off: 1 × 16 GB leaves a socket free but runs in single-channel mode; 2 × 8 GB uses both sockets and runs in dual-channel mode. Mixed capacities use flex mode, not dual-channel across all memory. Check the two installed module sizes rather than relying on the total. <a href="https://h10032.www1.hp.com/ctg/Manual/c06439994.pdf#page=39">HP memory channel guide</a>.</p>
         <p>On the Dell OptiPlex <a href="https://www.dell.com/support/manuals/en-au/optiplex-3080-micro/optiplex3080_micro_specs/general-options?guid=guid-4a358253-762e-4d75-b4b9-52a5f83f9fc7&amp;lang=en-us">3080 Micro</a> and <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/general-options?guid=guid-4a358253-762e-4d75-b4b9-52a5f83f9fc7&amp;lang=en-us">7080 Micro</a>, check <strong>DIMM 1 Size</strong> and <strong>DIMM 2 Size</strong> under BIOS System Information → Memory Information. If you need a screenshot, ask for just those two rows, cropped to leave out the Service Tag and other device identifiers. If a slot isn&apos;t shown, mark it unknown, not empty. Use the <Link href="/guides/mini-pc-ram-upgrade#ram-planner">Dell Micro RAM planner</Link> to see what you&apos;d need to buy.</p>
         <h2>3. Is a power adapter included?</h2>
         <p>Many ex-office lots ship without the power brick. Lenovo and HP use proprietary barrel or rectangular connectors, so budget for the correct-wattage adapter if it is missing.</p>
