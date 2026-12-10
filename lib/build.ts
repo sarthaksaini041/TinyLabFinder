@@ -33,7 +33,9 @@ export function buildList(m: Model): BuildItem[] {
   items.push({
     id: "nvme",
     label: m.storage.m2Nvme > 1 ? `${m.storage.m2Nvme} × NVMe SSD` : "NVMe SSD",
-    spec: `M.2 ${nvmeLengthText} NVMe SSD (PCIe), e.g. 1 TB with DRAM cache or HMB for VM storage`,
+    spec: m.storage.m2Nvme > 1 && m.storage.m2Layout
+      ? `M.2 PCIe NVMe SSDs: ${m.storage.m2Layout}. For a pair, choose each drive for the slot it will occupy.`
+      : `M.2 ${nvmeLengthText} NVMe SSD (PCIe), e.g. 1 TB with DRAM cache or HMB for VM storage`,
     compatibility: `${m.storage.m2Nvme} M.2 storage ${m.storage.m2Nvme === 1 ? "slot" : "slots"}.${nvmeLengths.length > 1 ? " Check the mounting point for the chosen SSD length." : ""}${m.storage.m2Nvme > 1 ? " Two drives allow a ZFS mirror or separate boot and VM storage." : ""}`,
     keywords: `1TB M.2 ${commonLength} NVMe SSD`,
   });
