@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assessHealth, EMPTY_HEALTH } from "../lib/nvme-health";
+import { assessHealth, describeCriticalWarning, EMPTY_HEALTH } from "../lib/nvme-health";
 const noFlags = { warning: "0x00", used: "8%", spare: "100%", threshold: "10", errors: "0" };
 test("only complete valid NVMe readings can yield no flags", () => {
   assert.equal(assessHealth(noFlags).clear, true);
@@ -29,4 +29,19 @@ test("media errors stay within the unsigned 128-bit field without rounding", () 
     assert.deepEqual(result.review, []);
     assert.equal(result.clear, false);
   }
+});
+
+test("each of 256 warning values decodes exactly its known flags and reports unknown bits", () => {
+  const hex = (value: number) => "0x" + value.toString(16).toUpperCase().padStart(2, "0");
+  for (let warning = 0; warning <= 255; warning++) {
+    const expected = [1, 2, 4, 8, 16, 32].filter(bit => warning & bit).map(hex);
+    if (warning & 0xc0) expected.push(hex(warning & 0xc0));
+    assert.deepEqual(describeCriticalWarning(warning).map(line => line.split(":")[0]), expected);
+    assert.deepEqual(assessHealth({ ...noFlags, warning: hex(warning) }).urgent,
+      assessHealth({ ...noFlags, warning: String(warning) }).urgent);
+  }
+  assert.match(describeCriticalWarning(0x08)[0], /read-only mode/);
+  assert.match(describeCriticalWarning(0x20)[0], /specific to that region/);
+  assert.match(describeCriticalWarning(0x80)[0], /not decoded/);
+  for (const invalid of [NaN, 256, -1, 2.5]) assert.deepEqual(describeCriticalWarning(invalid), []);
 });
