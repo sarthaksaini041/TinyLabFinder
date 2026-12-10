@@ -22,8 +22,12 @@ export function NvmeHealthCheck() {
         {fields.map(({ key, label, hint, max }) => (
           <div key={key} style={{ minWidth: 0, maxWidth: "100%" }}>
             <label htmlFor={`nvme-health-${key}`}>{label}</label><br />
-            <input id={`nvme-health-${key}`} type="text" style={{ boxSizing: "border-box", width: "100%", maxWidth: "16rem" }} maxLength={max} autoComplete="off" inputMode={key === "warning" ? "text" : "numeric"} aria-invalid={result.invalid.includes(key)}
-              aria-describedby={`nvme-hint-${key}`} value={input[key]} onChange={e => setInput({ ...input, [key]: e.target.value })} />
+            <input id={`nvme-health-${key}`} type="text" style={{ boxSizing: "border-box", width: "100%", maxWidth: "16rem" }} maxLength={key === "errors" ? undefined : max} autoComplete="off" inputMode={key === "warning" ? "text" : "numeric"} aria-invalid={result.invalid.includes(key)}
+              aria-describedby={`nvme-hint-${key}`} value={input[key]} onChange={e => {
+                const value = e.target.value;
+                const trimmed = key === "errors" && value.length > max ? value.trim() : value;
+                setInput({ ...input, [key]: trimmed.length > max ? trimmed.slice(0, max - 1) + "…" : trimmed });
+              }} />
             <p className="small muted" id={`nvme-hint-${key}`}>{hint}</p>
           </div>
         ))}
