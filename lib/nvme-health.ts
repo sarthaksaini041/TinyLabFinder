@@ -9,7 +9,9 @@ export function assessHealth(input: HealthInputs) {
   const warning = /^(?:0x[0-9a-f]{1,2}|\d{1,3})$/i.test(warningText) ? Number(warningText) : NaN;
   const integer = (s: string, max: number) => /^\d{1,3}%?$/.test(s.trim()) && Number(s.trim().replace(/%$/, "")) <= max ? Number(s.trim().replace(/%$/, "")) : NaN;
   const used = integer(input.used, 255), spare = integer(input.spare, 100), threshold = integer(input.threshold, 100);
-  const errors = /^\d{1,39}$/.test(input.errors.trim()) ? BigInt(input.errors.trim()) : null;
+  const rawErrors = /^\d{1,39}$/.test(input.errors.trim()) ? BigInt(input.errors.trim()) : null;
+  // MediaErrors is a 16-byte unsigned counter, not just any 39 digits.
+  const errors = rawErrors !== null && rawErrors < (1n << 128n) ? rawErrors : null;
   const invalid = (Object.keys(input) as (keyof HealthInputs)[]).filter((k) => input[k].trim() &&
     ({ warning: !Number.isFinite(warning) || warning > 255, used: Number.isNaN(used), spare: Number.isNaN(spare), threshold: Number.isNaN(threshold), errors: errors === null })[k]);
   const missing = (Object.keys(input) as (keyof HealthInputs)[]).filter(k => !input[k].trim());
