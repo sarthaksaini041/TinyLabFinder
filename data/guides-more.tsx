@@ -203,7 +203,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC NVMe SSD upgrade guide: slots, sizes and the 2.5\" bay",
     description: "How many NVMe SSDs each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini holds, which M.2 slots are for storage versus Wi-Fi, and what you need for the 2.5\" bay.",
-    updated: "2026-12-04",
+    updated: "2026-12-10",
     models: () => true,
     related: [
       { href: "/guides/check-used-nvme-ssd-health", label: "Check the health of a used NVMe SSD" },
@@ -221,6 +221,8 @@ export const NEW_GUIDES: Guide[] = [
           <li><strong>The separate WLAN slot</strong> is for Wi-Fi, not an SSD. A connector or drive length marked 2230 doesn&apos;t tell you what the slot supports; check its purpose in the service manual.</li>
           <li><strong>2.5&quot; SATA:</strong> make sure the model&apos;s drive caddy and any required cable or adapter are included. Some units connect the drive to the board directly; see the <Link href="/guides/check-a-used-mini-pc-listing">used mini PC buying checklist</Link> for examples.</li>
         </ul>
+        <h2 id="reuse-an-m2-ssd">Can I reuse the old M.2 SSD in a USB enclosure?</h2>
+        <p>Look up the part number on the removed drive to check whether it uses SATA or PCIe NVMe. Then match both that interface and the drive length to the enclosure’s specifications. A 2280 SATA drive and a 2280 NVMe drive are the same size, but an NVMe-only enclosure cannot read the SATA drive. For example, <a href="https://plugable.com/products/usbc-nvme">Plugable’s enclosure compatibility table</a> lists four lengths but supports NVMe drives only.</p>
         <h2>Common mix-ups</h2>
         <ul>
           <li>The Lenovo M920q has board footprints for a second M.2 slot, but it is populated only on the M920x. See <Link href="/compare/m920q-vs-m920x">M920q vs M920x</Link>.</li>
