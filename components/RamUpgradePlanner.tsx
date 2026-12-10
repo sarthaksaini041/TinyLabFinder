@@ -13,6 +13,7 @@ export function RamUpgradePlanner() {
   const [slots, setSlots] = useState<[Slot, Slot]>(["", ""]);
   const [reuseInstalled, setReuseInstalled] = useState(true);
   const [target, setTarget] = useState<typeof RAM_TARGETS[number]>(32);
+  const [leaveFree, setLeaveFree] = useState(false);
   const plan = slots.includes("") ? null : ramPlan(slots.filter((value): value is RamModule => typeof value === "number" && value > 0), target, reuseInstalled);
   const selected = RAM_PLAN_MODELS[model];
 
@@ -26,7 +27,6 @@ export function RamUpgradePlanner() {
           <select id="ram-plan-model" value={model} onChange={(e) => {
             setModel(Number(e.currentTarget.value));
             setSlots(["", ""]);
-            setReuseInstalled(true);
           }}>
             {RAM_PLAN_MODELS.map(({ label }, i) => <option key={label} value={i}>{label}</option>)}
           </select>
@@ -64,11 +64,24 @@ export function RamUpgradePlanner() {
         </select>
         <p className="small muted" id="ram-plan-reuse-note">If the seller can’t confirm a part number, compare the cost of new sticks instead of assuming a match.</p>
       </div>
+      <label><input type="checkbox" checked={leaveFree} onChange={(e) => setLeaveFree(e.currentTarget.checked)} /> Also plan for one empty socket after the upgrade</label>
+      {leaveFree && <div role="status" aria-label="Free socket plan" className="small">
+        {target === 64 ? <p><strong>No one-stick option for 64 GB.</strong> Dell lists two 32 GB sticks; both sockets are needed.</p>
+          : slots.includes("") ? <p>Confirm both slots before deciding what to keep or buy for a one-stick setup.</p>
+          : (() => {
+            const installed = slots.filter((v): v is RamModule => typeof v === "number" && v > 0);
+            const keep = installed.filter(v => v >= target).sort((a,b) => a-b)[0];
+            const retained = keep && (reuseInstalled || installed.length === 1) ? keep : undefined;
+            const remove = [...installed];
+            if (retained) remove.splice(remove.indexOf(retained), 1);
+            return <p><strong>One socket free:</strong> {retained ? `Keep one ${retained} GB stick. No purchase needed.` : `Buy one ${target} GB stick.`} {remove.length ? `Remove ${quantity(remove)}.` : "No sticks to remove."} Final capacity: {retained ?? target} GB. One socket stays available for later; a matched pair may offer more memory bandwidth.</p>;
+          })()}
+      </div>}
       <div role="status" className="small">
         {!plan ? <p>Confirm both slots to see an upgrade plan.</p> : plan.satisfied ?
           <p><strong>No extra RAM needed:</strong> {plan.current} GB installed already meets your {target} GB goal.</p> :
           <>
-            <p>Currently installed: {plan.current} GB. Candidate setups in Dell’s memory table:</p>
+            <p>Currently installed: {plan.current} GB. Options based on capacity alone:</p>
             <ul>
               {([["Fewest sticks to buy", plan.fewest], ["Two-stick alternative", plan.matched]] as const).map(([label, option]) =>
                 option && <li key={label}><strong>{label}:</strong> {quantity(option.setup)} ({option.total} GB).
