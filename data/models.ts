@@ -119,13 +119,15 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m720q",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M720q Tiny", shortName: "M720q",
-    released: 2018, chipset: "B360", pageUpdated: "2026-12-08",
+    released: 2018, chipset: "B360", pageUpdated: "2026-12-10",
     cpus: ["i3-8100t", "i5-8500t", "i5-9500t", "i7-8700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
     storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280], wifiM2: "Separate WLAN M.2 slot; not a second SSD slot" }, pcieSlot: "riser-x8",
-    nic: "Intel I219-V", extraNicOption: "PCIe x8 card via Lenovo riser (replaces the 2.5\" bay)", vpro: "no", psuW: [65, 90],
+    nic: "Intel I219-V", extraNicOption: "PCIe x8 card via Lenovo riser (replaces the 2.5\" bay)", vpro: "no", psuW: [65, 90, 135],
+    adapterNote: { note: "Lenovo lists 65 W, 90 W and 135 W adapters, and a no-adapter configuration. Check which adapter the exact machine requires and whether one comes with the listing; these are not idle power figures.", sourceUrl: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
     idleW: null, confidence: "high", searchAliases: ["m720q", "m720 tiny", "thinkcentre tiny"],
     notes: [
+      "Connecting a USB-C monitor? The front USB-C port alone does not establish display support. Lenovo lists USB-C with DisplayPort as an optional rear port; ask for a rear-panel photo if you need that connector. Standard rear HDMI and DisplayPort can drive two independent displays. A third direct display needs an installed video option, not a blank plate or serial port.",
       "Lenovo lists 2242 and 2280 PCIe NVMe drives as alternatives for the same M.2 SSD slot. Check the mounting point or bracket on the used unit before ordering a shorter drive.",
       "The PCIe riser is the reason this model is popular for routers (OPNsense/pfSense) and 10GbE: it takes a low-profile PCIe card.",
       "Owners commonly run 64 GB (2×32 GB), but Lenovo's official maximum is 32 GB.",
@@ -133,7 +135,7 @@ export const MODELS: Model[] = [
     ],
     lanUpgrades: [{ speed: "10GbE", via: "Low-profile PCIe network card in the riser slot (riser and bracket bought separately)", basis: "community" }],
     sources: [
-      { label: "Lenovo ThinkCentre M720 Tiny PSREF (storage and expansion slots)", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html#storage" },
+      { label: "Lenovo ThinkCentre M720 Tiny PSREF (monitor support, ports, storage and power)", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
       { label: "Lenovo User Guide & Hardware Maintenance Manual", url: "https://download.lenovo.com/pccbbs/thinkcentre_pdf/m720q_ughmm_en.pdf" },
     ],
   }),
