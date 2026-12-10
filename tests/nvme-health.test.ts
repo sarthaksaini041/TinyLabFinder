@@ -18,3 +18,15 @@ test("consumed rated endurance and historical media errors warrant review, not c
   assert.equal(result.review.length, 2);
   assert.equal(result.urgent.length, 0);
 });
+
+test("media errors stay within the unsigned 128-bit field without rounding", () => {
+  const limit = 1n << 128n;
+  assert.deepEqual(assessHealth({ ...noFlags, errors: String(limit - 1n) }).invalid, []);
+  assert.equal(assessHealth({ ...noFlags, errors: String(limit - 1n) }).review.length, 1);
+  for (const errors of [String(limit), "9".repeat(39), "1" + "0".repeat(39)]) {
+    const result = assessHealth({ ...noFlags, errors });
+    assert.deepEqual(result.invalid, ["errors"]);
+    assert.deepEqual(result.review, []);
+    assert.equal(result.clear, false);
+  }
+});

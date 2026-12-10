@@ -8,7 +8,7 @@ const fields: { key: keyof HealthInputs; label: string; hint: string; max: numbe
   { key: "used", label: "Percentage Used", hint: "Whole percent, 0 to 255.", max: 4 },
   { key: "spare", label: "Available Spare", hint: "Whole percent, 0 to 100.", max: 4 },
   { key: "threshold", label: "Available Spare Threshold", hint: "The threshold from this drive, 0 to 100%.", max: 4 },
-  { key: "errors", label: "Media and Data Integrity Errors", hint: "Plain digits, without separators. Not the Error Log Entries field.", max: 39 },
+  { key: "errors", label: "Media and Data Integrity Errors", hint: "Plain digits, without separators. Not the Error Log Entries field.", max: 40 },
 ];
 
 export function NvmeHealthCheck() {
