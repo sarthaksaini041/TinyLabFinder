@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { estimateMirror } from "../lib/nas-mirror";
+import { estimateMirror, minimumMirrorGB } from "../lib/nas-mirror";
 
 const format = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
 const fields = [["first", "First drive (TB)"], ["second", "Second drive (TB)"], ["target", "Data to store (TB, optional)"]] as const;
@@ -10,6 +10,9 @@ const defaults = { first: "2", second: "2", target: "" };
 
 export function NasMirror() {
   const [values, setValues] = useState(defaults);
+  const [plannedData, setPlannedData] = useState("");
+  const [reserve, setReserve] = useState("20");
+  const minimumGB = minimumMirrorGB(plannedData, reserve);
   const result = estimateMirror(values.first, values.second, values.target);
   return (
     <section id="nas-mirror" className="panel" aria-labelledby="nas-mirror-title">
@@ -20,7 +23,7 @@ export function NasMirror() {
           <div className="field" key={key}>
             <label htmlFor={`nas-${key}`}>{label}</label>
             <input id={`nas-${key}`} type="text" inputMode="decimal" value={values[key]}
-              maxLength={7} aria-describedby="nas-mirror-range"
+              aria-describedby="nas-mirror-range"
               onChange={(event) => {
                 const value = event.currentTarget.value.replace(",", ".");
                 setValues((current) => ({ ...current, [key]: value }));
@@ -42,6 +45,20 @@ export function NasMirror() {
         ) : <p>Enter valid sizes for both drives and, optionally, the data you need to store.</p>}
       </div>
       <p className="small muted">A mirror can tolerate one drive failing. It is not a backup. Actual space is lower after formatting, metadata and snapshots.</p>
+      <details>
+        <summary>How large should each drive be?</summary>
+        <p className="small">Work backwards from the data you plan to store. The reserve is the share of the mirror you want to leave unused, not a percentage added to your data.</p>
+        <div className="two-col">
+          <div className="field"><label htmlFor="nas-plan-data">Planned data (decimal TB)</label>
+            <input id="nas-plan-data" type="text" inputMode="decimal" value={plannedData} aria-describedby="nas-plan-limits" onChange={(e) => setPlannedData(e.currentTarget.value.replace(",", "."))} /></div>
+          <div className="field"><label htmlFor="nas-plan-reserve">Space to leave unused (%)</label>
+            <input id="nas-plan-reserve" type="text" inputMode="numeric" value={reserve} aria-describedby="nas-plan-limits" onChange={(e) => setReserve(e.currentTarget.value)} /></div>
+        </div>
+        <p id="nas-plan-limits" className="small muted">Enter 0.001 to 100 TB and a whole percentage from 0 to 99. Choose your own reserve; 20% is just an example.</p>
+        <p role="status" className="small">{minimumGB === null
+          ? "Enter valid planned data and a reserve to see the minimum drive size."
+          : <><strong>At least {format.format(minimumGB / 1000)} TB per drive</strong> before filesystem overhead, rounded up to the next whole GB when needed. Both data drives must meet this size. Choose larger drives to cover formatting, snapshots and other overhead.</>}</p>
+      </details>
       <p className="small btn-row"><Link href="/best/mini-pcs-with-two-nvme-slots">Find mini PCs with two NVMe slots</Link></p>
     </section>
   );

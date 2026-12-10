@@ -306,8 +306,8 @@ export const NEW_GUIDES: Guide[] = [
     slug: "mini-pc-for-nas",
     category: "workloads",
     title: "Used mini PC for NAS: Drive limits and mirror calculator",
-    description: "Estimate usable storage with two SSDs, compare used mini PCs by drive slots, and see when a dedicated NAS is a better fit.",
-    updated: "2026-12-04",
+    description: "Estimate two-drive SSD mirror capacity or calculate the minimum drive size for your data and free-space target. Compare mini PCs by drive slots.",
+    updated: "2026-12-10",
     models: (m) => m.totalDrives >= 2,
     related: [
       { href: "/best/mini-pcs-with-two-nvme-slots", label: "Mini PCs with two NVMe slots" },
