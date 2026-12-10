@@ -19,11 +19,16 @@ export function NavMenu() {
   const path = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (root.current?.contains(document.activeElement)) toggle.current?.focus();
+      setOpen(false);
+    };
     const onDown = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -35,7 +40,7 @@ export function NavMenu() {
 
   return (
     <div className="navmenu" ref={root} data-open={open}>
-      <button type="button" className="navmenu__toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
+      <button type="button" ref={toggle} className="navmenu__toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
         <span className="navmenu__icon" aria-hidden="true"><span /><span /><span /></span>
         {open ? "Close" : "Menu"}
       </button>
