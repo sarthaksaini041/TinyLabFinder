@@ -9,7 +9,7 @@ export function MediaTable({ families }: { families: IgpuFamily[] }) {
     <div className="table-scroll">
       <table className="grid-table">
         <thead>
-          <tr><th scope="col">Video engine</th><th scope="col">H.264</th><th scope="col">HEVC 10-bit decode</th><th scope="col">VP9</th><th scope="col">AV1 decode</th><th scope="col">HEVC encode</th></tr>
+          <tr><th scope="col">Video engine</th><th scope="col">8-bit H.264 decode</th><th scope="col">HEVC 10-bit decode</th><th scope="col">VP9</th><th scope="col">AV1 decode</th><th scope="col">HEVC encode</th></tr>
         </thead>
         <tbody>
           {uniq.map((f) => {
