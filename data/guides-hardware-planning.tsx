@@ -1,5 +1,6 @@
 import { NicUpgradePlanner } from "../components/NicUpgradePlanner";
 import { NvmeHealthCheck } from "../components/NvmeHealthCheck";
+import { NvmeMediaErrorsCompare } from "../components/NvmeMediaErrorsCompare";
 import Link from "next/link";
 import type { Guide } from "./guides";
 
@@ -71,6 +72,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
         <h2>How much has the SSD actually written?</h2>
         <p>Find <strong>Data Units Written</strong> in the NVMe log. The raw count measures host writes, not writes inside the flash chips. The controller counts in groups of 1,000 × 512-byte units and rounds up. For example, 1,000,000 counts means approximately 512 GB written (decimal), not 512 GB of space currently occupied. If the tool already displays GB or TB beside the count, read that figure directly.</p>
         <p>A raw zero means this counter is not reported; it does not prove the SSD is unused. Compare a nonzero reading with the endurance rating for the exact model and capacity, alongside the other health fields. It cannot tell you how long the drive will last. See the <a href="https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf#page=239">NVMe specification’s Data Units Written definition</a>.</p>
+        <NvmeMediaErrorsCompare />
         <h2>Put the counters in context</h2>
         <p>Power-on hours show how long the drive was powered, while data written shows something closer to wear from use. The general error log entry count is a different field from media and data integrity errors. Read the entries before drawing conclusions from the count alone.</p>
         <p>Check temperature during an ordinary copy and look for drive resets or read failures. Start with a backup before any write-heavy testing. If the listed capacity is wrong, a critical warning persists, or errors increase under routine use, document what you observed while the return window is open.</p>

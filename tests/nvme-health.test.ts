@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assessHealth, describeCriticalWarning, EMPTY_HEALTH } from "../lib/nvme-health";
+import { assessHealth, boundNvmeInput, compareMediaErrors, describeCriticalWarning, EMPTY_HEALTH } from "../lib/nvme-health";
 const noFlags = { warning: "0x00", used: "8%", spare: "100%", threshold: "10", errors: "0" };
 test("only complete valid NVMe readings can yield no flags", () => {
   assert.equal(assessHealth(noFlags).clear, true);
@@ -44,4 +44,24 @@ test("each of 256 warning values decodes exactly its known flags and reports unk
   assert.match(describeCriticalWarning(0x20)[0], /specific to that region/);
   assert.match(describeCriticalWarning(0x80)[0], /not decoded/);
   for (const invalid of [NaN, 256, -1, 2.5]) assert.deepEqual(describeCriticalWarning(invalid), []);
+});
+
+test("media error comparison respects scope and preserves integer precision", () => {
+  assert.deepEqual(compareMediaErrors("0", "2", false), { kind: "unconfirmed" });
+  assert.deepEqual(compareMediaErrors("", "2", true), { kind: "missing" });
+  assert.deepEqual(compareMediaErrors("9", "8", true), { kind: "lower" });
+  assert.deepEqual(compareMediaErrors("0", "0", true), { kind: "unchanged" });
+  assert.deepEqual(compareMediaErrors("9007199254740992", "9007199254740993", true), { kind: "increase", count: "1" });
+  assert.deepEqual(compareMediaErrors("0", String((1n << 128n) - 1n), true), { kind: "increase", count: String((1n << 128n) - 1n) });
+  assert.deepEqual(compareMediaErrors("0", String(1n << 128n), true), { kind: "invalid" });
+});
+
+test("bounded input never silently truncates a long value into a valid short one", () => {
+  assert.equal(boundNvmeInput(" 0x01 ", 4), "0x01");
+  for (const [input, max, key] of [["0x001", 4, "warning"], ["09999%", 4, "used"], ["99999", 4, "spare"], ["10000%", 4, "threshold"], ["9".repeat(400), 40, "errors"]] as const) {
+    const safe = boundNvmeInput(input, max);
+    assert.equal(safe.endsWith("…"), true);
+    assert.equal(safe.length, max);
+    assert.deepEqual(assessHealth({ ...noFlags, [key]: safe }).invalid, [key]);
+  }
 });

@@ -24,14 +24,40 @@ export function describeCriticalWarning(warning: number): string[] {
   return flags;
 }
 
+// NVMe MediaErrors is a 16-byte unsigned counter.
+export function parseMediaErrorCount(text: string): bigint | null {
+  const value = text.trim();
+  if (!/^\d{1,39}$/.test(value)) return null;
+  const count = BigInt(value);
+  return count < (1n << 128n) ? count : null;
+}
+
+export type MediaErrorComparison =
+  | { kind: "unconfirmed" | "missing" | "invalid" | "lower" | "unchanged" }
+  | { kind: "increase"; count: string };
+
+export function compareMediaErrors(earlier: string, later: string, sameScope: boolean): MediaErrorComparison {
+  if (!sameScope) return { kind: "unconfirmed" };
+  if (!earlier.trim() || !later.trim()) return { kind: "missing" };
+  const first = parseMediaErrorCount(earlier), second = parseMediaErrorCount(later);
+  if (first === null || second === null) return { kind: "invalid" };
+  if (second < first) return { kind: "lower" };
+  if (second === first) return { kind: "unchanged" };
+  return { kind: "increase", count: String(second - first) };
+}
+
+export function boundNvmeInput(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const value = text.trim();
+  return value.length <= max ? value : value.slice(0, max - 1) + "…";
+}
+
 export function assessHealth(input: HealthInputs) {
   const warningText = input.warning.trim();
   const warning = /^(?:0x[0-9a-f]{1,2}|\d{1,3})$/i.test(warningText) ? Number(warningText) : NaN;
   const integer = (s: string, max: number) => /^\d{1,3}%?$/.test(s.trim()) && Number(s.trim().replace(/%$/, "")) <= max ? Number(s.trim().replace(/%$/, "")) : NaN;
   const used = integer(input.used, 255), spare = integer(input.spare, 100), threshold = integer(input.threshold, 100);
-  const rawErrors = /^\d{1,39}$/.test(input.errors.trim()) ? BigInt(input.errors.trim()) : null;
-  // MediaErrors is a 16-byte unsigned counter, not just any 39 digits.
-  const errors = rawErrors !== null && rawErrors < (1n << 128n) ? rawErrors : null;
+  const errors = parseMediaErrorCount(input.errors);
   const invalid = (Object.keys(input) as (keyof HealthInputs)[]).filter((k) => input[k].trim() &&
     ({ warning: !Number.isFinite(warning) || warning > 255, used: Number.isNaN(used), spare: Number.isNaN(spare), threshold: Number.isNaN(threshold), errors: errors === null })[k]);
   const missing = (Object.keys(input) as (keyof HealthInputs)[]).filter(k => !input[k].trim());
