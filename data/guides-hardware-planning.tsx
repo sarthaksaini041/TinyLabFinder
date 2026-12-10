@@ -1,3 +1,4 @@
+import { NicUpgradePlanner } from "../components/NicUpgradePlanner";
 import { NvmeHealthCheck } from "../components/NvmeHealthCheck";
 import Link from "next/link";
 import type { Guide } from "./guides";
@@ -80,7 +81,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
     title: "1 GbE vs 2.5 GbE vs 10 GbE for a mini PC home server",
     description: "Compare Ethernet transfer times, find the bottleneck between your mini PC and NAS, and decide whether a faster port is worth buying.",
     published,
-    updated: published,
+    updated: "2026-12-10",
     related: [
       { href: "/guides/mini-pc-10gbe-network-card", label: "Find used mini PCs that can take a 10GbE network card" },
       { href: "/best/mini-pcs-with-faster-than-gigabit-networking", label: "Browse models with a 2.5GbE or faster upgrade path" },
@@ -102,6 +103,8 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
           </table>
         </div>
         <p>The raw times use decimal GB and assume an uninterrupted transfer at line rate. File transfers also pay for protocol overhead, filesystem work and storage latency. Lots of small files usually take longer than one large file of the same total size.</p>
+
+        <NicUpgradePlanner />
 
         <h2>Check the whole path</h2>
         <ol>
