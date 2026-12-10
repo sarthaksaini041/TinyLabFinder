@@ -25,3 +25,14 @@ export function averageMeterWatts(kwh: number, elapsedHours: number): number | n
   const watts = kwh * 1000 / elapsedHours;
   return watts <= POWER_INPUT_LIMITS.watts ? watts : null;
 }
+
+/** A repeated 24-hour day, with each hour assigned to one measured state. */
+export function dailyModeCost(active: string, standby: string, activeHours: string, tariff: number | null) {
+  const h = readPowerInput(activeHours, 24);
+  if (h === null) return null;
+  const wattsFor = (value: string, hours: number) => !value.trim() && hours === 0 ? 0 : readPowerInput(value, POWER_INPUT_LIMITS.watts);
+  const a = wattsFor(active, h);
+  const b = wattsFor(standby, 24 - h);
+  if (a === null || b === null) return null;
+  return powerCost((a * h + b * (24 - h)) / 24, 24, tariff);
+}

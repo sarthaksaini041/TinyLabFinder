@@ -105,8 +105,8 @@ export const NEW_GUIDES: Guide[] = [
     slug: "mini-pc-power-consumption",
     category: "buying",
     title: "Mini PC power consumption for a 24/7 home server: how to measure and reduce it",
-    description: "Compare mini PC electricity cost using wall watts or a plug-in meter’s kWh reading, daily hours, and your own rate. See monthly and yearly estimates.",
-    updated: "2026-12-05",
+    description: "Compare mini PC electricity cost from average watts, active and standby schedules, or plug-in meter readings. See monthly and yearly estimates.",
+    updated: "2026-12-10",
     models: () => true,
     related: [
       { href: "/best/low-power-mini-pc-home-server", label: "Models with a measured idle of 15 W or less" },

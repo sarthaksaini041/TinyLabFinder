@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { averageMeterWatts, POWER_INPUT_LIMITS, powerCost, readPowerInput } from "../lib/power-cost";
+import { averageMeterWatts, dailyModeCost, POWER_INPUT_LIMITS, powerCost, readPowerInput } from "../lib/power-cost";
 
-type Schedule = { mode: "watts" | "meter"; watts: string; hours: string; meterKwh: string; measuredHours: string };
-const initial: Schedule = { mode: "watts", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
-const labels = { watts: "Average wall power (W)", hours: "Hours running per day", meterKwh: "Energy used during measurement (kWh)", measuredHours: "Measurement duration (hours)" } as const;
+type Schedule = { mode: "watts" | "meter" | "split"; activeWatts: string; standbyWatts: string; watts: string; hours: string; meterKwh: string; measuredHours: string };
+const initial: Schedule = { mode: "watts", activeWatts: "", standbyWatts: "", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
+const labels = { activeWatts: "Active wall power (W)", standbyWatts: "Standby wall power (W)", watts: "Average wall power (W)", hours: "Hours running per day", meterKwh: "Energy used during measurement (kWh)", measuredHours: "Measurement duration (hours)" } as const;
 const energy = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const money = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const amount = (v: number, f: Intl.NumberFormat) => v > 0 && v < 0.01 ? "<0.01" : f.format(v);
@@ -17,6 +17,7 @@ function readMeter(schedule: Schedule) {
 }
 
 function readSchedule(schedule: Schedule, tariff: number | null) {
+  if (schedule.mode === "split") return dailyModeCost(schedule.activeWatts, schedule.standbyWatts, schedule.hours, tariff);
   const watts = schedule.mode === "meter" ? readMeter(schedule).watts : readPowerInput(schedule.watts, POWER_INPUT_LIMITS.watts);
   const hours = readPowerInput(schedule.hours, POWER_INPUT_LIMITS.hours);
   return watts !== null && hours !== null ? powerCost(watts, hours, tariff) : null;
@@ -42,27 +43,31 @@ export function PowerCostCalculator() {
             <div className="field">
               <label htmlFor={`power-${name}-mode`}>Measurement type</label>
               <select id={`power-${name}-mode`} value={state.mode} onChange={(e) => {
-                const mode = e.currentTarget.value === "meter" ? "meter" : "watts";
+                const value = e.currentTarget.value;
+                const mode = value === "meter" || value === "split" ? value : "watts";
                 set((prev) => ({ ...prev, mode }));
               }}>
                 <option value="watts">Average wall watts</option>
                 <option value="meter">Meter energy and duration</option>
+                <option value="split">Active and standby watts</option>
               </select>
             </div>
-            {(state.mode === "meter" ? (["meterKwh", "measuredHours", "hours"] as const) : (["watts", "hours"] as const)).map((key) => {
+            {(state.mode === "meter" ? (["meterKwh", "measuredHours", "hours"] as const) : state.mode === "split" ? (["activeWatts", "standbyWatts", "hours"] as const) : (["watts", "hours"] as const)).map((key) => {
               const id = `power-${name}-${key}`;
-              const input = readPowerInput(state[key], POWER_INPUT_LIMITS[key]);
+              const limit = key === "activeWatts" || key === "standbyWatts" ? POWER_INPUT_LIMITS.watts : POWER_INPUT_LIMITS[key];
+              const input = readPowerInput(state[key], limit);
               const invalid = state[key].trim() !== "" && (input === null || (key === "measuredHours" && input === 0));
               return (
                 <div className="field" key={key}>
-                  <label htmlFor={id}>{labels[key]}</label>
+                  <label htmlFor={id}>{state.mode === "split" && key === "hours" ? "Active hours per day" : labels[key]}</label>
                   <input id={id} type="text" inputMode="decimal" maxLength={32} value={state[key]}
                     aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
                     onChange={(e) => { const value = e.currentTarget.value; set((prev) => ({ ...prev, [key]: value })); }} />
-                  {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8,760." : `Enter a number from 0 to ${POWER_INPUT_LIMITS[key].toLocaleString("en")}.`}</span>}
+                  {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8,760." : `Enter a number from 0 to ${limit.toLocaleString("en")}.`}</span>}
                 </div>
               );
             })}
+            {state.mode === "split" && <p className="small muted">The rest of the 24-hour day is in standby. Use separate wall measurements for each mode, not a meter average that already includes both. An unused mode can be left blank.</p>}
             {state.mode === "meter" && (() => {
               const meter = readMeter(state);
               if (meter.watts !== null) return <p className="small" role="status">Meter average: <strong>{amount(meter.watts, energy)} W</strong></p>;
@@ -93,12 +98,12 @@ export function PowerCostCalculator() {
             </p>)}
             {annualDifference !== null && (Math.abs(annualDifference) < 1e-9 ? <p>Both setups use the same energy on this schedule.</p> : (
               <p><strong>Setup {annualDifference < 0 ? "A" : "B"} uses {amount(Math.abs(annualDifference), energy)} kWh/year less</strong>
-                {tariff !== null && <> ({amount(Math.abs(annualDifference * tariff), money)}/year less in your currency)</>}.</p>
+                {tariff === 0 ? <> (same electricity cost at a zero rate)</> : tariff !== null && <> ({amount(Math.abs(annualDifference * tariff), money)}/year less in your currency)</>}.</p>
             ))}
           </>
         )}
       </div>
-      <p className="small muted">Monthly numbers average the yearly estimate. This excludes fixed charges and any power drawn during hours counted as off. If a full-day meter reading includes standby, enter its duration and use 24 daily hours so standby stays in the estimate.</p>
+      <p className="small muted">Monthly numbers average the yearly estimate. Fixed charges are excluded. The average-watts and meter modes exclude power during hours counted as off. If a full-day meter reading includes standby, enter its duration and use 24 daily hours so standby stays in the estimate.</p>
     </section>
   );
 }

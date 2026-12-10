@@ -33,3 +33,16 @@ test("meter input converts observed kWh and actual duration without importing th
   }
   assert.equal(powerCost(averageMeterWatts(.125, 2.5)!, 12, .3).yearlyKwh, 219);
 });
+
+test("split mode assigns each hour exactly once without assuming unknown standby is zero", async () => {
+  const { dailyModeCost } = await import("../lib/power-cost");
+  const split = dailyModeCost("30", "2", "8", .25);
+  assert.ok(split);
+  assert.ok(Math.abs(split.yearlyKwh - 99.28) < 1e-9);
+  assert.ok(Math.abs(split.yearlyCost! - 24.82) < 1e-9);
+  assert.equal(dailyModeCost("30", "", "8", null), null);
+  assert.equal(dailyModeCost("30", "", "24", null)?.yearlyKwh, powerCost(30, 24, null).yearlyKwh);
+  assert.equal(dailyModeCost("", "2", "0", 0)?.yearlyCost, 0);
+  assert.equal(dailyModeCost("30", "0", "8", null)?.yearlyCost, null);
+  assert.equal(dailyModeCost("30", "2", "24.01", null), null);
+});
