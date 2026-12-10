@@ -17,3 +17,10 @@ export function estimateMirror(first: string, second: string, target: string) {
   const marginTB = needed === null ? null : Math.round((tb - needed) * 1000) / 1000;
   return { tb, tib: tb * TB / TIB, unusedTB: Math.round(Math.abs(a - b) * 1000) / 1000, marginTB };
 }
+
+/** Integer decimal GB avoids floating-point rounding at exact boundaries. */
+export function minimumMirrorGB(data: string, reserve: string): number | null {
+  const tb = terabytes(data);
+  if (tb === null || !/^(?:0|[1-9]\d?)$/.test(reserve)) return null;
+  return Math.ceil(Math.round(tb * 1000) * 100 / (100 - Number(reserve)));
+}

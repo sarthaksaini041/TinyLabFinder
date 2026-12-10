@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { estimateMirror } from "../lib/nas-mirror";
+import { estimateMirror, minimumMirrorGB } from "../lib/nas-mirror";
 
 test("mirror uses the smaller drive in either order and converts decimal TB to TiB", () => {
   const result = estimateMirror("4", "2", "1.5");
@@ -20,4 +20,22 @@ test("rejects invalid sizes without rendering stale results", () => {
     assert.equal(estimateMirror("2", "2", invalid), null);
   }
   assert.equal(estimateMirror("1", "", ""), null);
+});
+
+test("minimum mirror size leaves a share of total capacity unused", () => {
+  assert.equal(minimumMirrorGB("3", "25"), 4000);
+  assert.equal(minimumMirrorGB("1", "33"), 1493);
+  assert.equal(minimumMirrorGB("1.001", "0"), 1001);
+  assert.equal(minimumMirrorGB("0.001", "99"), 100);
+});
+
+test("mirror sizing rejects empty, out-of-range and overprecise inputs", () => {
+  for (const value of ["", "0", "100.001", "100.0009", "1e1"]) {
+    assert.equal(minimumMirrorGB(value, "20"), null);
+  }
+  for (const reserve of ["", "100", "20.5", "-1"]) {
+    assert.equal(minimumMirrorGB("1", reserve), null);
+  }
+  assert.equal(estimateMirror("100.0009", "2", ""), null);
+  assert.equal(estimateMirror("100.000", "2", "")?.tb, 2);
 });
