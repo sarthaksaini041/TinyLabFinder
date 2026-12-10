@@ -20,7 +20,7 @@ export const MEDIA: Record<IgpuFamily, MediaCaps> = {
     label: "Intel Quick Sync (Kaby Lake–Comet Lake)",
     decode: { h264: true, hevc8: true, hevc10: true, vp9: true, av1: false },
     encode: { h264: true, hevc: true, av1: false },
-    note: "Handles 10-bit HEVC (typical 4K HDR) in hardware. No AV1 decode, so AV1 files fall back to the CPU.",
+    note: "Handles 10-bit HEVC (typical 4K HDR) in hardware. No hardware AV1 decode. If the server must convert AV1 video, decoding uses the CPU with this iGPU; Direct Play and container-only remux do not decode video on the server.",
   },
   "intel-xe": {
     label: "Intel Quick Sync (Xe, 11th–13th gen)",

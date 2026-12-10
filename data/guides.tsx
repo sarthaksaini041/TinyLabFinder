@@ -37,7 +37,7 @@ export const GUIDES: Guide[] = [
     category: "workloads",
     title: "Plex and Jellyfin: check 4K codec support by mini PC CPU",
     description: "Check whether a used mini PC CPU can decode 10-bit HEVC or AV1 and encode H.264 in hardware. Verify playback separately in Plex or Jellyfin.",
-    updated: "2026-12-04",
+    updated: "2026-12-10",
     models: (m) => m.vendor === "Intel",
     related: [{ href: "/guides/jellyfin-direct-play-vs-transcoding", label: "Diagnose Direct Play and transcoding in Jellyfin" }, { href: "/best/best-mini-pc-for-plex-4k", label: "Best used mini PCs for Plex 4K" }, { href: "/best/mini-pcs-with-av1-decode", label: "Mini PCs with AV1 decode" }, { href: "/?media=av1", label: "Filter the finder for AV1 decode" }],
     body: () => (
@@ -47,6 +47,7 @@ export const GUIDES: Guide[] = [
         </p>
         <MediaCheck models={CATALOG.map(({ slug, name, cpus }) => ({ slug, name, cpus }))} />
         <MediaTable families={["intel-gen9", "intel-gen9.5", "intel-xe", "amd-vcn1", "amd-vcn2"]} />
+        <p>Check the codec as well as the bit depth: H.264 High 10 is not HEVC Main 10. For the Intel and AMD integrated graphics listed here, <a href="https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/#tips-for-hardware-acceleration">Jellyfin documents a software decode path for H.264 High 10</a> when the server needs to convert the video. A compatible client can still Direct Play it.</p>
         <h2>The practical rules</h2>
         <ul>
           <li><strong>6th gen (Skylake), e.g. i5-6500T:</strong> fine for 1080p H.264. It cannot fully decode 10-bit HEVC in hardware, which is what most 4K HDR files use, so a server that has to convert those may decode on the CPU. Direct Play does not depend on the server’s video engine.</li>
