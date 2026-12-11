@@ -314,7 +314,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "workloads",
     title: "Used mini PC for NAS: Drive limits and mirror calculator",
     description: "Estimate two-drive SSD mirror capacity or calculate the minimum drive size for your data and free-space target. Compare mini PCs by drive slots.",
-    updated: "2026-12-10",
+    updated: "2026-12-11",
     models: (m) => m.totalDrives >= 2,
     related: [
       { href: "/best/mini-pcs-with-two-nvme-slots", label: "Mini PCs with two NVMe slots" },
@@ -332,7 +332,9 @@ export const NEW_GUIDES: Guide[] = [
           For more space, check which models can take two matching data drives and still leave room for a separate boot drive.
         </p>
         <p className="small">See the <a href="https://www.truenas.com/docs/references/zfs-primer/">TrueNAS ZFS primer</a> for how mixed drive sizes and mirror failures affect a pool.</p>
-        <h2>Models that hold the most drives</h2>
+        <h2>Can I use two mirrored SSDs plus a separate boot drive?</h2>
+        <p>The <Link href="/models/lenovo-thinkcentre-m90q-gen-1">ThinkCentre M90q Gen 1</Link> is one documented option: <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.html">Lenovo lists two M.2 SSDs together with one 2.5-inch HDD</a>. On a used unit, ask for a photo of the 2.5-inch assembly. A PCIe network card occupies that same space, so don’t budget for both.</p>
+        <p>Compare that with the <Link href="/models/dell-optiplex-7080-micro">OptiPlex 7080 Micro</Link>: <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/storage?guid=guid-6dd90062-b4b7-4476-96c5-8d6b318fcd83&amp;lang=en-us">Dell lists a two-M.2 configuration</a>, not a three-drive configuration. The table counts physical positions, not combinations guaranteed to work together.</p>
         <ModelTable models={CATALOG.filter((m) => m.totalDrives >= 3)} cols={["drives", "pcie", "network"]} caption="Models with three drive positions" />
         <h2>Good fits</h2>
         <ul>

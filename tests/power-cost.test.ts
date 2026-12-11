@@ -56,3 +56,11 @@ test("split mode assigns each hour exactly once without assuming unknown standby
   assert.equal(dailyModeCost("30", "0", "8", null)?.yearlyCost, null);
   assert.equal(dailyModeCost("30", "2", "24.01", null), null);
 });
+
+test("whole-unit limits reject pasted decimals just above the cap before rounding", () => {
+  for (const max of [24, 8760, 10000, 87600]) {
+    assert.equal(readPowerInput(max + ".0000000000000001", max), null);
+    assert.equal(readPowerInput("00" + max + ",00000", max), max);
+    assert.notEqual(readPowerInput((max - 1) + ".9999999999999999", max), null);
+  }
+});
