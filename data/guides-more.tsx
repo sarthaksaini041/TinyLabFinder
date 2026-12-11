@@ -159,7 +159,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "workloads",
     title: "Choosing a used mini PC for Proxmox: RAM, drives, NICs and clusters",
     description: "What actually matters when picking a used Lenovo Tiny, OptiPlex Micro or EliteDesk Mini as a Proxmox VE node or a small cluster: RAM ceiling, second drive, networking, vPro and quorum.",
-    updated: UPDATED,
+    updated: "2026-12-11",
     models: (m) => m.totalDrives >= 2,
     related: [
       { href: "/best/best-mini-pc-for-proxmox", label: "Models that meet the Proxmox criteria" },
@@ -184,11 +184,14 @@ export const NEW_GUIDES: Guide[] = [
         </p>
         <h2>4. Remote management</h2>
         <p>Intel vPro/AMT on supported CPUs gives you remote console and power control for a headless node, without extra hardware.</p>
-        <h2>5. Clusters: three is the magic number</h2>
-        <p>
-          A Proxmox cluster needs a majority of votes (quorum) to make changes. Three nodes can lose one and keep running; with two
-          nodes you need an external QDevice for a third vote. Buying three identical used units also means one set of spare parts.
-        </p>
+        <h2 id="two-or-three-proxmox-nodes">5. Do I need two or three Proxmox nodes?</h2>
+        <p>A cluster needs a majority of its votes, called quorum, to make changes. The third vote doesn&apos;t have to come from a third mini PC.</p>
+        <ul>
+          <li><strong>Two nodes without a witness:</strong> both online have 2 of 2 votes. If one goes down, the other has only 1 of 2 and loses quorum.</li>
+          <li><strong>Two nodes with a QDevice:</strong> an independent, reachable vote server can give the remaining node its second vote, for 2 of 3. It doesn&apos;t run your guests or hold their disks.</li>
+          <li><strong>Three nodes:</strong> if one goes down, the other two can retain 2 of 3 votes without an external witness.</li>
+        </ul>
+        <p>Quorum alone doesn&apos;t restart a VM on another node. If that&apos;s your goal, plan for HA, access to the VM&apos;s disk, and enough spare capacity. See the <a href="https://pve.proxmox.com/pve-docs/pve-admin-guide.pdf#page=151">Proxmox quorum guide</a> or compare <Link href="/guides/proxmox-vs-docker-home-server">Proxmox and Docker for a single home server</Link>.</p>
         <h2>Models with real headroom (two NVMe, 64 GB or PCIe)</h2>
         <ModelTable
           models={CATALOG.filter((m) => m.maxThreads >= 6 && m.totalDrives >= 2 && m.ram.maxOfficialGB >= 32 && (m.storage.m2Nvme >= 2 || m.ram.maxOfficialGB >= 64 || m.pcieSlot !== "none"))}
@@ -203,7 +206,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC NVMe SSD upgrade guide: slots, sizes and the 2.5\" bay",
     description: "How many NVMe SSDs each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini holds, which M.2 slots are for storage versus Wi-Fi, and what you need for the 2.5\" bay.",
-    updated: "2026-12-10",
+    updated: "2026-12-11",
     models: () => true,
     related: [
       { href: "/guides/check-used-nvme-ssd-health", label: "Check the health of a used NVMe SSD" },
@@ -214,7 +217,11 @@ export const NEW_GUIDES: Guide[] = [
       <>
         <p>Storage is where these small machines differ most, and where listings are most often wrong.</p>
         <h2>Storage slots by model</h2>
+        <p>The table counts storage slots and bays, not guaranteed simultaneous drives. <a href="#three-drive-configurations">Check what “2 + 1” means for the M920x and 7080 Micro</a>.</p>
         <ModelTable models={byGen} cols={["released", "nvme", "drives", "pcie"]} caption="Storage slots" />
+        <h3 id="three-drive-configurations">Can a “2 + 1” mini PC run three drives?</h3>
+        <p>On the <Link href="/models/lenovo-thinkcentre-m920x">ThinkCentre M920x</Link>, <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920x_Tiny/ThinkCentre_M920x_Tiny_Spec.html">Lenovo lists two M.2 SSDs plus one 2.5-inch drive</a>. A PCIe card takes the space of the 2.5-inch drive.</p>
+        <p>For the <Link href="/models/dell-optiplex-7080-micro">OptiPlex 7080 Micro</Link>, <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/storage?guid=guid-6dd90062-b4b7-4476-96c5-8d6b318fcd83&amp;lang=en-us">Dell lists two M.2 SSDs</a> but doesn&apos;t list them together with a 2.5-inch drive. If you need all three, verify that combination on the exact unit before buying.</p>
         <h2>What to buy</h2>
         <ul>
           <li><strong>M.2 2280 NVMe</strong> is a common size. Use a shorter 2230 or 2242 drive only if the exact model lists it for storage and has the matching mount. For example, the <Link href="/models/dell-optiplex-3080-micro">Dell OptiPlex 3080 Micro</Link> accepts a 2230 or 2280 SSD in the same storage slot.</li>
