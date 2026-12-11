@@ -39,3 +39,13 @@ test("mirror sizing rejects empty, out-of-range and overprecise inputs", () => {
   assert.equal(estimateMirror("100.0009", "2", ""), null);
   assert.equal(estimateMirror("100.000", "2", "")?.tb, 2);
 });
+
+test("mirror planning accepts a leading decimal point without weakening bounds", () => {
+  assert.equal(estimateMirror(".5", "1", ".125")?.marginTB, 0.375);
+  assert.equal(estimateMirror("1", ".001", "")?.tb, 0.001);
+  assert.equal(minimumMirrorGB(".5", "20"), 625);
+  for (const invalid of [".", ".0001", "100.001", "0."]) {
+    assert.equal(estimateMirror(invalid, "1", ""), null);
+    assert.equal(minimumMirrorGB(invalid, "20"), null);
+  }
+});

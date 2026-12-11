@@ -2,7 +2,7 @@ const TIB = 2 ** 40;
 const TB = 10 ** 12;
 
 function terabytes(value: string): number | null {
-  if (!/^\d{1,3}(?:\.\d{1,3})?$/.test(value.trim())) return null;
+  if (!/^(?:\d{1,3}(?:\.\d{1,3})?|\.\d{1,3})$/.test(value.trim())) return null;
   const n = Number(value);
   return n > 0 && n <= 100 ? n : null;
 }
