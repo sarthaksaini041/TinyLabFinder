@@ -93,7 +93,7 @@ export function AlertForm({ models, email }: { models: Option[]; email: string }
       </div>
       {errors.form && <p className="notice notice--err" role="alert">{errors.form}</p>}
       <button className="btn btn--primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Create alert"}</button>
-      <p className="small muted">Alerts go to {email}. At most one email a day per alert; every email has a one-click unsubscribe.</p>
+      <p className="small muted">Alerts go to {email}. At most one email a day per alert. Each alert email links to a confirmation page. Choose Delete alert to stop that alert.</p>
     </form>
   );
 }

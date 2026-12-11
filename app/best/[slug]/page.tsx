@@ -53,6 +53,9 @@ export default async function UseCasePage({ params }: Props) {
           {u.slug === "best-mini-pc-for-plex-4k" && (
             <p className="small">Before buying for 4K, <Link href="/guides/jellyfin-direct-play-vs-transcoding">check whether Jellyfin is converting the video</Link>. Direct Play, a container remux, or audio-only conversion does not require hardware video transcoding. <Link href="/guides/quick-sync-generations-plex-jellyfin#media-check">Check your CPU’s hardware decode and H.264 encode support</Link>.</p>
           )}
+          {u.slug === "mini-pcs-with-intel-vpro-amt" && (
+            <p className="small"><strong>Buying a ThinkCentre M920q for AMT?</strong> <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920_Tiny/ThinkCentre_M920_Tiny_Spec.html">Lenovo lists M920 Tiny configurations with AMT 12.0 and others without it</a>. Ask for the exact machine type and model, then check its System Management entry before paying more. The similarly named <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html">M720 Tiny is listed as non-vPro</a>.</p>
+          )}
           {u.slug === "low-power-mini-pc-home-server" && (
             <p className="small">Planning a purchase? <Link href="/guides/mini-pc-power-consumption#power-cost">Compare electricity costs using your own measurements</Link>.</p>
           )}
