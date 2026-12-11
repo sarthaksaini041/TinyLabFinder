@@ -24,10 +24,20 @@ test("validates blanks, decimal separators and limits without mistaking blanks f
 });
 
 test("meter input converts observed kWh and actual duration without importing the daily schedule", async () => {
-  const { averageMeterWatts } = await import("../lib/power-cost");
+  const { readPowerMeter } = await import("../lib/power-cost");
+  const averageMeterWatts = (kwh: number, hours: number) => readPowerMeter(String(kwh), String(hours)).watts;
   assert.equal(averageMeterWatts(0.48, 24), 20);
   assert.equal(averageMeterWatts(0.125, 2.5), 50);
   assert.equal(averageMeterWatts(0, 12), 0);
+  assert.equal(readPowerMeter("11.3", "1.13").watts, 10_000);
+  assert.equal(readPowerMeter("0011,300", "01.13000").watts, 10_000);
+  assert.equal(readPowerMeter("11.3000000000000001", "1.13").watts, null);
+  assert.equal(readPowerMeter("11.3001", "1.13").watts, null);
+  assert(readPowerMeter("11.2999", "1.13").watts! < 10_000);
+  assert.equal(readPowerMeter("1.", ".1").watts, 10_000);
+  assert.equal(readPowerMeter(".1", ".01").watts, 10_000);
+  assert.equal(readPowerMeter(".10001", ".01").watts, null);
+
   for (const [kwh, elapsedHours] of [[0, 0], [1, 0], [1, -1], [-1, 1], [Infinity, 5], [200, 1]] as const) {
     assert.equal(averageMeterWatts(kwh, elapsedHours), null);
   }

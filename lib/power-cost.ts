@@ -19,11 +19,30 @@ export function powerCost(watts: number, hours: number, tariff: number | null) {
   };
 }
 
+/** Compare normalized decimal digits, shifting the decimal point without floating-point rounding. */
+function decimalMagnitude(text: string, shift = 0) {
+  const [whole, fraction = ""] = text.trim().replace(",", ".").split(".");
+  const all = whole + fraction;
+  const first = all.search(/[1-9]/);
+  return first < 0
+    ? { place: -Infinity, digits: "" }
+    : { place: whole.length - first + shift, digits: all.slice(first).replace(/0+$/, "") };
+}
+
 /** Average whole-system wall draw across the actual meter interval. */
-export function averageMeterWatts(kwh: number, elapsedHours: number): number | null {
-  if (!Number.isFinite(kwh) || kwh < 0 || !Number.isFinite(elapsedHours) || elapsedHours <= 0) return null;
-  const watts = kwh * 1000 / elapsedHours;
-  return watts <= POWER_INPUT_LIMITS.watts ? watts : null;
+export function readPowerMeter(energy: string, hours: string) {
+  const kwh = readPowerInput(energy, POWER_INPUT_LIMITS.meterKwh);
+  const duration = readPowerInput(hours, POWER_INPUT_LIMITS.measuredHours);
+  let watts: number | null = null;
+  if (kwh !== null && duration !== null && duration > 0) {
+    // The 10,000 W limit is exactly 10 kWh per hour. Compare before division.
+    const used = decimalMagnitude(energy);
+    const limit = decimalMagnitude(hours, 1);
+    if (used.place < limit.place || (used.place === limit.place && used.digits <= limit.digits)) {
+      watts = Math.min(POWER_INPUT_LIMITS.watts, kwh * 1000 / duration);
+    }
+  }
+  return { watts, kwh, duration };
 }
 
 /** A repeated 24-hour day, with each hour assigned to one measured state. */
