@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hasInternalSecondEthernet, type ModelView } from "../lib/catalog";
-import { VERDICT_TEXT } from "../lib/media";
+import { finderCpuIndex, matchingFinderCpus } from "../lib/finder-cpus";
+import { transcodeVerdict, VERDICT_TEXT } from "../lib/media";
 import { track } from "./analytics/track";
 import { ModelPhoto } from "./ModelPhoto";
 import { DropdownSelect } from "./DropdownSelect";
@@ -128,17 +129,18 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
     if (query !== search) window.history.replaceState(null, "", `${pathname}${query}${hash}`);
   }, [f, hydrated, searchText]);
 
-  const searchIndex = useMemo(() => items.map((model) => ({
-    model,
-    text: [model.name, ...model.searchAliases, ...model.cpuList.map((cpu) => cpu.name)].join(" ").toLowerCase(),
-  })), [items]);
-  const results = useMemo(() => {
+  const searchIndex = useMemo(() => items.map(model => ({ model, cpus: finderCpuIndex(model) })), [items]);
+  const { results, cpuMatches } = useMemo(() => {
     const words = searchText.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const matches = words.length
-      ? searchIndex.filter(({ text }) => words.every((word) => text.includes(word))).map(({ model }) => model)
-      : items;
-    return applyFilters(matches, f);
-  }, [items, f, searchText, searchIndex]);
+    const cpuMatches = new Map<string, ModelView["cpuList"]>();
+    const candidates = searchIndex.flatMap(({ model, cpus }) => {
+      const match = matchingFinderCpus(cpus, words, f.media);
+      if (!match.length) return [];
+      cpuMatches.set(model.slug, match);
+      return [model];
+    });
+    return { results: applyFilters(candidates, f), cpuMatches };
+  }, [searchIndex, f, searchText]);
   const hasSearch = searchText.trim().length > 0;
   const update = (patch: Partial<Filters>, name: string) => {
     setF((prev) => ({ ...prev, ...patch }));
@@ -259,6 +261,9 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
             {results.map((m) => {
               const inCompare = compare.list.includes(m.slug);
               const price = priceLabels[m.slug];
+              const cpus = cpuMatches.get(m.slug)!;
+              const scoped = cpus.length < m.cpuList.length;
+              const verdict = scoped ? transcodeVerdict(cpus.reduce((best, cpu) => cpu.genNumber > best.genNumber ? cpu : best).igpuFamily) : m.verdict;
               return (
                 <li key={m.slug} className="card card--photo">
                   <Link href={`/models/${m.slug}`} className="card__photo" tabIndex={-1} aria-hidden="true">
@@ -268,7 +273,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                     <h3 className="card__title"><Link href={`/models/${m.slug}`}>{m.name}</Link></h3>
                     <span className="muted small">{m.released} · {m.chipset ?? m.family}</span>
                   </div>
-                  <span className="verdict small"><span className={`dot dot--${m.verdict}`} aria-hidden="true" />{VERDICT_TEXT[m.verdict]}</span>
+                  <span className="verdict small"><span className={`dot dot--${verdict}`} aria-hidden="true" />{VERDICT_TEXT[verdict]}</span>
                   {price && (
                     <p className="card__price">
                       <strong>From {price.from}</strong>
@@ -276,7 +281,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                     </p>
                   )}
                   <dl className="kv">
-                    <div><dt>CPUs</dt><dd>{m.cpuList.map((c) => c.name.replace(/^(Core|Ryzen \d PRO) /, "")).join(", ")}</dd></div>
+                    <div><dt>{scoped ? "Matching CPUs" : "CPUs"}</dt><dd>{cpus.map((c) => c.name.replace(/^(Core|Ryzen \d PRO) /, "")).join(", ")}</dd></div>
                     <div><dt>NVMe / 2.5&quot;</dt><dd>{m.storage.m2Nvme} / {m.storage.sata25}</dd></div>
                     <div><dt>Max RAM</dt><dd>{m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB official`}</dd></div>
                     <div><dt>Expansion</dt><dd>{m.pcieSlot === "none" ? (m.extraNicOption ? "Flex IO" : "None") : "PCIe"}</dd></div>
