@@ -11,7 +11,7 @@ test("NAS and drive count become one minimum, preserving the strictest choice", 
     assert.deepEqual(rulesFor(answers).map((r) => r.label), [expected]);
     const fit = recommend(answers);
     assert.ok(fit.matches.length > 0);
-    assert.deepEqual(fit.matches.map((r) => r.model.slug).sort(), CATALOG.filter((m) => m.totalDrives >= minimum).map((m) => m.slug).sort());
+    assert.deepEqual(fit.matches.map((r) => r.model.slug).sort(), CATALOG.filter((m) => Math.min(m.totalDrives, m.storage.documentedSimultaneousDriveLimit ?? m.totalDrives) >= minimum).map((m) => m.slug).sort());
     assert.deepEqual(recommend(answers, [oneDriveModel]).nearMisses[0].missed, [expected]);
   }
 });
@@ -47,4 +47,16 @@ test("quiz counts only drives that can coexist with the installed internal netwo
   const result = recommend({ ...DEFAULT_ANSWERS, drives: 3, network: "10g" });
   assert.equal(result.matches.length, 0);
   assert.ok(result.nearMisses.some((item) => item.missed.includes("3+ internal drives with the network option installed")));
+});
+
+test("a connector count does not imply a documented three-drive configuration", () => {
+  const dell = CATALOG.find((m) => m.slug === "dell-optiplex-7080-micro");
+  const lenovo = CATALOG.find((m) => m.slug === "lenovo-thinkcentre-m920x");
+  assert.ok(dell && lenovo);
+  assert.equal(dell.totalDrives, 3); // The physical connector inventory is unchanged.
+  const get = (drives: 2 | 3) => recommend({ ...DEFAULT_ANSWERS, drives }, [dell, lenovo]).matches.map((m) => m.model.slug);
+  assert.ok(get(2).includes(dell.slug));
+  assert.deepEqual(get(3), [lenovo.slug]);
+  const result = recommend({ ...DEFAULT_ANSWERS, drives: 3 }, [dell]);
+  assert.deepEqual(result.nearMisses[0].missed, ["3+ internal drives"]);
 });
