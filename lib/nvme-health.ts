@@ -63,7 +63,8 @@ export function assessHealth(input: HealthInputs) {
   const missing = (Object.keys(input) as (keyof HealthInputs)[]).filter(k => !input[k].trim());
   const urgent: string[] = [], review: string[] = [];
   urgent.push(...describeCriticalWarning(warning));
-  if (spare < threshold) urgent.push("Available Spare is below the drive’s own threshold.");
+  const hasSpareWarning = warning >= 1 && warning <= 255 && (warning & 0x01) !== 0;
+  if (spare < threshold && !hasSpareWarning) urgent.push("Available Spare is below the drive’s own threshold.");
   if (used >= 100) review.push("The drive reports its estimated endurance has been used. This does not itself prove failure.");
   if (errors !== null && errors > 0n) review.push("The drive reports past unrecovered media or data integrity errors. Save the count and check whether it rises.");
   return { invalid, missing, urgent, review, clear: !invalid.length && !missing.length && !urgent.length && !review.length };

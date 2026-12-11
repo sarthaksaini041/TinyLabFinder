@@ -121,7 +121,7 @@ export const MODELS: Model[] = [
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M720q Tiny", shortName: "M720q",
     released: 2018, chipset: "B360", pageUpdated: "2026-12-11",
     cpus: ["i3-8100t", "i5-8500t", "i5-9500t", "i7-8700t"],
-    ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666, speedByCpu: "up to 2400 MT/s on the i3-8100T or 2666 MT/s on the i5-8500T, i5-9500T and i7-8700T" },
     storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280], wifiM2: "Separate WLAN M.2 slot; not a second SSD slot" }, pcieSlot: "riser-x8",
     nic: "Intel I219-V", extraNicOption: "Optional Intel I350-T4 with four 1GbE ports (PCIe x4 card in x8 riser; uses the 2.5-inch bay space)", vpro: "no", psuW: [65, 90, 135],
     adapterNote: { note: "Lenovo lists 65 W, 90 W and 135 W adapters, and a no-adapter configuration. Check which adapter the exact machine requires and whether one comes with the listing; these are not idle power figures.", sourceUrl: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
@@ -135,7 +135,7 @@ export const MODELS: Model[] = [
     ],
     lanUpgrades: [{ speed: "10GbE", via: "Low-profile PCIe network card in the riser slot (riser and bracket bought separately)", basis: "community" }],
     sources: [
-      { label: "Lenovo ThinkCentre M720 Tiny PSREF (monitor support, ports, storage and power)", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
+      { label: "Lenovo ThinkCentre M720 Tiny PSREF (memory, monitor support, ports, storage and power)", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
       { label: "Lenovo User Guide & Hardware Maintenance Manual", url: "https://download.lenovo.com/pccbbs/thinkcentre_pdf/m720q_ughmm_en.pdf" },
     ],
   }),

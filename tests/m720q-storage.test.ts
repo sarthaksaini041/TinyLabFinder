@@ -24,3 +24,12 @@ test("M920q and M920x remain distinct storage layouts", () => {
   assert.equal(m920x.storage.m2Nvme,2);
   assert.equal(m920q.storage.m2FormFactors,undefined);
 });
+
+test("M720q parts and FAQ distinguish RAM speeds by CPU without changing capacity", () => {
+  const m = getView("lenovo-thinkcentre-m720q")!;
+  assert.equal(m.ram.maxOfficialGB, 32);
+  assert.equal(m.ram.speedMTs, 2666);
+  const speeds = /2400 MT\/s on the i3-8100T or 2666 MT\/s on the i5-8500T, i5-9500T and i7-8700T/;
+  assert.match(buildList(m).find(part => part.id === "ram")!.spec, speeds);
+  assert.match(modelFaqs(m)[0].a, speeds);
+});

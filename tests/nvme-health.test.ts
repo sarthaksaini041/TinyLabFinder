@@ -65,3 +65,17 @@ test("bounded input never silently truncates a long value into a valid short one
     assert.deepEqual(assessHealth({ ...noFlags, [key]: safe }).invalid, [key]);
   }
 });
+
+test("NVMe spare byte and numeric readings report one issue, preserving other flags and fallback", () => {
+  const readings = { used: "10", spare: "5", threshold: "10", errors: "0" };
+  const raw = assessHealth({ ...readings, warning: "0x01" });
+  assert.deepEqual(raw.urgent, describeCriticalWarning(1));
+  assert.deepEqual(assessHealth({ ...readings, warning: "0x03" }).urgent, describeCriticalWarning(3));
+  assert.deepEqual(assessHealth({ ...readings, warning: "0x01", spare: "" }).urgent, raw.urgent);
+  for (const warning of ["", "0x00", "257"]) {
+    const result = assessHealth({ ...readings, warning });
+    assert.equal(result.urgent.length, 1);
+    assert.match(result.urgent[0], /Available Spare is below/);
+    if (warning === "257") assert(result.invalid.includes("warning"));
+  }
+});
