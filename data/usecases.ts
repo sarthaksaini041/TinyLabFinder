@@ -174,7 +174,7 @@ export const USE_CASES: UseCase[] = [
     title: "Used mini PCs with Intel vPro (AMT) remote management",
     description: "Which used business mini PCs offer Intel vPro/AMT for out-of-band remote control of a headless home server, and how to tell if a listing has it.",
     criteria: "Intel vPro is available on at least some CPU configurations of the model.",
-    context: "AMT lets you see the screen, reboot and change BIOS settings over the network even when the OS is down, which is useful for a headless cluster. It needs a vPro CPU (e.g. i5-8500T, i7-9700T) and the vPro chipset; check the sticker or BIOS.",
+    context: "AMT lets you see the screen, reboot and change BIOS settings over the network even when the OS is down, which is useful for a headless cluster. A vPro-capable CPU alone does not tell you whether a used unit offers AMT. Check the exact machine configuration and ask the seller to confirm the feature works.",
     match: (m) => m.vpro === "some-skus",
     why: (m) => `${m.chipset ?? ""} chipset, vPro on supported CPUs`.trim(),
     sort: newestFirst,

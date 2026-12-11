@@ -10,7 +10,7 @@ export interface Alert {
   modelSlug: string;
   maxPrice: number;
   marketplace: MarketplaceId;
-  token: string; // secret for the one-click unsubscribe link in alert emails
+  token: string; // secret for the unsubscribe confirmation link in alert emails
   createdAt: string;
   lastNotifiedAt: string | null;
 }
