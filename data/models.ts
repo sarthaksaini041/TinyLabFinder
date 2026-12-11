@@ -119,11 +119,11 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m720q",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M720q Tiny", shortName: "M720q",
-    released: 2018, chipset: "B360", pageUpdated: "2026-12-10",
+    released: 2018, chipset: "B360", pageUpdated: "2026-12-11",
     cpus: ["i3-8100t", "i5-8500t", "i5-9500t", "i7-8700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
     storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280], wifiM2: "Separate WLAN M.2 slot; not a second SSD slot" }, pcieSlot: "riser-x8",
-    nic: "Intel I219-V", extraNicOption: "PCIe x8 card via Lenovo riser (replaces the 2.5\" bay)", vpro: "no", psuW: [65, 90, 135],
+    nic: "Intel I219-V", extraNicOption: "Optional Intel I350-T4 with four 1GbE ports (PCIe x4 card in x8 riser; uses the 2.5-inch bay space)", vpro: "no", psuW: [65, 90, 135],
     adapterNote: { note: "Lenovo lists 65 W, 90 W and 135 W adapters, and a no-adapter configuration. Check which adapter the exact machine requires and whether one comes with the listing; these are not idle power figures.", sourceUrl: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
     idleW: null, confidence: "high", searchAliases: ["m720q", "m720 tiny", "thinkcentre tiny"],
     notes: [
