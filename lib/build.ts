@@ -95,6 +95,8 @@ export function buildList(m: Model): BuildItem[] {
     items.push({ id: "psu", label: "Power adapter (if missing)", spec: "HP adapter matched to the exact Desktop Mini configuration", compatibility: m.adapterNote.note, keywords: "", optional: true });
   } else if (m.slug === "lenovo-thinkcentre-m720q" && m.adapterNote) {
     items.push({ id: "psu", label: "Power adapter (if missing)", spec: "Lenovo adapter matched to the exact M720q configuration", compatibility: m.adapterNote.note, keywords: "Lenovo ThinkCentre M720q power adapter", optional: true });
+  } else if (m.slug === "dell-optiplex-7060-micro" && m.adapterNote) {
+    items.push({ id: "psu", label: "Power adapter (if missing)", spec: "Dell adapter matched to the fitted 7060 Micro CPU", compatibility: m.adapterNote.note, keywords: "Dell OptiPlex 7060 Micro power adapter", optional: true });
   } else if (m.psuW) {
     items.push({
       id: "psu",
