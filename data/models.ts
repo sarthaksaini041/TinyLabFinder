@@ -449,14 +449,17 @@ export const MODELS: Model[] = [
   m({
     slug: "hp-elitedesk-800-g6-mini",
     brand: "HP", family: "EliteDesk Mini", name: "HP EliteDesk 800 G6 Mini", shortName: "EliteDesk 800 G6 Mini",
-    released: 2020, chipset: "Q470",
+    released: 2020, chipset: "Q470", pageUpdated: "2026-12-11",
     cpus: ["i5-10500t", "i7-10700t"],
-    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
-    storage: { m2Nvme: 2, sata25: 1 }, pcieSlot: "none",
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933, speedByCpu: "up to 2666 MT/s on the i5-10500T or 2933 MT/s on the i7-10700T" },
+    storage: {
+      m2Nvme: 2, sata25: 1, documentedSimultaneousDriveLimit: 2,
+      sataConfigNote: "On the configurations in HP’s Japan spec sheet, the 2.5-inch bay cannot be used with both M.2 SSDs installed. Check the exact unit before planning a third drive.",
+    }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: "HP Flex IO module", vpro: "some-skus", psuW: [65, 90],
     idleW: null, confidence: "check", searchAliases: ["800 g6 mini", "elitedesk g6"],
     notes: [],
-    sources: [],
+    sources: [{ label: "HP Japan: Desktop Mini RAM and storage configuration limits (notes 2 and 7)", url: "https://jp.ext.hp.com/prod/desktops/business/elitedesk_800_g6_dm/cto/" }],
   }),
   m({
     slug: "hp-prodesk-600-g3-mini",
