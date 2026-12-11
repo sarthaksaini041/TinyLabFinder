@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { estimateMirror, minimumMirrorGB } from "../lib/nas-mirror";
 
 const format = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
@@ -12,6 +12,19 @@ export function NasMirror() {
   const [values, setValues] = useState(defaults);
   const [plannedData, setPlannedData] = useState("");
   const [reserve, setReserve] = useState("20");
+  const forwardFields = useRef<Partial<Record<keyof typeof defaults, HTMLInputElement | null>>>({});
+  const plannedInput = useRef<HTMLInputElement>(null);
+  const reserveInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // Preserve edits made while the server-rendered fields were visible but not yet hydrated.
+    setValues({
+      first: (forwardFields.current.first?.value ?? defaults.first).replace(",", "."),
+      second: (forwardFields.current.second?.value ?? defaults.second).replace(",", "."),
+      target: (forwardFields.current.target?.value ?? defaults.target).replace(",", "."),
+    });
+    setPlannedData((plannedInput.current?.value ?? "").replace(",", "."));
+    setReserve(reserveInput.current?.value ?? "20");
+  }, []);
   const minimumGB = minimumMirrorGB(plannedData, reserve);
   const result = estimateMirror(values.first, values.second, values.target);
   return (
@@ -22,7 +35,7 @@ export function NasMirror() {
         {fields.map(([key, label]) => (
           <div className="field" key={key}>
             <label htmlFor={`nas-${key}`}>{label}</label>
-            <input id={`nas-${key}`} type="text" inputMode="decimal" value={values[key]}
+            <input id={`nas-${key}`} type="text" inputMode="decimal" defaultValue={defaults[key]} ref={(input) => { forwardFields.current[key] = input; }}
               aria-describedby="nas-mirror-range"
               onChange={(event) => {
                 const value = event.currentTarget.value.replace(",", ".");
@@ -50,9 +63,9 @@ export function NasMirror() {
         <p className="small">Work backwards from the data you plan to store. The reserve is the share of the mirror you want to leave unused, not a percentage added to your data.</p>
         <div className="two-col">
           <div className="field"><label htmlFor="nas-plan-data">Planned data (decimal TB)</label>
-            <input id="nas-plan-data" type="text" inputMode="decimal" value={plannedData} aria-describedby="nas-plan-limits" onChange={(e) => setPlannedData(e.currentTarget.value.replace(",", "."))} /></div>
+            <input id="nas-plan-data" type="text" inputMode="decimal" defaultValue="" ref={plannedInput} aria-describedby="nas-plan-limits" onChange={(e) => setPlannedData(e.currentTarget.value.replace(",", "."))} /></div>
           <div className="field"><label htmlFor="nas-plan-reserve">Space to leave unused (%)</label>
-            <input id="nas-plan-reserve" type="text" inputMode="numeric" value={reserve} aria-describedby="nas-plan-limits" onChange={(e) => setReserve(e.currentTarget.value)} /></div>
+            <input id="nas-plan-reserve" type="text" inputMode="numeric" defaultValue="20" ref={reserveInput} aria-describedby="nas-plan-limits" onChange={(e) => setReserve(e.currentTarget.value)} /></div>
         </div>
         <p id="nas-plan-limits" className="small muted">Enter 0.001 to 100 TB and a whole percentage from 0 to 99. Choose your own reserve; 20% is just an example.</p>
         <p role="status" className="small">{minimumGB === null
