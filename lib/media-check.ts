@@ -2,7 +2,8 @@ import type { IgpuFamily } from "../data/cpus";
 import { MEDIA } from "./media";
 
 export const SOURCE_CODECS = [
-  { value: "hevc10", label: "10-bit HEVC (H.265)" },
+  { value: "hevc10", label: "10-bit HEVC (H.265 Main 10, 4:2:0)" },
+  { value: "hevc8", label: "8-bit HEVC (H.265 Main, 4:2:0)" },
   { value: "av1", label: "AV1" },
   { value: "h264", label: "8-bit H.264 (AVC)" },
   { value: "h264high10", label: "10-bit H.264 (AVC High 10)" },

@@ -95,6 +95,7 @@ export function MediaCheck({ models }: { models: Choice[] }) {
           {SOURCE_CODECS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
+      {(codec === "hevc8" || codec === "hevc10") && <p className="small muted">Use the bit depth from the file’s video track, not its extension. A 6th-gen Core i5-6500T can hardware-decode 8-bit HEVC Main, but not Main 10 in the same fixed-function hardware. <a href="https://jellyfin.org/docs/general/administration/hardware-acceleration/intel/">Jellyfin’s Intel codec support guide</a>.</p>}
       <div><button type="button" className="btn" disabled={!slug && codec === "hevc10"} onClick={() => {
         setSlug("");
         setCpuId("");
