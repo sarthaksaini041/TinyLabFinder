@@ -279,8 +279,8 @@ export const MODELS: Model[] = [
     nic: "Intel I219-LM", extraNicOption: null, vpro: "some-skus", psuW: [90, 130],
     adapterNote: { note: "Dell pairs the 35 W CPU configuration with a 90 W external adapter and the 65 W CPU configuration with a 130 W adapter. Check the fitted CPU and the adapter label on the used unit; these ratings are not measured power draw.", sourceUrl: "https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/OptiPlex_7060_Spec_Sheet.pdf#page=5" },
     idleW: null, confidence: "high", searchAliases: ["7060 micro", "optiplex 7060"],
-    notes: ["Dell lists both M.2 2280 SATA and PCIe NVMe SSDs for the same storage slot. The separate M.2 2230 Wi-Fi slot is not a second SSD slot.", "No PCIe expansion. If you need a second NIC, use USB Ethernet or pick an M720q/M920q instead."],
-    sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/topicspdf/optiplex-7060-desktop_specifications3_en-us.pdf" }],
+    notes: ["Connecting three monitors? The 7060 Micro has two standard rear DisplayPort 1.2 outputs. A third direct connection depends on the rear module fitted: Dell lists VGA, DisplayPort, HDMI 2.0b or USB-C with DisplayPort Alt Mode. Check a rear-panel photo; the front USB-C connector alone does not identify that option.", "Dell lists both M.2 2280 SATA and PCIe NVMe SSDs for the same storage slot. The separate M.2 2230 Wi-Fi slot is not a second SSD slot.", "No PCIe expansion. If you need a second NIC, use USB Ethernet or pick an M720q/M920q instead."],
+    sources: [{ label: "Dell 7060 spec sheet: Micro USB ports and optional third video output (page 4)", url: "https://i.dell.com/sites/doccontent/shared-content/data-sheets/en/Documents/OptiPlex_7060_Spec_Sheet.pdf#page=4" }, { label: "Dell 7060 Micro: ports and connectors (page 13)", url: "https://dl.dell.com/topicspdf/optiplex-7060-desktop_specifications3_en-us.pdf#page=13" }],
   }),
   m({
     slug: "dell-optiplex-3070-micro",
