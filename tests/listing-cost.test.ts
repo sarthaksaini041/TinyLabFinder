@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY_COSTS, listingPriceCap, readCost, summarizeListing } from "../lib/listing-cost";
+import { EMPTY_COSTS, budgetDelta, listingPriceCap, readCost, summarizeListing } from "../lib/listing-cost";
 
 test("listing amounts distinguish unknown costs, explicit zero and invalid formats", () => {
   assert.deepEqual(readCost(" "), { status: "blank" });
@@ -37,4 +37,19 @@ test("budget never treats missing costs as free, but can prove a known overrun",
   assert.deepEqual(listingPriceCap("10", { ...EMPTY_COSTS, shipping:"11", fees:"oops" }), { kind: "invalidExtra" });
   assert.deepEqual(listingPriceCap("bogus", EMPTY_COSTS), { kind: "invalid" });
   assert.deepEqual(listingPriceCap("", EMPTY_COSTS), { kind: "blank" });
+});
+
+test("listing budget feedback only proves headroom when all costs are known", () => {
+  const all = { price:"99.99", shipping:"0.01", parts:"0", fees:"0" };
+  assert.deepEqual(budgetDelta("100", all), { remaining:0, incomplete:false });
+  assert.deepEqual(budgetDelta("100,01", all), { remaining:1, incomplete:false });
+  assert.deepEqual(budgetDelta("99.99", all), { remaining:-1, incomplete:false });
+  assert.deepEqual(budgetDelta("0", { ...all, price:"0", shipping:"0" }), { remaining:0, incomplete:false });
+  assert.deepEqual(budgetDelta("99.99", { ...all, parts:"" }), { remaining:-1, incomplete:true });
+  assert.equal(budgetDelta("100", { ...all, parts:"" }), null);
+  assert.equal(budgetDelta("101", { ...all, parts:"" }), null);
+  assert.equal(budgetDelta("0", { ...all, price:"" }), null);
+  assert.equal(budgetDelta("", all), null);
+  assert.equal(budgetDelta("bad", all), null);
+  assert.equal(budgetDelta("1", { ...all, parts:"bad" }), null);
 });

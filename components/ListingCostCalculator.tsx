@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { COST_FIELDS, EMPTY_COSTS, listingPriceCap, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
+import { COST_FIELDS, EMPTY_COSTS, budgetDelta, listingPriceCap, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
 
 const label = {
   price: "Listing price",
@@ -15,10 +15,15 @@ const amount = (hundredths: number) => format.format(hundredths / 100);
 function BudgetResult({ budget, listing }: { budget: string; listing: ListingCosts }) {
   const cap = listingPriceCap(budget, listing);
   if (cap.kind === "blank" || cap.kind === "invalid") return null;
-  return <p className="small" role="status">{cap.kind === "ready" ? <strong>Maximum listing price within budget: {amount(cap.maxPrice)}</strong> :
+  const delta = budgetDelta(budget, listing);
+  const verdict = delta === null ? null :
+    delta.incomplete ? `Known costs are already at least ${amount(-delta.remaining)} over budget.` :
+    delta.remaining === 0 ? "Exactly on budget." :
+    delta.remaining > 0 ? `${amount(delta.remaining)} left in your budget.` : `${amount(-delta.remaining)} over budget.`;
+  return <div className="small" role="status">{verdict && <p><strong>{verdict}</strong></p>}{(!verdict || cap.kind === "ready") && <p>{cap.kind === "ready" ? <strong>Maximum listing price within budget: {amount(cap.maxPrice)}</strong> :
     cap.kind === "over" ? <strong>Extras alone exceed the budget by at least {amount(cap.minimumOver)}.</strong> :
     cap.kind === "invalidExtra" ? "Correct the marked extra costs to see a maximum listing price." :
-    "Enter shipping, parts and fees to see a maximum listing price. Use 0 only for a known zero."}</p>;
+    "Enter shipping, parts and fees to see a maximum listing price. Use 0 only for a known zero."}</p>}</div>;
 }
 
 export function ListingCostCalculator() {

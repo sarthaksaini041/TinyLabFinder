@@ -37,3 +37,12 @@ export function listingPriceCap(budgetText: string, listing: ListingCosts) {
   if (extras.some((cost) => cost.status === "blank")) return { kind: "unknownExtra" } as const;
   return { kind: "ready", maxPrice: budget.units - known } as const;
 }
+
+/** Positive delta is money left. Incomplete costs can only prove a minimum overrun. */
+export function budgetDelta(budgetText: string, listing: ListingCosts) {
+  const budget = readCost(budgetText);
+  const { subtotal, total } = summarizeListing(listing);
+  if (budget.status !== "valid" || subtotal === null) return null;
+  const remaining = budget.units - subtotal;
+  return total !== null || remaining < 0 ? { remaining, incomplete: total === null } : null;
+}

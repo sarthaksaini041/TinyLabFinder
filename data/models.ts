@@ -270,11 +270,12 @@ export const MODELS: Model[] = [
   m({
     slug: "dell-optiplex-7060-micro",
     brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 7060 Micro", shortName: "OptiPlex 7060 Micro",
-    released: 2018, chipset: "Q370",
+    released: 2018, chipset: "Q370", pageUpdated: "2026-12-11",
     cpus: ["i5-8500t", "i7-8700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666, speedByCpu: "up to 2400 MT/s with Core i3 or 2666 MT/s with Core i5/i7" },
     storage: { m2Nvme: 1, sata25: 1, m2Layout: "one storage slot; Dell lists M.2 2280 SATA or PCIe NVMe SSDs, not both at once", wifiM2: "Separate M.2 2230 Wi-Fi slot; not an SSD slot" }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: null, vpro: "some-skus", psuW: [90, 130],
+    adapterNote: { note: "Dell pairs the 35 W CPU configuration with a 90 W external adapter and the 65 W CPU configuration with a 130 W adapter. Check the fitted CPU and the adapter label on the used unit; these ratings are not measured power draw.", sourceUrl: "https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/OptiPlex_7060_Spec_Sheet.pdf#page=5" },
     idleW: null, confidence: "high", searchAliases: ["7060 micro", "optiplex 7060"],
     notes: ["Dell lists both M.2 2280 SATA and PCIe NVMe SSDs for the same storage slot. The separate M.2 2230 Wi-Fi slot is not a second SSD slot.", "No PCIe expansion. If you need a second NIC, use USB Ethernet or pick an M720q/M920q instead."],
     sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/topicspdf/optiplex-7060-desktop_specifications3_en-us.pdf" }],
