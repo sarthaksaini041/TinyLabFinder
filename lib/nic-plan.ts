@@ -10,7 +10,11 @@ export function planNic(gb: string, oldPort: number, newPort: number, path: numb
   if (!size || (disk.trim() && !storage) || ![oldPort, newPort, path].every(x => speeds.includes(x))) return null;
   const rate = (port: number) => Math.min(port * 125, path * 125, storage ?? Infinity);
   const oldRate = rate(oldPort), newRate = rate(newPort);
-  return { oldRate, newRate, oldSeconds: size * 1000 / oldRate, newSeconds: size * 1000 / newRate, storageKnown: storage !== null };
+  // Both inputs have at most three decimal places. Divide scaled integers so
+  // exact whole seconds are not accidentally rounded up due to binary floats.
+  const sizeMilliGb = Math.round(size * 1000);
+  const secondsAt = (mbps: number) => (sizeMilliGb * 1000) / Math.round(mbps * 1000);
+  return { oldRate, newRate, oldSeconds: secondsAt(oldRate), newSeconds: secondsAt(newRate), storageKnown: storage !== null };
 }
 export function duration(seconds: number) {
   if (seconds < 1) return "under 1 sec";

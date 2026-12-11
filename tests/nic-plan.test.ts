@@ -14,3 +14,10 @@ test("unchanged peer, higher path and equal/unequal disk ceilings", () => {
   assert.equal(duration(800),"13 min 20 sec"); assert.equal(duration(320),"5 min 20 sec");
   assert.equal(duration(59.9),"1 min"); assert.equal(duration(0.05),"under 1 sec");
 });
+
+test("exact whole seconds and legitimate fractional seconds round correctly", () => {
+  assert.equal(planNic("16.1", 1, 2.5, 2.5, "100")?.oldSeconds, 161);
+  assert.equal(duration(planNic("16.100", 1, 2.5, 2.5, "100")!.newSeconds), "2 min 41 sec");
+  assert.equal(duration(planNic("16.101", 1, 2.5, 2.5, "100")!.newSeconds), "2 min 42 sec");
+  assert.equal(duration(planNic("4.025", 0.1, 0.1, 0.1, "")!.oldSeconds), "5 min 22 sec");
+});
