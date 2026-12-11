@@ -94,7 +94,7 @@ export default async function PairPage({ params }: Props) {
         </div>
       </ComparisonMarketplace>
       <h2>Share this comparison</h2>
-      <ShareLinks url={absoluteUrl(`/compare/${c.slug}`)} title={`${c.title}: ${c.question}`} />
+      <ShareLinks key={c.slug} url={absoluteUrl(`/compare/${c.slug}`)} title={`${c.title}: ${c.question}`} />
       {others.length > 0 && (
         <>
           <h2>Other comparisons</h2>
