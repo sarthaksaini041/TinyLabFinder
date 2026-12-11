@@ -204,14 +204,14 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m70q-gen-1",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M70q Gen 1 Tiny", shortName: "M70q Gen 1",
-    released: 2020, chipset: "H470",
+    released: 2020, chipset: "H470", pageUpdated: "2026-12-11",
     cpus: ["i3-10100t", "i5-10500t", "i7-10700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
     storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
     nic: "Intel I219-V", extraNicOption: null, vpro: "no", psuW: [65, 90, 135],
     idleW: null, confidence: "high", searchAliases: ["m70q", "m70q gen 1"],
-    notes: ["10th gen adds Hyper-Threading to i3/i5 T-series chips (e.g. i5-10500T is 6C/12T)."],
-    sources: [{ label: "Lenovo PSREF spec sheet", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M70q/ThinkCentre_M70q_Spec.pdf" }],
+    notes: ["10th gen adds Hyper-Threading to i3/i5 T-series chips (e.g. i5-10500T is 6C/12T).", "Buying for a 4K 60 Hz monitor? Use the built-in DisplayPort with a compatible cable and display. Lenovo lists the onboard DisplayPort up to 4096×2304 at 60 Hz, but the onboard HDMI up to 4096×2160 at 24 Hz. An optional rear port is a separate configuration."],
+    sources: [{ label: "Lenovo PSREF (graphics and monitor support)", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M70q/ThinkCentre_M70q_Spec.html" }],
   }),
   m({
     slug: "lenovo-thinkcentre-m90q-gen-1",
