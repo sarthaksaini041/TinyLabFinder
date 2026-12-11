@@ -1,20 +1,33 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { duration, planNic } from "../lib/nic-plan";
 
 export function NicUpgradePlanner() {
   const [size, setSize] = useState("100"), [disk, setDisk] = useState("");
   const [current, setCurrent] = useState(1), [next, setNext] = useState(2.5), [path, setPath] = useState(1);
+  const section = useRef<HTMLElement>(null);
+  // Hydrate from the native controls: slow connections can leave them editable
+  // before React takes over. Do not substitute the example for the user's rates.
+  useEffect(() => {
+    const root = section.current;
+    if (!root) return;
+    const read = (id: string) => root.querySelector<HTMLInputElement | HTMLSelectElement>(id)?.value;
+    setSize(read("#nic-size") ?? "100");
+    setDisk(read("#nic-disk") ?? "");
+    setCurrent(Number(read("#nic-port-0") ?? 1));
+    setNext(Number(read("#nic-port-1") ?? 2.5));
+    setPath(Number(read("#nic-port-2") ?? 1));
+  }, []);
   const plan = planNic(size, current, next, path, disk);
   const ports = [[current, setCurrent, "Current mini PC port"], [next, setNext, "Proposed mini PC port"], [path, setPath, "Slowest other link (switch or peer)"]] as const;
-  return <section className="panel" aria-labelledby="nic-plan-title" id="nic-upgrade">
+  return <section ref={section} className="panel" aria-labelledby="nic-plan-title" id="nic-upgrade">
     <h2 id="nic-plan-title">Would a faster Ethernet port help this copy?</h2>
     <p className="small">Compare one wired file copy before buying a NIC. Change only the mini PC port; keep the switch, receiving device and drives the same.</p>
     <div className="two-col">
-      <div className="field"><label htmlFor="nic-size">Data to copy (decimal GB)</label><input id="nic-size" type="text" inputMode="decimal" value={size} onChange={e => setSize(e.target.value)} /></div>
+      <div className="field"><label htmlFor="nic-size">Data to copy (decimal GB)</label><input id="nic-size" type="text" inputMode="decimal" defaultValue="100" onChange={e => setSize(e.target.value)} /></div>
       {ports.map(([value, setValue, label], i) => <div className="field" key={label}><label htmlFor={"nic-port-"+i}>{label} (Gb/s)</label>
-        <select id={"nic-port-"+i} value={value} onChange={e => setValue(Number(e.target.value))}>{[0.1, 1, 2.5, 5, 10].map(x => <option key={x} value={x}>{x}</option>)}</select></div>)}
-      <div className="field"><label htmlFor="nic-disk">Slower drive’s sustained speed (MB/s, optional)</label><input id="nic-disk" type="text" inputMode="decimal" value={disk} onChange={e => setDisk(e.target.value)} aria-describedby="nic-disk-help" /></div>
+        <select id={"nic-port-"+i} defaultValue={value} onChange={e => setValue(Number(e.target.value))}>{[0.1, 1, 2.5, 5, 10].map(x => <option key={x} value={x}>{x}</option>)}</select></div>)}
+      <div className="field"><label htmlFor="nic-disk">Slower drive’s sustained speed (MB/s, optional)</label><input id="nic-disk" type="text" inputMode="decimal" defaultValue="" onChange={e => setDisk(e.target.value)} aria-describedby="nic-disk-help" /></div>
     </div>
     <p id="nic-disk-help" className="small muted">Use the lower of a local source read and destination write measurement, not the speed of the existing network copy. Leave blank if unknown.</p>
     <div role="status" className="small">{plan ? <>
