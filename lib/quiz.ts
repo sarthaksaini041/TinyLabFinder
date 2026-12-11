@@ -16,6 +16,11 @@ export const DEFAULT_ANSWERS: Answers = { use: "general", ram: 16, drives: 1, ne
 
 interface Rule { label: string; test: (m: ModelView) => boolean }
 
+/** A network choice and a multi-drive workload must fit in the same chassis. */
+export function needsCombinedDriveCheck(a: Answers) {
+  return (a.drives > 1 || a.use === "storage") && (a.use === "router" || a.network !== "1g");
+}
+
 export function rulesFor(a: Answers): Rule[] {
   const r: Rule[] = [];
   if (a.use === "proxmox") r.push({ label: "6+ CPU threads for several VMs", test: (m) => m.maxThreads >= 6 });
@@ -23,7 +28,13 @@ export function rulesFor(a: Answers): Rule[] {
   if (a.use === "router" || a.network === "second-port") r.push({ label: "Internal second network port option (PCIe or vendor module)", test: hasInternalSecondEthernet });
   if (a.ram > 16) r.push({ label: `${a.ram} GB RAM officially supported`, test: (m) => m.ram.maxOfficialGB >= a.ram });
   const minDrives = Math.max(a.drives, a.use === "storage" ? 2 : 1);
-  if (minDrives > 1) r.push({ label: `${minDrives}+ internal drives`, test: (m) => m.totalDrives >= minDrives });
+  if (minDrives > 1) {
+    const needsExtraNic = needsCombinedDriveCheck(a);
+    r.push({
+      label: needsExtraNic ? `${minDrives}+ internal drives with the network option installed` : `${minDrives}+ internal drives`,
+      test: (m) => (needsExtraNic && m.storage.internalNicReplacesSataBay ? m.storage.m2Nvme : m.totalDrives) >= minDrives,
+    });
+  }
   if (a.network === "2.5g") r.push({ label: "2.5GbE or faster without USB", test: fasterThanGigabit });
   if (a.network === "10g") r.push({ label: "10GbE via a PCIe card", test: (m) => hasLan(m, "10GbE") });
   if (a.media === "hevc") r.push({ label: "Hardware 10-bit HEVC decode", test: (m) => m.hevc10 });

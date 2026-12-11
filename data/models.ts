@@ -66,6 +66,8 @@ export interface Model {
     /** Different length support on individual SSD slots. */
     m2Layout?: string;
     wifiM2?: string;
+    /** On these configurations the documented internal NIC uses the 2.5-inch bay. */
+    internalNicReplacesSataBay?: true;
     sataAssembly?: { note: string; guideUrl: string };
     /** Selected configurations do not include the 2.5-inch bay or its fittings. */
     sataConfigNote?: string;
@@ -122,7 +124,7 @@ export const MODELS: Model[] = [
     released: 2018, chipset: "B360", pageUpdated: "2026-12-11",
     cpus: ["i3-8100t", "i5-8500t", "i5-9500t", "i7-8700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666, speedByCpu: "up to 2400 MT/s on the i3-8100T or 2666 MT/s on the i5-8500T, i5-9500T and i7-8700T" },
-    storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280], wifiM2: "Separate WLAN M.2 slot; not a second SSD slot" }, pcieSlot: "riser-x8",
+    storage: { internalNicReplacesSataBay: true, m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280], wifiM2: "Separate WLAN M.2 slot; not a second SSD slot" }, pcieSlot: "riser-x8",
     nic: "Intel I219-V", extraNicOption: "Optional Intel I350-T4 with four 1GbE ports (PCIe x4 card in x8 riser; uses the 2.5-inch bay space)", vpro: "no", psuW: [65, 90, 135],
     adapterNote: { note: "Lenovo lists 65 W, 90 W and 135 W adapters, and a no-adapter configuration. Check which adapter the exact machine requires and whether one comes with the listing; these are not idle power figures.", sourceUrl: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
     idleW: null, confidence: "high", searchAliases: ["m720q", "m720 tiny", "thinkcentre tiny"],
@@ -145,7 +147,7 @@ export const MODELS: Model[] = [
     released: 2018, chipset: "Q370",
     cpus: ["i5-8500t", "i5-9500t", "i7-8700t", "i7-9700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
-    storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "riser-x8",
+    storage: { internalNicReplacesSataBay: true, m2Nvme: 1, sata25: 1 }, pcieSlot: "riser-x8",
     nic: "Intel I219-LM", extraNicOption: "PCIe x8 card via Lenovo riser (replaces the 2.5\" bay)", vpro: "some-skus", psuW: [65, 90],
     idleW: null, confidence: "high", searchAliases: ["m920q", "m920 tiny"],
     notes: [
@@ -161,7 +163,7 @@ export const MODELS: Model[] = [
     released: 2018, chipset: "Q370",
     cpus: ["i5-8500t", "i5-9500t", "i7-8700t", "i7-9700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
-    storage: { m2Nvme: 2, sata25: 1 }, pcieSlot: "gpu-option",
+    storage: { internalNicReplacesSataBay: true, m2Nvme: 2, sata25: 1 }, pcieSlot: "gpu-option",
     nic: "Intel I219-LM", extraNicOption: "PCIe 3.0 x8 low-profile slot (Lenovo lists an Intel I350-T4 NIC option; uses the 2.5\" bay space)", vpro: "some-skus", psuW: [135],
     idleW: null, confidence: "high", searchAliases: ["m920x"],
     notes: [
@@ -220,7 +222,7 @@ export const MODELS: Model[] = [
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
-    storage: { m2Nvme: 2, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "riser-x8",
+    storage: { internalNicReplacesSataBay: true, m2Nvme: 2, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "riser-x8",
     nic: "Intel I219-LM", extraNicOption: "Lenovo lists an Intel I350-T4 NIC option in its low-profile PCIe x8 slot (uses the 2.5\" bay space)", vpro: "some-skus", psuW: [65, 90, 135, 230],
     idleW: null, confidence: "high", searchAliases: ["m90q", "m90q gen 1"],
     notes: ["Lenovo lists both 2242 and 2280 NVMe drive options, and two SSD slots. Before buying a shorter drive, check its mounting point; the third M.2 connector is for WLAN.", "Two M.2 slots plus 10th-gen CPUs with Hyper-Threading: a strong Proxmox node if priced near an M920q."],
@@ -283,11 +285,11 @@ export const MODELS: Model[] = [
     released: 2019, chipset: "H370", pageUpdated: "2026-12-11",
     cpus: ["i3-9100t", "i5-9500t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666, speedByCpu: "up to 2400 MT/s with Celeron, Pentium or Core i3; 2666 MT/s with Core i5/i7" },
-    storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
+    storage: { m2Nvme: 1, sata25: 1, m2Layout: "One Socket 3 accepts a SATA or NVMe SSD", wifiM2: "Separate Socket 1 for Wi-Fi/Bluetooth, not a second SSD slot." }, pcieSlot: "none",
     nic: "Realtek RTL8111HSD", extraNicOption: null, vpro: "no", psuW: [65],
     idleW: null, confidence: "high", searchAliases: ["3070 micro", "optiplex 3070"],
     notes: ["Dell lists a 65 W external AC adapter for the Micro. Ask for a photo of the adapter label and connector and confirm it is included. The 65 W rating is not the PC’s measured power use."],
-    sources: [{ label: "Dell OptiPlex 3070 Micro power specifications", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=17" }, { label: "Dell Setup and Specifications", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=12" }],
+    sources: [{ label: "Dell storage specifications (Micro column)", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=13" }, { label: "Dell OptiPlex 3070 Micro power specifications", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=17" }, { label: "Dell Setup and Specifications", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=12" }],
   }),
   m({
     slug: "dell-optiplex-7070-micro",

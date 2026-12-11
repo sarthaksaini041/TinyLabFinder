@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { newestCpu } from "../lib/catalog";
-import { DEFAULT_ANSWERS, recommend, type Answers } from "../lib/quiz";
+import { DEFAULT_ANSWERS, needsCombinedDriveCheck, recommend, type Answers } from "../lib/quiz";
 import { track } from "./analytics/track";
 
 type Q<K extends keyof Answers> = { key: K; label: string; options: [Answers[K], string][] };
@@ -38,6 +38,8 @@ export function Quiz() {
       <section id="quiz-results" aria-live="polite" aria-label="Results">
         <h2 style={{ marginTop: 0 }}>{r.matches.length ? `${r.matches.length} ${r.matches.length === 1 ? "model fits" : "models fit"}` : "No model meets every requirement"}</h2>
         {r.rules.length > 0 && <p className="small muted">Requirements: {r.rules.join(" · ")}</p>}
+        {needsCombinedDriveCheck(a) &&
+          <p className="small muted">A network card can take the space of a 2.5-inch drive. Where that conflict is documented, only the remaining drives count.</p>}
         <ul className="cards">
           {r.matches.map(({ model: m, met }) => (
             <li key={m.slug} className="card">
