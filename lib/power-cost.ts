@@ -5,7 +5,12 @@ export function readPowerInput(value: string, max: number): number | null {
   const text = value.trim();
   if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) return null;
   const number = Number(text.replace(",", "."));
-  return Number.isFinite(number) && number <= max ? number : null;
+  if (!Number.isFinite(number) || number > max) return null;
+  if (number === max) {
+    const input = decimalMagnitude(text), limit = decimalMagnitude(String(max));
+    if (input.place > limit.place || (input.place === limit.place && input.digits > limit.digits)) return null;
+  }
+  return number;
 }
 
 export function powerCost(watts: number, hours: number, tariff: number | null) {
