@@ -32,7 +32,10 @@ export function rulesFor(a: Answers): Rule[] {
     const needsExtraNic = needsCombinedDriveCheck(a);
     r.push({
       label: needsExtraNic ? `${minDrives}+ internal drives with the network option installed` : `${minDrives}+ internal drives`,
-      test: (m) => (needsExtraNic && m.storage.internalNicReplacesSataBay ? m.storage.m2Nvme : m.totalDrives) >= minDrives,
+      test: (m) => Math.min(
+        m.storage.documentedSimultaneousDriveLimit ?? m.totalDrives,
+        needsExtraNic && m.storage.internalNicReplacesSataBay ? m.storage.m2Nvme : m.totalDrives,
+      ) >= minDrives,
     });
   }
   if (a.network === "2.5g") r.push({ label: "2.5GbE or faster without USB", test: fasterThanGigabit });

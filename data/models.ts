@@ -61,6 +61,8 @@ export interface Model {
   storage: {
     m2Nvme: number;
     sata25: number;
+    /** Use for recommendations when documented simultaneous configurations are fewer than the listed connectors. */
+    documentedSimultaneousDriveLimit?: number;
     /** Alternative device lengths for the same SSD slot(s), not extra slots. */
     m2FormFactors?: number[];
     /** Different length support on individual SSD slots. */
@@ -343,6 +345,7 @@ export const MODELS: Model[] = [
     storage: {
       m2Nvme: 2, sata25: 1,
       m2Layout: "one 2230/2280 slot and one 2280-only slot",
+      documentedSimultaneousDriveLimit: 2,
       wifiM2: "Separate M.2 2230 slot for Wi-Fi/Bluetooth; not an SSD slot.",
       sataAssembly: {
         note: "The 2.5-inch assembly slides into the system-board connector. If the unit only comes with an M.2 SSD, ask the seller whether the slide-in drive assembly is included.",
@@ -505,6 +508,7 @@ export const MODELS: Model[] = [
   }),
   m({
     slug: "hp-elite-mini-800-g9",
+    pageUpdated: "2026-12-11",
     brand: "HP", family: "Elite Mini", name: "HP Elite Mini 800 G9", shortName: "Elite Mini 800 G9",
     released: 2022, chipset: "Q670",
     cpus: ["i3-12100t", "i5-12500t", "i5-13500t"],
@@ -516,9 +520,13 @@ export const MODELS: Model[] = [
     notes: [
       "The first generation in this list with DDR5: older DDR4 SODIMMs do not fit.",
       "12th/13th-gen Intel graphics decode AV1 in hardware, the most future-proof option here for Plex or Jellyfin.",
+      "Connecting a USB-C monitor? HP lists the front USB-C port for 20 Gbps data, without listing DisplayPort there. The optional rear USB-C Flex Port with DisplayPort Alt Mode is a different port; HP also lists a separate Thunderbolt 3 with USB4 option. Ask the seller which rear module is installed and confirm video works with your monitor before buying.",
       "Power adapter wattage varies by configuration (HP lists several external supplies); check the label on the one included.",
     ],
-    sources: [{ label: "HP QuickSpecs: Elite Series 800 G9 (c08017769)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf" }],
+    sources: [
+      { label: "HP QuickSpecs: Elite Series 800 G9 (c08017769)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf" },
+      { label: "HP QuickSpecs: Mini front and rear port diagrams (pages 1–2)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf#page=2" },
+    ],
   }),
 ];
 
