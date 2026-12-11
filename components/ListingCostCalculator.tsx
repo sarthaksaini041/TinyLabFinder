@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { COST_FIELDS, EMPTY_COSTS, budgetDelta, listingPriceCap, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
+import { COST_FIELDS, EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
 
 const label = {
   price: "Listing price",
@@ -44,9 +44,9 @@ export function ListingCostCalculator() {
         <summary>Set a total budget (optional)</summary>
         <div className="field">
           <label htmlFor="listing-budget">Total budget for one ready-to-use PC</label>
-          <input id="listing-budget" type="text" inputMode="decimal" autoComplete="off" maxLength={12} value={budget}
+          <input id="listing-budget" type="text" inputMode="decimal" autoComplete="off" value={budget}
             aria-invalid={budgetInvalid} aria-describedby={budgetInvalid ? "listing-budget-help listing-budget-error" : "listing-budget-help"}
-            onChange={(e) => setBudget(e.currentTarget.value)} />
+            onChange={(e) => setBudget(boundedCostInput(e.currentTarget.value))} />
           <p className="small muted" id="listing-budget-help">Find the maximum item price left after shipping, parts and fees. You can leave the item price blank. If taxes or fees change with the price, update them before buying.</p>
           {budgetInvalid && <p className="field-error" id="listing-budget-error">Enter a nonnegative amount with up to 7 whole digits and 2 decimal places.</p>}
         </div>
@@ -61,10 +61,10 @@ export function ListingCostCalculator() {
               return (
                 <div className="field" key={key}>
                   <label htmlFor={id}>{label[key]}</label>
-                  <input id={id} type="text" inputMode="decimal" autoComplete="off" maxLength={12} value={values[key]}
+                  <input id={id} type="text" inputMode="decimal" autoComplete="off" value={values[key]}
                     aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
                     onChange={(e) => {
-                      const value = e.currentTarget.value;
+                      const value = boundedCostInput(e.currentTarget.value);
                       set((prev: ListingCosts) => ({ ...prev, [key]: value }));
                     }} />
                   {invalid && <div className="field-error" id={`${id}-error`}>Use a nonnegative amount with up to 7 whole digits and 2 decimal places, without thousands separators.</div>}

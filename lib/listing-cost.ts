@@ -3,6 +3,13 @@ export type CostField = typeof COST_FIELDS[number];
 export type ListingCosts = Record<CostField, string>;
 export const EMPTY_COSTS: ListingCosts = { price: "", shipping: "", parts: "", fees: "" };
 
+/** Keep pasted text bounded without turning a truncated prefix into a valid amount. */
+export function boundedCostInput(raw: string): string {
+  if (raw.length <= 64) return raw;
+  const text = raw.trim();
+  return text.length <= 64 ? text : text.slice(0, 63) + "…";
+}
+
 export function readCost(value: string) {
   const input = value.trim();
   if (!input) return { status: "blank" } as const;
