@@ -41,7 +41,7 @@ export function Quiz() {
         {needsCombinedDriveCheck(a) &&
           <p className="small muted">A network card can take the space of a 2.5-inch drive. Where that conflict is documented, only the remaining drives count.</p>}
         {a.drives === 3 &&
-          <p className="small muted">The OptiPlex 7080 Micro is not counted as a three-drive match. Dell lists two M.2 SSDs, but not both together with a 2.5-inch drive. <Link href="/guides/mini-pc-nvme-ssd-upgrade#three-drive-configurations">Check the documented storage configurations</Link>.</p>}
+          <p className="small muted">The OptiPlex 7080 Micro is not counted as a three-drive match. Dell lists two M.2 SSDs, but not both together with a 2.5-inch drive. <Link href="/guides/mini-pc-nvme-ssd-upgrade#three-drive-configurations">Check the documented storage configurations</Link>. The <Link href="/models/hp-elitedesk-800-g6-mini">HP EliteDesk 800 G6 Mini</Link> is also excluded: HP documents two M.2 SSDs or use of the 2.5-inch bay, not all three drives together on the listed configurations.</p>}
         <ul className="cards">
           {r.matches.map(({ model: m, met }) => (
             <li key={m.slug} className="card">

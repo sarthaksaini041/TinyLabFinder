@@ -60,3 +60,12 @@ test("a connector count does not imply a documented three-drive configuration", 
   const result = recommend({ ...DEFAULT_ANSWERS, drives: 3 }, [dell]);
   assert.deepEqual(result.nearMisses[0].missed, ["3+ internal drives"]);
 });
+
+
+test("HP 800 G6 Mini storage positions do not form a verified triple", () => {
+  const hp = CATALOG.find(m => m.slug === "hp-elitedesk-800-g6-mini")!;
+  assert.equal(hp.storage.m2Nvme, 2);
+  assert.equal(hp.storage.sata25, 1);
+  assert.equal(recommend({ ...DEFAULT_ANSWERS, drives: 3 }, [hp]).matches.length, 0);
+  assert.equal(recommend({ ...DEFAULT_ANSWERS, drives: 2 }, [hp]).matches.length, 1);
+});
