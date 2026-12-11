@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { newestCpu } from "../lib/catalog";
 import { DEFAULT_ANSWERS, needsCombinedDriveCheck, recommend, type Answers } from "../lib/quiz";
 import { track } from "./analytics/track";
@@ -15,28 +15,48 @@ const QUESTIONS: [Q<"use">, Q<"ram">, Q<"drives">, Q<"network">, Q<"media">, Q<"
   { key: "priority", label: "Sort results by", options: [["cost", "Older models first (not ranked by price)"], ["newest", "Newest first"]] },
 ];
 
+// Native radios work before hydration. Read back the option's original type
+// (numeric RAM/drive counts, strings elsewhere), not an unchecked DOM cast.
+function readQuizAnswers(form: HTMLFormElement): Answers {
+  const fields = new FormData(form);
+  const answers = { ...DEFAULT_ANSWERS };
+  function read<K extends keyof Answers>(q: Q<K>) {
+    const selected = q.options.find(([v]) => String(v) === fields.get(q.key));
+    if (selected) answers[q.key] = selected[0];
+  }
+  for (const q of QUESTIONS) read(q);
+  return answers;
+}
+
 export function Quiz() {
   const [a, setA] = useState<Answers>(DEFAULT_ANSWERS);
+  const form = useRef<HTMLFormElement>(null);
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => {
+    if (form.current) setA(readQuizAnswers(form.current));
+    setReady(true);
+  }, []);
   const r = useMemo(() => recommend(a), [a]);
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => { setA((p) => ({ ...p, [k]: v })); track("filter_change", { filter: `quiz_${k}` }); };
   return (
     <div className="quiz">
       <p className="quiz__jump small"><a href="#quiz-results">{r.matches.length} matching {r.matches.length === 1 ? "model" : "models"}: see results ↓</a></p>
-      <form className="panel quiz__form" onSubmit={(e) => e.preventDefault()}>
+      <form ref={form} onReset={() => setA(DEFAULT_ANSWERS)} className="panel quiz__form" onSubmit={(e) => e.preventDefault()}>
         {QUESTIONS.map((q) => (
           <fieldset key={q.key}>
             <legend>{q.label}</legend>
             {q.options.map(([v, label]) => (
               <label key={String(v)} className="check">
-                <input type="radio" name={q.key} checked={a[q.key] === v} onChange={() => set(q.key, v as never)} /> {label}
+                <input type="radio" name={q.key} value={String(v)} defaultChecked={DEFAULT_ANSWERS[q.key] === v} onInput={() => set(q.key, v as never)} /> {label}
               </label>
             ))}
           </fieldset>
         ))}
-        <div className="btn-row"><button className="btn" type="button" onClick={() => setA(DEFAULT_ANSWERS)}>Reset answers</button></div>
+        <div className="btn-row"><button className="btn" type="reset">Reset answers</button></div>
       </form>
       <section id="quiz-results" aria-live="polite" aria-label="Results">
         <h2 style={{ marginTop: 0 }}>{r.matches.length ? `${r.matches.length} ${r.matches.length === 1 ? "model fits" : "models fit"}` : "No model meets every requirement"}</h2>
+        {!ready && <p className="small muted">Showing the starting list. Your choices update the results once the quiz loads.</p>}
         {r.rules.length > 0 && <p className="small muted">Requirements: {r.rules.join(" · ")}</p>}
         {needsCombinedDriveCheck(a) &&
           <p className="small muted">A network card can take the space of a 2.5-inch drive. Where that conflict is documented, only the remaining drives count.</p>}
