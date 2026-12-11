@@ -61,7 +61,10 @@ export default async function UseCasePage({ params }: Props) {
             return reading ? <>{reading.label} idle · {reading.config} · <a href={reading.source.url} aria-label={`Original wall-meter test for ${m.name}`}>Original test</a></> : "No qualifying measurement";
           } : u.why} caption={u.title} />
           {u.slug === "mini-pcs-with-pcie-slot" && (
-            <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />
+            <>
+              <p className="small" id="m90q-optional-rear-ports"><strong>Need an extra rear port and a network card?</strong> On the <Link href="/models/lenovo-thinkcentre-m90q-gen-1">ThinkCentre M90q Gen 1</Link>, <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.PDF#page=5">Lenovo lists the PCIe card and optional rear ports as alternatives</a>. Don&apos;t count on keeping an optional second HDMI, DisplayPort or serial module with the card installed. That doesn&apos;t apply to the standard rear HDMI and DisplayPort. Check the exact unit&apos;s rear photos before buying.</p>
+              <PcieShortlist options={list.map(({ slug, name }) => ({ slug, name }))} />
+            </>
           )}
           {u.finderQuery && <p><Link href={`/${u.finderQuery}`}>Open this filter in the finder →</Link></p>}
           {guides.length > 0 && (
