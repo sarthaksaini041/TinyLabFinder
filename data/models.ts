@@ -462,7 +462,7 @@ export const MODELS: Model[] = [
     storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
     nic: null, extraNicOption: null, vpro: "no", psuW: [65],
     idleW: null, confidence: "check", searchAliases: ["600 g3 mini", "prodesk g3"],
-    notes: ["Frequently sold in 3-packs for Proxmox/K3s clusters in 2026."],
+    notes: ["Buying for a USB-C monitor? HP describes the front USB-C port as SuperSpeed data with Sleep and Charge. HP lists the optional rear USB-C position as DisplayPort alternate mode or 15 W output. Ask for a rear-panel photo and confirmation that the fitted module supports video; a front USB-C photo alone does not establish video support."],
     sources: [{ label: "HP Maintenance and Service Guide (800 G3 / 600 G3 Mini)", url: "https://h10032.www1.hp.com/ctg/Manual/c05381695.pdf" }],
   }),
   m({
