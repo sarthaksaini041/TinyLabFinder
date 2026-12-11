@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { averageMeterWatts, dailyModeCost, POWER_INPUT_LIMITS, powerCost, readPowerInput } from "../lib/power-cost";
+import { dailyModeCost, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
 
 type Schedule = { mode: "watts" | "meter" | "split"; activeWatts: string; standbyWatts: string; watts: string; hours: string; meterKwh: string; measuredHours: string };
 const initial: Schedule = { mode: "watts", activeWatts: "", standbyWatts: "", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
@@ -11,9 +11,7 @@ const money = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFra
 const amount = (v: number, f: Intl.NumberFormat) => v > 0 && v < 0.01 ? "<0.01" : f.format(v);
 
 function readMeter(schedule: Schedule) {
-  const kwh = readPowerInput(schedule.meterKwh, POWER_INPUT_LIMITS.meterKwh);
-  const duration = readPowerInput(schedule.measuredHours, POWER_INPUT_LIMITS.measuredHours);
-  return { watts: kwh === null || duration === null ? null : averageMeterWatts(kwh, duration), kwh, duration };
+  return readPowerMeter(schedule.meterKwh, schedule.measuredHours);
 }
 
 function readSchedule(schedule: Schedule, tariff: number | null) {

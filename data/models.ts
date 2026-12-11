@@ -280,14 +280,14 @@ export const MODELS: Model[] = [
   m({
     slug: "dell-optiplex-3070-micro",
     brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 3070 Micro", shortName: "OptiPlex 3070 Micro",
-    released: 2019, chipset: "H370",
+    released: 2019, chipset: "H370", pageUpdated: "2026-12-11",
     cpus: ["i3-9100t", "i5-9500t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666, speedByCpu: "up to 2400 MT/s with Celeron, Pentium or Core i3; 2666 MT/s with Core i5/i7" },
     storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
-    nic: "Realtek RTL8111HSD", extraNicOption: null, vpro: "no", psuW: null,
+    nic: "Realtek RTL8111HSD", extraNicOption: null, vpro: "no", psuW: [65],
     idleW: null, confidence: "high", searchAliases: ["3070 micro", "optiplex 3070"],
-    notes: [],
-    sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=12" }],
+    notes: ["Dell lists a 65 W external AC adapter for the Micro. Ask for a photo of the adapter label and connector and confirm it is included. The 65 W rating is not the PC’s measured power use."],
+    sources: [{ label: "Dell OptiPlex 3070 Micro power specifications", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=17" }, { label: "Dell Setup and Specifications", url: "https://dl.dell.com/topicspdf/optiplex-3070-desktop_owners-manual5_en-us.pdf#page=12" }],
   }),
   m({
     slug: "dell-optiplex-7070-micro",
