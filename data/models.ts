@@ -421,7 +421,7 @@ export const MODELS: Model[] = [
   }),
   m({
     slug: "hp-elitedesk-800-g5-mini",
-    pageUpdated: "2026-12-05",
+    pageUpdated: "2026-12-12",
     brand: "HP", family: "EliteDesk Mini", name: "HP EliteDesk 800 G5 Mini", shortName: "EliteDesk 800 G5 Mini",
     released: 2019, chipset: "Q370",
     cpus: ["i5-9500t", "i7-9700t"],
@@ -439,9 +439,10 @@ export const MODELS: Model[] = [
     }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: "HP Flex IO module", vpro: "some-skus", psuW: [65, 90],
     idleW: null, confidence: "check", searchAliases: ["800 g5 mini", "elitedesk g5"],
-    notes: ["HP documents two 2230/2280 M.2 storage slots. If buying a short 2230 drive, check that the used unit includes the correct mounting hardware."],
+    notes: ["Does a missing rear antenna mean this Mini has no Wi-Fi? Not necessarily. HP lists the external antenna connector as optional and documents internal antenna cables. A rear photo alone cannot tell you whether the wireless card is installed or working. Ask for the Wi-Fi adapter name and a recent wireless connection test on the actual unit.", "HP documents two 2230/2280 M.2 storage slots. If buying a short 2230 drive, check that the used unit includes the correct mounting hardware."],
     sources: [
-      { label: "HP Maintenance and Service Guide", url: "https://h10032.www1.hp.com/ctg/Manual/c06439994.pdf" },
+      { label: "HP service guide: optional external antenna connector (PDF page 10)", url: "https://h10032.www1.hp.com/ctg/Manual/c06439994.pdf#page=10" },
+      { label: "HP service guide: internal WLAN antenna routing (PDF page 50)", url: "https://h10032.www1.hp.com/ctg/Manual/c06439994.pdf#page=50" },
       { label: "HP EliteDesk 800 G5 Desktop Mini datasheet (memory and storage)", url: "https://h20195.www2.hp.com/v2/getpdf.aspx/4AA7-5436EEAP.pdf#page=2" },
     ],
   }),
