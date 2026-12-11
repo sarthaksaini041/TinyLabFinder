@@ -147,8 +147,11 @@ export function DropdownSelect<T extends string = string>({
     if (target < 0 || target >= normalizedOptions.length) target = 0;
     // ensure not disabled
     if (normalizedOptions[target]?.disabled) {
-      const firstEnabled = normalizedOptions.findIndex((o) => !o.disabled);
-      if (firstEnabled >= 0) target = firstEnabled;
+      if (indexToFocus !== undefined) {
+        while (target >= 0 && normalizedOptions[target].disabled) target--;
+      } else {
+        target = normalizedOptions.findIndex((o) => !o.disabled);
+      }
     }
     setFocusedIndex(target);
     setIsOpen(true);
