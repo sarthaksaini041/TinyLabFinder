@@ -301,8 +301,8 @@ export const MODELS: Model[] = [
     storage: { m2Nvme: 1, sata25: 1 }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: null, vpro: "some-skus", psuW: [90, 130],
     idleW: null, confidence: "high", searchAliases: ["7070 micro", "optiplex 7070"],
-    notes: [],
-    sources: [{ label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual51595716-dell-optiplex-7070-micro-setup-and-specifications.pdf?language=en-us" }],
+    notes: ["Buying a listing marked 32 GB Optane? Dell identifies that M.2 module as a storage accelerator, not system RAM. Ask for the installed DDR4 capacity separately before comparing prices."],
+    sources: [{ label: "Dell service manual: Intel Optane memory", url: "https://www.dell.com/support/manuals/en-us/optiplex-7070-micro/opti7070_micro_service_manual/intel-optane-memory?guid=guid-fbdd7e91-3a89-4b49-8aea-9d6994b31645&lang=en-us" }, { label: "Dell Setup and Specifications", url: "https://dl.dell.com/content/manual51595716-dell-optiplex-7070-micro-setup-and-specifications.pdf?language=en-us" }],
   }),
   m({
     slug: "dell-optiplex-3080-micro",
