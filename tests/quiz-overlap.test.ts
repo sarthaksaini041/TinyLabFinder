@@ -26,3 +26,25 @@ test("router plus second port represents one hardware constraint", () => {
   assert.deepEqual(result.nearMisses[0].missed, result.rules);
   assert.deepEqual(recommend(answers).matches.map((r) => r.model.slug), recommend({ ...answers, network: "1g" }).matches.map((r) => r.model.slug));
 });
+
+test("quiz counts only drives that can coexist with the installed internal network option", () => {
+  const names = (drives: 1 | 2 | 3, network: "1g" | "10g" | "2.5g" | "second-port", use: "general" | "router" | "storage" = "general") =>
+    recommend({ ...DEFAULT_ANSWERS, drives, network, use }).matches.map((r) => r.model.shortName);
+  for (const nic of ["10g", "2.5g", "second-port"] as const) {
+    for (const m of ["M720q", "M920q", "M920x", "M90q Gen 1"]) assert.ok(names(1, nic).includes(m));
+    for (const m of ["M720q", "M920q"]) {
+      assert.ok(!names(2, nic).includes(m));
+      assert.ok(!names(1, nic, "storage").includes(m));
+      assert.ok(names(2, "1g").includes(m));
+      assert.ok(!names(2, "1g", "router").includes(m));
+    }
+    for (const m of ["M920x", "M90q Gen 1"]) {
+      assert.ok(names(2, nic).includes(m));
+      assert.ok(!names(3, nic).includes(m));
+      assert.ok(names(3, "1g").includes(m));
+    }
+  }
+  const result = recommend({ ...DEFAULT_ANSWERS, drives: 3, network: "10g" });
+  assert.equal(result.matches.length, 0);
+  assert.ok(result.nearMisses.some((item) => item.missed.includes("3+ internal drives with the network option installed")));
+});
