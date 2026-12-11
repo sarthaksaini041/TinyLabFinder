@@ -100,7 +100,7 @@ export const HOME_SERVER_GUIDES: Guide[] = [
     title: "Intel T vs non-T CPUs in used mini PCs",
     description: "Compare an Intel Core i5-8500T with the i5-8500, learn what TDP can tell you, and check chassis and adapter compatibility before buying.",
     published,
-    updated: published,
+    updated: "2026-12-11",
     related: [
       { href: "/guides/mini-pc-power-consumption", label: "Measure a mini PC’s power consumption" },
       { href: "/guides/quick-sync-generations-plex-jellyfin", label: "Check hardware transcoding by CPU generation" },
@@ -124,6 +124,10 @@ export const HOME_SERVER_GUIDES: Guide[] = [
           </table>
         </div>
         <p>Intel publishes these figures for the <a href="https://www.intel.com/content/www/us/en/products/sku/129941/intel-core-i58500t-processor-9m-cache-up-to-3-50-ghz/specifications.html">i5-8500T</a> and <a href="https://www.intel.com/content/www/us/en/products/sku/129939/intel-core-i58500-processor-9m-cache-up-to-4-10-ghz/specifications.html">i5-8500</a>. Turbo frequency is a maximum under suitable conditions. Sustained performance also depends on the machine’s power limits and cooling.</p>
+
+        <h2>Does a 135 W ThinkCentre M920x adapter mean it has the non-T CPU?</h2>
+        <p>No. Lenovo lists two US <Link href="/models/lenovo-thinkcentre-m920x">ThinkCentre M920x Tiny</Link> configurations with the same 135 W adapter. Model <strong>10S1000JUS</strong> shipped with the i5-8500 and Intel UHD 630 graphics; <strong>10S1000KUS</strong> shipped with the i5-8500T and a Radeon RX 560. An adapter photo won’t tell you which CPU or graphics are inside, or what either machine draws at idle.</p>
+        <p>Match the machine-type/model code on the chassis label to <a href="https://psref.lenovo.com/syspool/Sys/i_pdf/psref527.pdf#page=290">Lenovo’s M920x configuration table (p. 290)</a>. That identifies the original build. For a refurbished unit, check the currently installed CPU and graphics in BIOS or the operating system before paying for the configuration you want.</p>
 
         <h2>How to compare electricity use</h2>
         <p>Use TDP when checking the CPU and cooling specification. For a server’s electricity bill, compare the whole system at the wall with the drives and services you expect to run. Idle draw often matters most for a server that spends most of its time waiting. A sustained 5 W difference across a year works out to 43.8 kWh.</p>
