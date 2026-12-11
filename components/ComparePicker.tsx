@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { ModelView } from "../lib/catalog";
 import { editorialPairFor } from "../lib/editorial-pair";
 import { track } from "./analytics/track";
@@ -15,6 +15,7 @@ type PairLink = { a: string; b: string; slug: string; title: string };
 export function ComparePicker({ items, editorialPairs }: { items: ModelView[]; editorialPairs: PairLink[] }) {
   const params = useSearchParams();
   const router = useRouter();
+  const restoreFocus = useRef(false);
   const available = new Map(items.map((model) => [model.slug, model]));
   const requested = [...new Set((params.get("m") ?? "").split(",").map((slug) => slug.trim()).filter(Boolean))];
   const slugs = requested
@@ -25,6 +26,13 @@ export function ComparePicker({ items, editorialPairs }: { items: ModelView[]; e
 
   useEffect(() => {
     if (chosen.length >= 2) track("compare_view", { count: chosen.length });
+  }, [chosen.length]);
+
+  useLayoutEffect(() => {
+    if (chosen.length > 0 || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    // The route transition can finish after the user has tabbed elsewhere.
+    if (document.activeElement === document.body) document.getElementById("cmp-0")?.focus();
   }, [chosen.length]);
 
   const setSlugs = (next: string[]) => {
@@ -38,7 +46,10 @@ export function ComparePicker({ items, editorialPairs }: { items: ModelView[]; e
 
   return (
     <div>
-      {chosen.length > 0 && <p className="btn-row"><button className="btn" type="button" onClick={() => setSlugs([])}>Clear comparison</button></p>}
+      {chosen.length > 0 && <p className="btn-row"><button className="btn" type="button" onClick={(event) => {
+        restoreFocus.current = event.detail === 0;
+        setSlugs([]);
+      }}>Clear comparison</button></p>}
       <div className="two-col" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))" }}>
         {Array.from({ length: MAX }).map((_, i) => (
           <div className="field" key={i}>
