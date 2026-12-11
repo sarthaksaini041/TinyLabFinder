@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : isM75qGen2 ? "Lenovo ThinkCentre M75q Gen 2 Tiny: RAM & SSD Upgrades"
     : isM90qGen1 ? "Lenovo ThinkCentre M90q Gen 1 Tiny: Dual NVMe & PCIe Riser"
     : isHp705G4 ? "HP EliteDesk 705 G4 Mini: RAM, Storage and Used Buying Guide"
+    : m.pcieSlot === "none" ? `${m.shortName}: RAM & SSD Upgrade Guide`
     : `${m.shortName} specs, used price & upgrades: RAM, NVMe, PCIe`;
   const description = isOptiPlex3080Micro
     ? "Check Dell OptiPlex 3080 Micro CPU options, DDR4 RAM upgrades, M.2 NVMe storage and the 2.5-inch bay. See what to check before buying one used."

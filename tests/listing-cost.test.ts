@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY_COSTS, budgetDelta, listingPriceCap, readCost, summarizeListing } from "../lib/listing-cost";
+import { EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, readCost, summarizeListing } from "../lib/listing-cost";
 
 test("listing amounts distinguish unknown costs, explicit zero and invalid formats", () => {
   assert.deepEqual(readCost(" "), { status: "blank" });
@@ -52,4 +52,15 @@ test("listing budget feedback only proves headroom when all costs are known", ()
   assert.equal(budgetDelta("", all), null);
   assert.equal(budgetDelta("bad", all), null);
   assert.equal(budgetDelta("1", { ...all, parts:"bad" }), null);
+});
+
+test("pasted listing and budget amounts retain exact cents or remain invalid", () => {
+  for (const spaces of [5, 60, 300]) {
+    const raw = " ".repeat(spaces) + "1234567.89";
+    assert.deepEqual(readCost(boundedCostInput(raw)), {status: "valid", units: 123456789});
+  }
+  for (const raw of ["100.00" + " ".repeat(9) + "5", "100.00" + " ".repeat(300) + "5", "9".repeat(400)]) {
+    assert.equal(readCost(boundedCostInput(raw)).status, "invalid");
+    assert.ok(boundedCostInput(raw).length <= 64);
+  }
 });
