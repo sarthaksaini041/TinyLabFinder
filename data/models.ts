@@ -335,7 +335,7 @@ export const MODELS: Model[] = [
   }),
   m({
     slug: "dell-optiplex-7080-micro",
-    pageUpdated: "2026-12-05",
+    pageUpdated: "2026-12-11",
     brand: "Dell", family: "OptiPlex Micro", name: "Dell OptiPlex 7080 Micro", shortName: "OptiPlex 7080 Micro",
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
@@ -365,8 +365,9 @@ export const MODELS: Model[] = [
       note: "Dell lists 90 W or 130 W (4.5 × 2.9 mm) for 35 W CPUs, and 180 W (7.4 × 5.1 mm) for 65 W CPU configurations with discrete graphics. Match the adapter to the exact unit.",
       sourceUrl: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/power-adapter?guid=guid-01262469-b09d-48e0-8ab4-fdbeee523023&lang=en-us",
     },
-    notes: [],
+    notes: ["Checking a Radeon RX 640 listing? The two full-size DisplayPort 1.4 connectors on the standard Micro rear panel are not proof of a dedicated GPU. Dell’s RX 640 rear view shows a separate group of two Mini DisplayPort outputs and one full-size DisplayPort on the card. Ask for a photo of the actual rear panel and confirmation of the installed GPU before buying."],
     sources: [
+      { label: "Dell visual guide: standard and RX 640 Micro rear panels (figures 6–7)", url: "https://www.dell.com/support/kbdoc/en-to/000131894/optiplex-7080-visual-guide-to-your-computer" },
       { label: "Dell Setup and Specifications", url: "https://dl.dell.com/topics/pdf/optiplex-7080-desktop_owners-manual2_en-us.pdf" },
       { label: "Dell 7080 Micro memory specifications", url: "https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/memory?guid=guid-f806e6f5-3400-4366-90f0-4ca5c3361116&lang=en-us" },
     ],
