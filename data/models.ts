@@ -487,18 +487,19 @@ export const MODELS: Model[] = [
   m({
     slug: "hp-elitedesk-800-g8-mini",
     brand: "HP", family: "EliteDesk Mini", name: "HP EliteDesk 800 G8 Mini", shortName: "EliteDesk 800 G8 Mini",
-    released: 2021, chipset: "Q570",
+    released: 2021, chipset: "Q570", pageUpdated: "2026-12-11",
     cpus: ["i5-11400t", "i5-11500t", "i5-11600t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200 },
     storage: { m2Nvme: 2, sata25: 1 }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: "HP Flex IO module", vpro: "some-skus", psuW: [90],
     idleW: null, confidence: "high", searchAliases: ["800 g8 mini", "elitedesk g8", "elitedesk 800 g8"],
     notes: [
+      "Using an HDMI monitor? The Desktop Mini has two standard rear DisplayPort 1.4 outputs. HDMI 2.0b is an optional rear module, not a built-in port on every unit. Check the rear photo before buying or plan for a DisplayPort-to-HDMI adapter.",
       "11th-gen (Rocket Lake) Intel graphics add AV1 hardware decode, which no 6th–10th gen box in this list has.",
       "HP's QuickSpecs lists 64 GB (2 × SODIMM DDR4-3200) as the official maximum.",
       "When a second M.2 SSD is fitted in the factory M.2 storage configuration, there is no SATA drive bracket: check a listing includes the 2.5\" caddy if you need it.",
     ],
-    sources: [{ label: "HP QuickSpecs: EliteDesk 800 G8 (c07048012)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c07048012.pdf" }],
+    sources: [{ label: "HP Desktop Mini rear panel and optional video ports (QuickSpecs)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c07048012.pdf#page=2" }, { label: "HP QuickSpecs: EliteDesk 800 G8 (c07048012)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c07048012.pdf" }],
   }),
   m({
     slug: "hp-elite-mini-800-g9",

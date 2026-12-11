@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dailyModeCost, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
 
 type Schedule = { mode: "watts" | "meter" | "split"; activeWatts: string; standbyWatts: string; watts: string; hours: string; meterKwh: string; measuredHours: string };
@@ -22,16 +22,34 @@ function readSchedule(schedule: Schedule, tariff: number | null) {
 }
 
 export function PowerCostCalculator() {
+  const panel = useRef<HTMLElement>(null);
   const [a, setA] = useState(initial);
   const [b, setB] = useState(initial);
   const [rate, setRate] = useState("");
+  // Native controls can be edited before the calculator becomes interactive.
+  // Read the prerendered fields once, instead of discarding a visible choice.
+  useEffect(() => {
+    const root = panel.current;
+    if (!root) return;
+    for (const [name, set] of [["A", setA], ["B", setB]] as const) {
+      const selected = root.querySelector<HTMLSelectElement>(`#power-${name}-mode`)?.value;
+      const mode = selected === "meter" || selected === "split" ? selected : "watts";
+      const watts = root.querySelector<HTMLInputElement>(`#power-${name}-watts`)?.value ?? "";
+      const hours = root.querySelector<HTMLInputElement>(`#power-${name}-hours`)?.value ?? "24";
+      if (mode !== initial.mode || watts !== initial.watts || hours !== initial.hours) {
+        set((current) => ({ ...current, mode, watts, hours }));
+      }
+    }
+    const rawRate = root.querySelector<HTMLInputElement>("#power-tariff")?.value;
+    if (rawRate) setRate(rawRate);
+  }, []);
   const tariff = readPowerInput(rate, POWER_INPUT_LIMITS.tariff);
   const results = [readSchedule(a, tariff), readSchedule(b, tariff)];
   const invalidRate = rate.trim() !== "" && tariff === null;
   const annualDifference = results[0] && results[1] ? results[0].yearlyKwh - results[1].yearlyKwh : null;
 
   return (
-    <section className="panel" id="power-cost" aria-labelledby="power-cost-title">
+    <section ref={panel} className="panel" id="power-cost" aria-labelledby="power-cost-title">
       <h2 id="power-cost-title" style={{ marginTop: 0 }}>Mini PC electricity cost calculator</h2>
       <p className="small">Compare two PCs or two schedules. Enter average wall watts directly or use the energy recorded by a plug-in meter. For an always-on server, leave hours at 24.</p>
       <div className="two-col">
@@ -40,7 +58,7 @@ export function PowerCostCalculator() {
             <legend>Setup {name}{name === "B" ? " (optional)" : ""}</legend>
             <div className="field">
               <label htmlFor={`power-${name}-mode`}>Measurement type</label>
-              <select id={`power-${name}-mode`} value={state.mode} onChange={(e) => {
+              <select id={`power-${name}-mode`} defaultValue={state.mode} onChange={(e) => {
                 const value = e.currentTarget.value;
                 const mode = value === "meter" || value === "split" ? value : "watts";
                 set((prev) => ({ ...prev, mode }));
@@ -58,7 +76,7 @@ export function PowerCostCalculator() {
               return (
                 <div className="field" key={key}>
                   <label htmlFor={id}>{state.mode === "split" && key === "hours" ? "Active hours per day" : labels[key]}</label>
-                  <input id={id} type="text" inputMode="decimal" maxLength={32} value={state[key]}
+                  <input id={id} type="text" inputMode="decimal" maxLength={32} defaultValue={state[key]}
                     aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
                     onChange={(e) => { const value = e.currentTarget.value; set((prev) => ({ ...prev, [key]: value })); }} />
                   {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8,760." : `Enter a number from 0 to ${limit.toLocaleString("en")}.`}</span>}
@@ -79,7 +97,7 @@ export function PowerCostCalculator() {
       </div>
       <div className="field">
         <label htmlFor="power-tariff">Electricity rate per kWh (optional)</label>
-        <input id="power-tariff" type="text" inputMode="decimal" maxLength={32} value={rate}
+        <input id="power-tariff" type="text" inputMode="decimal" maxLength={32} defaultValue={rate}
           aria-invalid={invalidRate} aria-describedby="power-tariff-note"
           onChange={(e) => setRate(e.currentTarget.value)} />
         <span className="small muted" id="power-tariff-note">{invalidRate ? "Enter a rate from 0 to 10,000." : "Use your bill’s per-kWh rate in your own currency. Leave blank for energy only."}</span>
