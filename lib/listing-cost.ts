@@ -53,3 +53,15 @@ export function budgetDelta(budgetText: string, listing: ListingCosts) {
   const remaining = budget.units - subtotal;
   return total !== null || remaining < 0 ? { remaining, incomplete: total === null } : null;
 }
+
+// A signed difference in hundredths, not a budget or an estimated parts price.
+// Only compare when exactly one parts bill is the sole missing amount.
+export function partsBreakEven(a: ReturnType<typeof summarizeListing>, b: ReturnType<typeof summarizeListing>) {
+  for (const [name, listing, other] of [["A", a, b], ["B", b, a]] as const) {
+    if (other.total !== null && listing.subtotal !== null &&
+        listing.unknown.length === 1 && listing.unknown[0] === "parts") {
+      return { name, difference: other.total - listing.subtotal };
+    }
+  }
+  return null;
+}

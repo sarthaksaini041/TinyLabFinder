@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COST_FIELDS, EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
+import { COST_FIELDS, EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, partsBreakEven, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
 
 const label = {
   price: "Listing price",
@@ -44,15 +44,17 @@ export function ListingCostCalculator() {
   const budgetInvalid = readCost(budget).status === "invalid";
   const first = summarizeListing(a);
   const second = summarizeListing(b);
+  const parts = partsBreakEven(first, second);
   const difference = first.total === null || second.total === null ? null : first.total - second.total;
   const anyInput = budget !== "" || [a, b].some((listing) => COST_FIELDS.some((key) => listing[key] !== ""));
 
   return (
     <section className="panel" id="listing-cost" aria-labelledby="listing-cost-title">
       <h2 id="listing-cost-title" style={{ marginTop: 0 }}>Compare what two listings will actually cost</h2>
-      <p className="small" id="listing-cost-help">Use the same currency for both listings. Enter 0 for a cost you know doesn’t apply and leave unknown costs blank. Add the price of any RAM, SSD, power adapter or caddy you still need to buy.</p>
+      <p className="small" id="listing-cost-help">Use the same currency for both listings. Enter 0 for a cost you know doesn’t apply and leave unknown costs blank. Comparing a barebones PC with a complete one? Leave just the missing parts cost blank to see how much you can spend on RAM, an SSD, an adapter or a caddy before the totals tie.</p>
       <details style={{ marginBottom: "1rem" }}>
-        <summary>Set a total budget (optional)</summary>
+        <summary>{budgetInvalid ? "Total budget: correct the invalid amount" :
+          budget.trim() ? `Total budget: ${budget.trim()} (edit)` : "Set a total budget (optional)"}</summary>
         <div className="field">
           <label htmlFor="listing-budget">Total budget for one ready-to-use PC</label>
           <input id="listing-budget" type="text" inputMode="decimal" autoComplete="off" value={budget} ref={input => { inputs.current.budget = input; }}
@@ -91,7 +93,11 @@ export function ListingCostCalculator() {
           </fieldset>
         ))}
       </div>
-      <p className="small" role="status">{difference === null ? "Fill all costs for both listings to compare the totals." :
+      <p className="small" role="status">{parts ? (
+        parts.difference < 0 ? <strong>Listing {parts.name} already costs {amount(-parts.difference)} more before missing parts.</strong> :
+        parts.difference === 0 ? <strong>Listing {parts.name} ties only if the missing parts cost zero. Any extra cost makes it more expensive.</strong> :
+        <><strong>Listing {parts.name} is cheaper if its missing parts cost less than {amount(parts.difference)}.</strong> At that amount the totals tie. This assumes shipping and fees stay the same.</>
+      ) : difference === null ? "Fill all costs for both listings to compare the totals." :
         difference === 0 ? <strong>Both listings have the same total.</strong> :
         <strong>Listing {difference < 0 ? "A" : "B"} costs {amount(Math.abs(difference))} less.</strong>}</p>
       <p className="small muted">Use charges from the listing or checkout and check any duties that may be due on delivery. Don’t enter shipping or fees twice if already included. This tool doesn’t check compatibility, calculate taxes, or convert currencies. Your amounts aren’t sent or saved by this calculator.</p>
