@@ -109,7 +109,6 @@ export function DropdownSelect<T extends string = string>({
   // Close on outside click
   useEffect(() => {
     if (!isOpen) return;
-
     function onPointerDown(e: PointerEvent | MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
@@ -119,6 +118,10 @@ export function DropdownSelect<T extends string = string>({
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
+      // Do not reuse a previous search after the list closes.
+      if (typeaheadTimer.current !== null) clearTimeout(typeaheadTimer.current);
+      typeaheadTimer.current = null;
+      typeaheadBuffer.current = "";
     };
   }, [isOpen]);
 
