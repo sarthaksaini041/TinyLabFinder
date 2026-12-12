@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { duration, planNic } from "../lib/nic-plan";
+import { diagnoseNic, duration, planNic } from "../lib/nic-plan";
 test("unchanged peer, higher path and equal/unequal disk ceilings", () => {
   assert.deepEqual(planNic("100", 1, 2.5, 1, ""), { oldRate:125,newRate:125,oldSeconds:800,newSeconds:800,storageKnown:false });
   assert.equal(planNic("100",1,2.5,10,"")?.newSeconds,320);
@@ -30,4 +30,20 @@ test("ambiguous grouped amounts never become silently smaller transfer estimates
   for (const [size, seconds] of [["1000", 8000], ["1.000", 8], ["0,001", 0.008], ["1,5", 12], ["1000,001", 8000.008]] as const) {
     assert.equal(planNic(size, 1, 2.5, 1, "")?.oldSeconds, seconds);
   }
+});
+
+test("fractions without a leading zero work for both inputs", () => {
+  assert.equal(planNic(".5", 1, 2.5, 1, "")?.oldSeconds, 4);
+  assert.equal(planNic(",5", 1, 2.5, 1, ".5")?.newSeconds, 1000);
+  for (const bad of [".", ",", ".0001", ",000", ",1,2"]) assert.equal(planNic(bad, 1, 2.5, 1, ""), null);
+});
+
+test("diagnosis keeps all ties and selects the smallest sufficient listed port", () => {
+  assert.deepEqual(diagnoseNic(2.5, 2.5, "312.5"), {
+    links: ["mini PC port", "switch or peer", "slower drive"], ceiling: 312.5, minimumPort: 2.5,
+  });
+  assert.deepEqual(diagnoseNic(2.5, 1, ""), { links: ["switch or peer"], ceiling: null, minimumPort: null });
+  assert.equal(diagnoseNic(1, 10, "125.001")?.minimumPort, 2.5);
+  assert.equal(diagnoseNic(10, 10, "125")?.minimumPort, 1);
+  assert.equal(diagnoseNic(1, 10, "1,000"), null);
 });
