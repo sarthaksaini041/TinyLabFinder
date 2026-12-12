@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ModelView } from "../lib/catalog";
 import { HP_705_G4_MINI } from "../data/models";
-import { hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
+import { driveCount, hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
 import { comparisonCpuLabel, comparisonNetworkLabel, comparisonNetworkSummary } from "../lib/comparison-evidence";
 import { VERDICT_TEXT } from "../lib/media";
 import { CompareScroll } from "./CompareScroll";
@@ -15,6 +15,12 @@ const ROWS: [string, (m: ModelView) => string][] = [
   ["Max RAM (official)", (m) => `${m.ram.maxOfficialGB} GB${m.ram.capacityDisagreement ? ` in service guide; ${m.ram.capacityDisagreement.otherGB} GB in datasheet` : ""}`],
   ["M.2 NVMe slots", (m) => String(m.storage.m2Nvme)],
   ['2.5" bays', (m) => m.slug === HP_705_G4_MINI ? '1 on supported configurations (not with discrete graphics)' : String(m.storage.sata25)],
+  ["Internal drives together", (m) => `Up to ${driveCount(m, false)} on supported configurations`],
+  ["Drives with a second internal NIC", (m) => !hasInternalSecondEthernet(m)
+    ? "No internal NIC upgrade documented"
+    : m.storage.internalNicReplacesSataBay
+      ? `Up to ${driveCount(m, true)} M.2 only; the card takes the 2.5″ bay`
+      : "Check drive fit with the exact Ethernet option"],
   ["PCIe expansion", (m) => m.slug === HP_705_G4_MINI ? "Factory graphics option only; no general-purpose upgrade slot documented" : m.internalNicNote ? "PCIe (select graphics or Ethernet options)" : pcieLabel(m.pcieSlot)],
   ["Onboard NIC", (m) => m.nic ?? "Not listed"],
   ["Second NIC option", (m) => m.extraNicOption ?? (onlyGraphicsExpansionDocumented(m) ? "No internal NIC option documented" : "USB only")],

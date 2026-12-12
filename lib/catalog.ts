@@ -112,3 +112,11 @@ export function idleLabel(m: Model): string {
 export function newestCpu(m: ModelView) {
   return [...m.cpuList].sort((a, b) => b.genNumber - a.genNumber || b.threads - a.threads)[0];
 }
+
+// Count storage positions that can coexist, not the sum of mutually exclusive connectors.
+export function driveCount(model: ModelView, secondNic: boolean) {
+  return Math.min(
+    model.storage.documentedSimultaneousDriveLimit ?? model.totalDrives,
+    secondNic && model.storage.internalNicReplacesSataBay ? model.storage.m2Nvme : model.totalDrives,
+  );
+}
