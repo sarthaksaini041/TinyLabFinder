@@ -1,6 +1,6 @@
 // Integer thousandths of decimal Mb/s. Each contributes 0.0108 GB per day.
 function readRate(rate: string) {
-  const r = /^(\d{1,5})(?:\.(\d{1,3}))?$/.exec(rate.trim());
+  const r = /^(\d{1,5})(?:\.(\d{1,3}))?$/.exec(rate.trim().replace(/^\./, "0."));
   if (!r) return null;
   const milliMbps = Number(r[1]) * 1000 + Number((r[2] ?? "").padEnd(3, "0"));
   return milliMbps >= 1 && milliMbps <= 10_000_000 ? milliMbps : null;
@@ -22,7 +22,7 @@ export function recordingStorage(rate: string, days: string) {
 }
 
 function readSpace(capacityGB: string) {
-  const c = /^(\d{1,7})(?:\.(\d{1,3}))?$/.exec(capacityGB.trim());
+  const c = /^(\d{1,7})(?:\.(\d{1,3}))?$/.exec(capacityGB.trim().replace(/^\./, "0."));
   if (!c) return null;
   const milliGB = Number(c[1]) * 1000 + Number((c[2] ?? "").padEnd(3, "0"));
   return milliGB <= 1_000_000_000 ? milliGB : null;
@@ -44,4 +44,18 @@ export function recordingBitrateBudget(capacityGB: string, days: string, cameras
   if (space === null || d === null || !count) return null;
   const combined = Math.floor(space * 10 / (108 * d));
   return { combined, each: Math.floor(combined / count), count, days: d, zeroSpace: space === 0 };
+}
+
+// One kb/s for one hour is 450,000 bytes. Compare in 10,000-byte units
+// to keep even the largest supported plan within safe integer precision.
+export function recordingHeadroom(rate: string, days: string, capacityGB: string) {
+  const kbps = readRate(rate), d = readDays(days), space = readSpace(capacityGB);
+  if (kbps === null || d === null) return null;
+  const hour = kbps * 45;
+  const target = hour * (24 * d + 1);
+  return {
+    hourGB: hour / 100_000,
+    targetGB: target / 100_000,
+    balanceGB: space === null ? null : (space * 100 - target) / 100_000,
+  };
 }

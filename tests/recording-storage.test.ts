@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fullRecordingDays, recordingBitrateBudget, recordingStorage } from "../lib/recording-storage";
+import { fullRecordingDays, recordingBitrateBudget, recordingHeadroom, recordingStorage } from "../lib/recording-storage";
 
 test("continuous stream uses decimal megabits, binary GiB only for alternate display", () => {
   assert.equal(recordingStorage("1","1")?.totalGB,10.8);
@@ -32,4 +32,28 @@ test("bitrate budget distinguishes unknown space and rejects partial days and in
   for (const value of ["", "-1", "1000000.001", "0.0001", "1,000"]) assert.equal(recordingBitrateBudget(value,"7","4"),null);
   for (const value of ["", "0", "1.2", "3651"]) assert.equal(recordingBitrateBudget("604.8",value,"4"),null);
   for (const value of ["", "0", "1.5", "-1", "1000", "1e1"]) assert.equal(recordingBitrateBudget("604.8","7",value),null);
+});
+
+test("cleanup hour is separate from retention, with exact boundary and unknown space", () => {
+  assert.deepEqual(recordingHeadroom("8","7","604.8"), {hourGB:3.6, targetGB:608.4, balanceGB:-3.6});
+  assert.equal(recordingHeadroom("8","7","608.4")?.balanceGB,0);
+  assert.equal(recordingHeadroom("8","7","608.399")?.balanceGB,-0.001);
+  assert.equal(recordingHeadroom("8","7","608.401")?.balanceGB,0.001);
+  assert.equal(recordingHeadroom("8","7","0")?.balanceGB,-608.4);
+  assert.equal(recordingHeadroom("8","7","")?.balanceGB,null);
+  assert.equal(recordingHeadroom("8","7","1,000")?.balanceGB,null);
+  assert.equal(recordingHeadroom("10000","3650","")?.targetGB,394204500);
+  assert.equal(recordingHeadroom("8","1.1",""),null);
+  assert.equal(recordingHeadroom("","7",""),null);
+});
+
+test("leading decimals work for recording rate and available space without grouping", () => {
+  assert.equal(recordingStorage(" .5 ","1")?.totalGB,5.4);
+  assert.equal(fullRecordingDays(".001",".5"),46);
+  assert.equal(recordingHeadroom(".001","1",".5")?.balanceGB,0.48875);
+  assert.equal(recordingBitrateBudget(".5","1","2")?.each,23);
+  for (const v of [".","..5",".0001","1,000","-.5"]) {
+    assert.equal(recordingStorage(v,"1"),null);
+    assert.equal(fullRecordingDays("1",v),null);
+  }
 });
