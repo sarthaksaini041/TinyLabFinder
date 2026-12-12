@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { backupWindow, backupInputErrors } from "../lib/backup-window";
+import { backupWindow, backupInputErrors, recoveryDrill } from "../lib/backup-window";
 
 const fields = [
   ["backup-data", "Data to copy this run (decimal GB)"],
@@ -29,5 +29,47 @@ export function BackupWindow() {
         (plan.fits ? "Fits the transfer window" : "Exceeds the transfer window") + " at this rate: " + format.format(plan.elapsed) + " seconds, rounded up."}</p>
     </>}</div>
     <p className="small muted">Measure a comparable copy between the same endpoints, in the same direction. Bottlenecks, changed data and other work can vary; this is not a full-job completion guarantee. <a href="https://helpcenter.veeam.com/docs/vbr/userguide/realtime_statistics_web.html">How backup throughput differs from total job time</a>.</p>
+    <RecoveryDrill />
   </section>;
+}
+
+const drillFields = [
+  ["size", "Full data to restore (decimal GB)", "Use 0.001 to 1000000 GB, up to three decimal places."],
+  ["rate", "Measured restore speed (MB/s)", "Use 0.001 to 100000 MB/s, up to three decimal places."],
+  ["extra", "Other downtime (whole minutes)", "Use 0 to 10080 minutes, with 0 only for a known zero."],
+  ["target", "Downtime target (whole minutes)", "Use 1 to 10080 minutes."],
+] as const;
+
+function RecoveryDrill() {
+  const refs = useRef<(HTMLInputElement | null)[]>([]);
+  const [values, setValues] = useState(["", "", "", ""]);
+  useEffect(() => setValues(drillFields.map((_, i) => refs.current[i]?.value ?? "")), []);
+  const drill = recoveryDrill(values[0], values[1], values[2], values[3]);
+  return <details id="restore-drill">
+    <summary>Will a full restore meet my downtime target?</summary>
+    <p>Use the full amount you need back, not just changes from last night. Time a test restore to a separate location. Use its restore throughput, not the backup speed or network port rating.</p>
+    <p className="small" id="restore-help">Count time for finding the backup, preparing storage, restarting services and verifying that files open. Don’t count steps already included in your measured rate. Enter 0 only for known zero extra time. Use plain numbers without commas.</p>
+    <div className="two-col">{drillFields.map(([key, label, hint], i) => {
+      const id = "restore-" + key;
+      return <div className="field" key={id}>
+        <label htmlFor={id}>{label}</label>
+        <input id={id} type="text" inputMode={i < 2 ? "decimal" : "numeric"} autoComplete="off"
+          ref={el => { refs.current[i] = el; }} aria-invalid={drill.invalid[i]}
+          aria-describedby={drill.invalid[i] ? "restore-help " + id + "-error" : "restore-help"}
+          onChange={e => { const value = e.currentTarget.value; setValues(old => old.map((n, j) => i === j ? value : n)); }} />
+        {drill.invalid[i] && <p className="field-error" id={id + "-error"}>{hint}</p>}
+      </div>;
+    })}</div>
+    <div role="status" aria-label="Recovery drill result">
+      {drill.kind === "incomplete" ? <p>{drill.invalid.some(Boolean) ? "Correct the marked fields before comparing downtime." : "Enter all four values. Unknown time is not zero."}</p> : <>
+        <p>Restore: {format.format(drill.restoreSeconds)} s. <strong>Estimated total downtime: {format.format(drill.totalSeconds)} s</strong> including other steps, rounded up to whole seconds.</p>
+        <p><strong>{drill.spareSeconds === 0 ? "Exactly at the target, with no margin." :
+          drill.spareSeconds < 0 ? "Over the target by " + format.format(-drill.spareSeconds) + " s." :
+          format.format(drill.spareSeconds) + " s left before the target."}</strong></p>
+        <p>{drill.required === null ? "Other steps use the entire window or more. A faster transfer alone cannot meet this target." :
+          "Minimum average restore speed: " + format.format(drill.required) + " MB/s, rounded up to 0.001 MB/s."}</p>
+      </>}
+    </div>
+    <p className="small muted">This estimates downtime until data and services are usable. Compare it with your recovery time objective (RTO); it does not say how recent recovered data will be. A small sample can miss bottlenecks. <a href="https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html">Test and verify a recovery</a> before relying on the estimate.</p>
+  </details>;
 }

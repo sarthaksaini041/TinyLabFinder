@@ -320,7 +320,7 @@ export const NEW_GUIDES: Guide[] = [
     slug: "mini-pc-for-nas",
     category: "workloads",
     title: "Used mini PC for NAS: Drive limits and mirror calculator",
-    description: "Size a two-drive SSD mirror, compare mini PCs by drive slots, and check whether your changed data can finish backing up within a deadline.",
+    description: "Plan a two-drive NAS mirror and backup window. Check whether restoring a full dataset and verifying it would fit your downtime target.",
     updated: "2026-12-12",
     models: (m) => m.totalDrives >= 2,
     related: [
