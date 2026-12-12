@@ -100,7 +100,7 @@ export const HOME_SERVER_GUIDES: Guide[] = [
     title: "Intel T vs non-T CPUs in used mini PCs",
     description: "Compare an Intel Core i5-8500T with the i5-8500, learn what TDP can tell you, and check chassis and adapter compatibility before buying.",
     published,
-    updated: "2026-12-11",
+    updated: "2026-12-12",
     related: [
       { href: "/guides/mini-pc-power-consumption", label: "Measure a mini PC’s power consumption" },
       { href: "/guides/quick-sync-generations-plex-jellyfin", label: "Check hardware transcoding by CPU generation" },
@@ -128,6 +128,10 @@ export const HOME_SERVER_GUIDES: Guide[] = [
         <h2>Does a 135 W ThinkCentre M920x adapter mean it has the non-T CPU?</h2>
         <p>No. Lenovo lists two US <Link href="/models/lenovo-thinkcentre-m920x">ThinkCentre M920x Tiny</Link> configurations with the same 135 W adapter. Model <strong>10S1000JUS</strong> shipped with the i5-8500 and Intel UHD 630 graphics; <strong>10S1000KUS</strong> shipped with the i5-8500T and a Radeon RX 560. An adapter photo won’t tell you which CPU or graphics are inside, or what either machine draws at idle.</p>
         <p>Match the machine-type/model code on the chassis label to <a href="https://psref.lenovo.com/syspool/Sys/i_pdf/psref527.pdf#page=290">Lenovo’s M920x configuration table (p. 290)</a>. That identifies the original build. For a refurbished unit, check the currently installed CPU and graphics in BIOS or the operating system before paying for the configuration you want.</p>
+
+        <h2>Is a larger adapter enough for a 65 W OptiPlex 7060 Micro CPU?</h2>
+        <p>No. On the <Link href="/models/dell-optiplex-7060-micro">OptiPlex 7060 Micro</Link>, the power brick is only one part of the factory configuration. <a href="https://i.dell.com/sites/csdocuments/Shared-Content_data-Sheets_Documents/en/OptiPlex_7060_Spec_Sheet.pdf#page=5">Dell’s spec sheet</a> pairs a 90 W adapter with the 35 W CPU configuration and a 130 W adapter with the 65 W version. The <a href="https://dl.dell.com/topicspdf/optiplex-7060-desktop_service-manual3_en-us.pdf#page=24">7060 Micro service manual</a> also distinguishes the heat-sink mounts: four screws for 35 W, three for 65 W.</p>
+        <p>If a seller lists a CPU swap, verify the installed processor and the cooling assembly for that exact unit. A 130 W adapter by itself does not establish that a 35 W machine is ready for a 65 W processor.</p>
 
         <h2>How to compare electricity use</h2>
         <p>Use TDP when checking the CPU and cooling specification. For a server’s electricity bill, compare the whole system at the wall with the drives and services you expect to run. Idle draw often matters most for a server that spends most of its time waiting. A sustained 5 W difference across a year works out to 43.8 kWh.</p>

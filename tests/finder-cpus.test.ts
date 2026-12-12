@@ -17,3 +17,20 @@ test("model aliases and codec requirements match one CPU, not two different conf
 test("without search or media all catalog SKUs remain available", () => {
   for (const model of CATALOG) assert.deepEqual(matchingFinderCpus(finderCpuIndex(model), [], "any"), model.cpuList);
 });
+
+test("thread sort ranks matched i5 configurations, not unselected i7 options", async () => {
+  const { applyFilters } = await import("../components/Finder");
+  const filters = { brands: [], twoNvme: false, pcie: false, secondNic: false, ram64: false, media: "any", vendor: "any", sort: "threads" } as const;
+  const matched = new Map<string, number>();
+  const rows = CATALOG.filter(model => {
+    const cpus = matchingFinderCpus(finderCpuIndex(model), ["i5"], "any");
+    if (!cpus.length) return false;
+    matched.set(model.slug, Math.max(...cpus.map(cpu => cpu.threads)));
+    return true;
+  });
+  const counts = applyFilters(rows, { ...filters, brands: [] }, matched).map(m => matched.get(m.slug)!);
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a));
+  assert.ok(new Set(counts).size > 1);
+  const all = applyFilters(CATALOG, { ...filters, brands: [] }).map(m => m.maxThreads);
+  assert.deepEqual(all, [...all].sort((a, b) => b - a));
+});

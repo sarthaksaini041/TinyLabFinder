@@ -60,7 +60,7 @@ function toQuery(f: Filters): string {
   return s ? `?${s}` : "";
 }
 
-export function applyFilters(items: ModelView[], f: Filters): ModelView[] {
+export function applyFilters(items: ModelView[], f: Filters, matchingThreads: ReadonlyMap<string, number> = new Map()): ModelView[] {
   const out = items.filter(
     (m) =>
       (!f.brands.length || f.brands.includes(m.brand)) &&
@@ -74,7 +74,7 @@ export function applyFilters(items: ModelView[], f: Filters): ModelView[] {
   const by: Record<Sort, (a: ModelView, b: ModelView) => number> = {
     newest: (a, b) => b.released - a.released || b.maxGen - a.maxGen,
     oldest: (a, b) => a.released - b.released,
-    threads: (a, b) => b.maxThreads - a.maxThreads,
+    threads: (a, b) => (matchingThreads.get(b.slug) ?? b.maxThreads) - (matchingThreads.get(a.slug) ?? a.maxThreads),
     drives: (a, b) => b.totalDrives - a.totalDrives || b.storage.m2Nvme - a.storage.m2Nvme,
   };
   return out.sort(by[f.sort]);
@@ -133,13 +133,15 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
   const { results, cpuMatches } = useMemo(() => {
     const words = searchText.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const cpuMatches = new Map<string, ModelView["cpuList"]>();
+    const matchingThreads = new Map<string, number>();
     const candidates = searchIndex.flatMap(({ model, cpus }) => {
       const match = matchingFinderCpus(cpus, words, f.media);
       if (!match.length) return [];
       cpuMatches.set(model.slug, match);
+      if (f.sort === "threads") matchingThreads.set(model.slug, Math.max(...match.map(cpu => cpu.threads)));
       return [model];
     });
-    return { results: applyFilters(candidates, f), cpuMatches };
+    return { results: applyFilters(candidates, f, matchingThreads), cpuMatches };
   }, [searchIndex, f, searchText]);
   const hasSearch = searchText.trim().length > 0;
   const update = (patch: Partial<Filters>, name: string) => {
