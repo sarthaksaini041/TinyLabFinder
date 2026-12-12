@@ -44,7 +44,7 @@ export function NasMirror() {
           </div>
         ))}
       </div>
-      <p id="nas-mirror-range" className="small muted">Enter 0.001 to 100 TB, with up to three decimal places.</p>
+      <p id="nas-mirror-range" className="small muted">Drives: 0.001 to 100 TB, up to three decimal places. For data, enter 0 if there is none, or leave blank if unknown.</p>
       <div role="status" className="small">
         {result ? (
           <>

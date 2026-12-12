@@ -1,17 +1,17 @@
 const TIB = 2 ** 40;
 const TB = 10 ** 12;
 
-function terabytes(value: string): number | null {
+function terabytes(value: string, allowZero = false): number | null {
   if (!/^(?:\d{1,3}(?:\.\d{1,3})?|\.\d{1,3})$/.test(value.trim())) return null;
   const n = Number(value);
-  return n > 0 && n <= 100 ? n : null;
+  return (n > 0 || (allowZero && n === 0)) && n <= 100 ? n : null;
 }
 
 /** Two dedicated data drives. Excludes metadata, snapshots, reserved space and boot. */
 export function estimateMirror(first: string, second: string, target: string) {
   const a = terabytes(first);
   const b = terabytes(second);
-  const needed = target.trim() ? terabytes(target) : null;
+  const needed = target.trim() ? terabytes(target, true) : null;
   if (a === null || b === null || (target.trim() && needed === null)) return null;
   const tb = Math.min(a, b);
   const marginTB = needed === null ? null : Math.round((tb - needed) * 1000) / 1000;

@@ -1,5 +1,6 @@
 import { PowerCostCalculator } from "../components/PowerCostCalculator";
 import { RamUpgradePlanner } from "../components/RamUpgradePlanner";
+import { BackupWindow } from "../components/BackupWindow";
 import { NasMirror } from "../components/NasMirror";
 import Link from "next/link";
 import { ModelTable } from "../components/ModelTable";
@@ -331,6 +332,7 @@ export const NEW_GUIDES: Guide[] = [
           three internal drives (two NVMe and one 2.5&quot;), and there is no room for 3.5&quot; hard drives.
         </p>
         <NasMirror />
+        <BackupWindow />
         <p>Storing camera footage on the mirror? <Link href="/guides/used-mini-pc-for-frigate#recording-storage">Estimate continuous recording space from your cameras’ bitrates</Link> before choosing your drives.</p>
         <p>
           For example, a 1 TB SSD and a 2 TB SSD give you about 1 TB (0.91 TiB) before formatting, not 3 TB.
