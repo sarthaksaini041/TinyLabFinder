@@ -5,6 +5,7 @@ export const POWER_INPUT_LIMITS = { watts: 10_000, hours: 24, tariff: 10_000, me
 export function readPowerInput(value: string, max: number): number | null {
   // Accept one decimal separator, not thousands separators or scientific notation.
   const text = value.trim();
+  if (text.length > 32) return null;
   if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) return null;
   // A grouped whole number like "1,000" otherwise becomes one watt or one kWh.
   if (/^[1-9]\d{0,2},\d{3}$/.test(text)) return null;
@@ -78,4 +79,25 @@ export function electricityPayback(priceA: string, priceB: string, difference: n
   if (savedKwh < 1e-9 || tariff === 0) return { kind: "noSavings", pricier } as const;
   const savings = savedKwh * tariff;
   return { kind: "estimate", pricier, premium, savings, years: premium / savings } as const;
+}
+
+/** Undiscounted, constant-rate scenario. Round each setup's electricity only once
+ * at the end, then compare integer hundredths so the displayed totals reconcile. */
+export function ownershipEstimate(period: string, priceA: string, priceB: string,
+  annualA: number | null, annualB: number | null) {
+  const raw = period.trim();
+  if (!raw) return { kind: "blank" } as const;
+  if (!/^([1-9]|1[0-9]|20)$/.test(raw)) return { kind: "invalid" } as const;
+  const years = Number(raw);
+  const a = readCost(priceA), b = readCost(priceB);
+  if (a.status !== "valid" || b.status !== "valid" || annualA === null || annualB === null)
+    return { kind: "incomplete" } as const;
+  function cents(annual: number) {
+    const value = annual * years * 100;
+    // Allow for floating-point error at a half-cent boundary.
+    return Math.round(value + 8 * Number.EPSILON * value);
+  }
+  const totalA = a.units + cents(annualA);
+  const totalB = b.units + cents(annualB);
+  return { kind: "ready", totalA, totalB, years } as const;
 }

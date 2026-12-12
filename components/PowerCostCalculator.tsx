@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { boundedCostInput, readCost } from "../lib/listing-cost";
-import { dailyModeCost, electricityPayback, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
+import { dailyModeCost, electricityPayback, ownershipEstimate, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
 
 type Schedule = { mode: "watts" | "meter" | "split"; activeWatts: string; standbyWatts: string; watts: string; hours: string; meterKwh: string; measuredHours: string };
 const initial: Schedule = { mode: "watts", activeWatts: "", standbyWatts: "", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
@@ -27,6 +27,7 @@ export function PowerCostCalculator() {
   const [a, setA] = useState(initial);
   const [b, setB] = useState(initial);
   const [rate, setRate] = useState("");
+  const [years, setYears] = useState("");
   const [prices, setPrices] = useState(["", ""]);
   // Native controls can be edited before the calculator becomes interactive.
   // Read the prerendered fields once, instead of discarding a visible choice.
@@ -42,6 +43,7 @@ export function PowerCostCalculator() {
         set((current) => ({ ...current, mode, watts, hours }));
       }
     }
+    setYears(root.querySelector<HTMLInputElement>("#power-years")?.value ?? "");
     const rawRate = root.querySelector<HTMLInputElement>("#power-tariff")?.value;
     if (rawRate) setRate(rawRate);
     setPrices(["A", "B"].map(name => boundedCostInput(root.querySelector<HTMLInputElement>(`#power-price-${name}`)?.value ?? "")));
@@ -51,6 +53,7 @@ export function PowerCostCalculator() {
   const invalidRate = rate.trim() !== "" && tariff === null;
   const annualDifference = results[0] && results[1] ? results[0].yearlyKwh - results[1].yearlyKwh : null;
 
+  const estimate = ownershipEstimate(years, prices[0], prices[1], results[0]?.yearlyCost ?? null, results[1]?.yearlyCost ?? null);
   const payback = electricityPayback(prices[0], prices[1], annualDifference, tariff);
 
   return (
@@ -81,10 +84,10 @@ export function PowerCostCalculator() {
               return (
                 <div className="field" key={key}>
                   <label htmlFor={id}>{state.mode === "split" && key === "hours" ? "Active hours per day" : labels[key]}</label>
-                  <input id={id} type="text" inputMode="decimal" maxLength={32} defaultValue={state[key]}
+                  <input id={id} type="text" inputMode="decimal" defaultValue={state[key]}
                     aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
                     onChange={(e) => { const value = e.currentTarget.value; set((prev) => ({ ...prev, [key]: value })); }} />
-                  {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8760, without thousands separators." : `Enter a number from 0 to ${limit}, without thousands separators.`}</span>}
+                  {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8760, without thousands separators (32 characters max)." : `Enter a number from 0 to ${limit}, without thousands separators (32 characters max).`}</span>}
                 </div>
               );
             })}
@@ -102,10 +105,10 @@ export function PowerCostCalculator() {
       </div>
       <div className="field">
         <label htmlFor="power-tariff">Electricity rate per kWh (optional)</label>
-        <input id="power-tariff" type="text" inputMode="decimal" maxLength={32} defaultValue={rate}
+        <input id="power-tariff" type="text" inputMode="decimal" defaultValue={rate}
           aria-invalid={invalidRate} aria-describedby="power-tariff-note"
           onChange={(e) => setRate(e.currentTarget.value)} />
-        <span className="small muted" id="power-tariff-note">{invalidRate ? "Enter a rate from 0 to 10000, without thousands separators." : "Use your bill’s per-kWh rate in your own currency. Leave blank for energy only."}</span>
+        <span className="small muted" id="power-tariff-note">{invalidRate ? "Enter a rate from 0 to 10000, without thousands separators (32 characters max)." : "Use your bill’s per-kWh rate in your own currency. Leave blank for energy only."}</span>
       </div>
       <div className="small" role="status">
         {!results.some(Boolean) ? <p>Enter a power measurement and daily hours for at least one setup.</p> : (
@@ -125,7 +128,7 @@ export function PowerCostCalculator() {
         )}
       </div>
       <details id="power-payback">
-        <summary>Will the lower-power PC pay for itself?</summary>
+        <summary>Compare upfront and electricity costs over time</summary>
         <p className="small" id="power-price-help">Use the same currency as your electricity rate. Include shipping, taxes and missing parts in each price. Enter 0 only for a known zero, or leave unknown prices blank.</p>
         <div className="two-col">
           {["A", "B"].map((name, i) => {
@@ -147,6 +150,22 @@ export function PowerCostCalculator() {
           payback.kind === "noSavings" ? `Setup ${payback.pricier} costs more upfront and has no electricity savings to recover the difference.` :
           <>Setup {payback.pricier} costs {money.format(payback.premium)} more upfront and saves {amount(payback.savings, money)} per year in electricity. <strong>Simple payback: about {amount(payback.years, energy)} {energy.format(payback.years) === "1" ? "year" : "years"}.</strong></>}</p>
         <p className="small muted">Divide the extra price by annual electricity savings. This assumes the schedules and rate stay constant. It ignores repairs, financing and resale value. Compare the result with how long you expect to use the PC. <a href="https://www.energy.gov/sites/default/files/2023-03/PH_FR_TSD_2023-03-31.pdf#page=144">DOE simple payback method (PDF)</a>.</p>
+        <div className="field">
+          <label htmlFor="power-years">How many years will you keep the PC?</label>
+          <input id="power-years" type="text" inputMode="numeric" autoComplete="off" defaultValue={years}
+            aria-invalid={estimate.kind === "invalid"} aria-describedby="power-total"
+            onChange={e => setYears(e.currentTarget.value)} />
+        </div>
+        <p role="status" className="small" id="power-total">
+          {estimate.kind === "ready" ? <>
+            Upfront plus electricity over {estimate.years} {estimate.years === 1 ? "year" : "years"} in your currency:
+            {" "}A: {money.format(estimate.totalA / 100)} · B: {money.format(estimate.totalB / 100)}.{" "}
+            <strong>{estimate.totalA === estimate.totalB ? "Same estimated total to two decimal places." :
+              <>Setup {estimate.totalA < estimate.totalB ? "A" : "B"} costs {money.format(Math.abs(estimate.totalA - estimate.totalB) / 100)} less.</>}</strong>
+          </> : estimate.kind === "incomplete" ? "Enter both schedules, electricity rate and both prices to see totals." :
+          "Enter a whole number from 1 to 20 for a cost comparison."}
+        </p>
+        <p className="small muted">Each total adds the upfront price to annual electricity cost multiplied by years. Electricity is rounded once at the end. The same assumptions as payback apply, with no discounting. <a href="https://www1.eere.energy.gov/education/pdfs/lesson301.pdf#page=14">DOE energy calculation (PDF)</a>.</p>
       </details>
       <p className="small muted">Monthly numbers average the yearly estimate. Fixed charges are excluded. The average-watts and meter modes exclude power during hours counted as off. If a full-day meter reading includes standby, enter its duration and use 24 daily hours so standby stays in the estimate.</p>
     </section>

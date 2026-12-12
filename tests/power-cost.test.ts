@@ -97,3 +97,22 @@ test("electricity payback never presents a break-even date without a real tradeo
   assert.equal(electricityPayback("120", "100", -10, 0).kind, "noSavings");
   assert.equal(electricityPayback("100", "120", 0, 1).kind, "noSavings");
 });
+
+import { ownershipEstimate } from "../lib/power-cost";
+
+test("read the full pasted measurement or reject it, not a truncated prefix", () => {
+  assert.equal(readPowerInput(" ".repeat(30) + "125", 10000), 125);
+  assert.equal(readPowerInput("0".repeat(32) + "5", 10000), null);
+  assert.equal(readPowerInput(" ".repeat(30) + "125", 24), null);
+});
+
+test("the lower-cost PC can change with the ownership period", () => {
+  const a = powerCost(20, 24, .25).yearlyCost;
+  const b = powerCost(10, 24, .25).yearlyCost;
+  assert.deepEqual(ownershipEstimate("2", "100", "150", a, b), { kind: "ready", years: 2, totalA: 18760, totalB: 19380 });
+  assert.deepEqual(ownershipEstimate("3", "100", "150", a, b), { kind: "ready", years: 3, totalA: 23140, totalB: 21570 });
+  assert.deepEqual(ownershipEstimate("3", "0", "0,01", .004, 0), { kind: "ready", years: 3, totalA: 1, totalB: 1 });
+  assert.equal(ownershipEstimate("20", "", "0", 0, 0).kind, "incomplete");
+  assert.equal(ownershipEstimate("1", "0", "0", 0, null).kind, "incomplete");
+  for (const y of ["0", "-1", "21", "1.5", "1e1"]) assert.equal(ownershipEstimate(y, "0", "0", 0, 0).kind, "invalid");
+});
