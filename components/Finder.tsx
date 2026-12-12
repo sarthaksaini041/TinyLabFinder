@@ -20,6 +20,7 @@ const SORT_OPTIONS: { value: Sort; label: string }[] = [
 ];
 interface Filters {
   brands: string[];
+  drives?: "any" | "2" | "3";
   twoNvme: boolean;
   pcie: boolean;
   secondNic: boolean;
@@ -28,15 +29,17 @@ interface Filters {
   vendor: "any" | "Intel" | "AMD";
   sort: Sort;
 }
-const DEFAULTS: Filters = { brands: [], twoNvme: false, pcie: false, secondNic: false, ram64: false, media: "any", vendor: "any", sort: "newest" };
+const DEFAULTS: Filters = { brands: [], drives: "any", twoNvme: false, pcie: false, secondNic: false, ram64: false, media: "any", vendor: "any", sort: "newest" };
 
 function fromQuery(q: URLSearchParams, knownBrands: readonly string[]): Filters {
+  const drives = q.get("drives");
   const media = q.get("media");
   const vendor = q.get("cpu");
   const sort = q.get("sort");
   return {
     brands: [...new Set((q.get("brand") ?? "").split(",").map((brand) => brand.trim()))]
       .filter((brand) => knownBrands.includes(brand)),
+    drives: drives === "2" || drives === "3" ? drives : "any",
     twoNvme: q.get("nvme") === "2",
     pcie: q.get("pcie") === "1",
     secondNic: q.get("nic2") === "1",
@@ -49,6 +52,7 @@ function fromQuery(q: URLSearchParams, knownBrands: readonly string[]): Filters 
 function toQuery(f: Filters): string {
   const q = new URLSearchParams();
   if (f.brands.length) q.set("brand", f.brands.join(","));
+  if (f.drives && f.drives !== "any") q.set("drives", f.drives);
   if (f.twoNvme) q.set("nvme", "2");
   if (f.pcie) q.set("pcie", "1");
   if (f.secondNic) q.set("nic2", "1");
@@ -72,6 +76,7 @@ export function applyFilters(items: ModelView[], f: Filters, matchingThreads: Re
   const out = items.filter(
     (m) =>
       (!f.brands.length || f.brands.includes(m.brand)) &&
+      (!f.drives || f.drives === "any" || driveCount(m, f.secondNic) >= Number(f.drives)) &&
       (!f.twoNvme || m.storage.m2Nvme >= 2) &&
       (!f.pcie || m.pcieSlot !== "none") &&
       (!f.secondNic || hasInternalSecondEthernet(m)) &&
@@ -164,8 +169,9 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
     (next ?? searchInput.current)?.focus();
     update({ ...DEFAULTS, sort: f.sort }, "reset");
   };
+  const driveFilter = f.drives === "2" || f.drives === "3";
   const activeCount =
-    f.brands.length + [f.twoNvme, f.pcie, f.secondNic, f.ram64, f.media !== "any", f.vendor !== "any"].filter(Boolean).length;
+    f.brands.length + [driveFilter, f.twoNvme, f.pcie, f.secondNic, f.ram64, f.media !== "any", f.vendor !== "any"].filter(Boolean).length;
   const active = activeCount > 0;
 
   return (
@@ -213,6 +219,19 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           </fieldset>
           <fieldset>
             <legend>Storage &amp; expansion</legend>
+            <label id="drive-label" htmlFor="drive-select" className="small">Internal drives together</label>
+            <DropdownSelect<"any" | "2" | "3">
+              id="drive-select"
+              ariaLabelledBy="drive-label drive-select"
+              value={f.drives ?? "any"}
+              options={[
+                { value: "any", label: "Any number" },
+                { value: "2", label: "2 or more" },
+                { value: "3", label: "3 or more" },
+              ] as const}
+              onChange={(drives) => update({ drives }, "drives")}
+              size="small"
+            />
             <label className="check"><input type="checkbox" checked={f.twoNvme} onChange={(e) => update({ twoNvme: e.target.checked }, "nvme2")} />2+ M.2 NVMe slots</label>
             <label className="check"><input type="checkbox" checked={f.pcie} onChange={(e) => update({ pcie: e.target.checked }, "pcie")} />PCIe / riser expansion</label>
             <label className="check"><input type="checkbox" checked={f.secondNic} onChange={(e) => update({ secondNic: e.target.checked }, "nic2")} />Second NIC option (no USB)</label>
@@ -262,6 +281,13 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           </div>
         </div>
 
+        {driveFilter && (
+          <p className="small muted">
+            {f.drives}+ internal drives together{f.secondNic ? " with the second network port installed" : ""}.{" "}
+            {f.secondNic && "A network card can take the place of a SATA bay. "}
+            <Link href="/guides/mini-pc-nvme-ssd-upgrade#three-drive-configurations">Check shared bays and drive combinations</Link> before buying.
+          </p>
+        )}
         {results.length === 0 ? (
           <div className="empty">
             <p><strong>No matching models.</strong></p>
@@ -270,7 +296,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           </div>
         ) : (
           <>
-          {f.sort === "drives" && <p className="small muted">Sorted by internal drives that can fit together, accounting for known shared bays{f.secondNic ? " with the second network port installed" : ""}. Check the actual configuration, caddies and cables before buying.</p>}
+          {!driveFilter && f.sort === "drives" && <p className="small muted">Sorted by internal drives that can fit together, accounting for known shared bays{f.secondNic ? " with the second network port installed" : ""}. Check the actual configuration, caddies and cables before buying.</p>}
           <ul className="cards finder-cards">
             {results.map((m) => {
               const inCompare = compare.list.includes(m.slug);
@@ -296,7 +322,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                   )}
                   <dl className="kv">
                     <div><dt>{scoped ? "Matching CPUs" : "CPUs"}</dt><dd>{cpus.map((c) => c.name.replace(/^(Core|Ryzen \d PRO) /, "")).join(", ")}</dd></div>
-                    {f.sort === "drives" && <div><dt>{f.secondNic ? "Drives with second NIC" : "Drives together"}</dt><dd>Up to {driveCount(m, f.secondNic)}</dd></div>}
+                    {(driveFilter || f.sort === "drives") && <div><dt>{f.secondNic ? "Drives with second NIC" : "Drives together"}</dt><dd>Up to {driveCount(m, f.secondNic)}</dd></div>}
                     <div><dt>NVMe / 2.5&quot;</dt><dd>{m.storage.m2Nvme} / {m.storage.sata25}</dd></div>
                     <div><dt>Max RAM</dt><dd>{m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB official`}</dd></div>
                     <div><dt>Expansion</dt><dd>{m.pcieSlot === "none" ? (m.extraNicOption ? "Flex IO" : "None") : "PCIe"}</dd></div>

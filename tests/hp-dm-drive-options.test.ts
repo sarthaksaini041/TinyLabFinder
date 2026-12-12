@@ -5,8 +5,8 @@ import { getView } from "../lib/catalog";
 import { modelFaqs } from "../lib/faq";
 import { DEFAULT_ANSWERS, recommend } from "../lib/quiz";
 
-test("HP G4 and G5 Desktop Mini factory options do not silently turn two SSD slots and a bay into three drives", () => {
-  const hp = [4, 5].map(g => getView(`hp-elitedesk-800-g${g}-mini`)!);
+test("HP G4, G5, G8 and G9 Mini factory options do not silently turn two SSD slots and a bay into three drives", () => {
+  const hp = [...[4, 5, 8].map(g => getView(`hp-elitedesk-800-g${g}-mini`)!), getView("hp-elite-mini-800-g9")!];
   const lenovo = getView("lenovo-thinkcentre-m920x")!;
   const both = [...hp, lenovo];
   for (const m of hp) {
@@ -18,7 +18,7 @@ test("HP G4 and G5 Desktop Mini factory options do not silently turn two SSD slo
     assert.match(USE_CASES.find(u => u.slug === "mini-pcs-with-two-nvme-slots")!.why(m), /2 drives together/);
   }
   for (const use of ["general", "storage"] as const) {
-    assert.equal(recommend({ ...DEFAULT_ANSWERS, drives: 2, use }, both).matches.length, 3);
+    assert.equal(recommend({ ...DEFAULT_ANSWERS, drives: 2, use }, both).matches.length, both.length);
     assert.deepEqual(recommend({ ...DEFAULT_ANSWERS, drives: 3, use }, both).matches.map(r => r.model.slug), [lenovo.slug]);
   }
 });

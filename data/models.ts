@@ -498,10 +498,13 @@ export const MODELS: Model[] = [
   m({
     slug: "hp-elitedesk-800-g8-mini",
     brand: "HP", family: "EliteDesk Mini", name: "HP EliteDesk 800 G8 Mini", shortName: "EliteDesk 800 G8 Mini",
-    released: 2021, chipset: "Q570", pageUpdated: "2026-12-11",
+    released: 2021, chipset: "Q570", pageUpdated: "2026-12-12",
     cpus: ["i5-11400t", "i5-11500t", "i5-11600t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 3200 },
-    storage: { m2Nvme: 2, sata25: 1 }, pcieSlot: "none",
+    storage: {
+      m2Nvme: 2, sata25: 1, documentedSimultaneousDriveLimit: 2,
+      sataConfigNote: "HP Japan’s listed configurations cannot use the 2.5-inch bay with two M.2 SSDs installed. Check your exact unit before planning a third drive.",
+    }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: "HP Flex IO module", vpro: "some-skus", psuW: [90],
     idleW: null, confidence: "high", searchAliases: ["800 g8 mini", "elitedesk g8", "elitedesk 800 g8"],
     notes: [
@@ -510,7 +513,9 @@ export const MODELS: Model[] = [
       "HP's QuickSpecs lists 64 GB (2 × SODIMM DDR4-3200) as the official maximum.",
       "When a second M.2 SSD is fitted in the factory M.2 storage configuration, there is no SATA drive bracket: check a listing includes the 2.5\" caddy if you need it.",
     ],
-    sources: [{ label: "HP Desktop Mini rear panel and optional video ports (QuickSpecs)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c07048012.pdf#page=2" }, { label: "HP QuickSpecs: EliteDesk 800 G8 (c07048012)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c07048012.pdf" }],
+    sources: [
+      { label: "HP Japan: storage combinations (note 6)", url: "https://jp.ext.hp.com/content/dam/jp-ext-hp-com/jp/ja/ec/lib/products/desktops/spec_pdf/800g8dm_cto.pdf#page=1" },
+      { label: "HP Desktop Mini rear panel and optional video ports (QuickSpecs)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c07048012.pdf#page=2" }, { label: "HP QuickSpecs: EliteDesk 800 G8 (c07048012)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c07048012.pdf" }],
   }),
   m({
     slug: "hp-elite-mini-800-g9",
@@ -519,7 +524,10 @@ export const MODELS: Model[] = [
     released: 2022, chipset: "Q670",
     cpus: ["i3-12100t", "i5-12500t", "i5-13500t"],
     ram: { slots: 2, type: "DDR5", maxOfficialGB: 64, speedMTs: 4800 },
-    storage: { m2Nvme: 2, sata25: 1 }, pcieSlot: "none",
+    storage: {
+      m2Nvme: 2, sata25: 1, documentedSimultaneousDriveLimit: 2,
+      sataConfigNote: "HP Japan’s listed configurations cannot use the 2.5-inch bay with two M.2 SSDs installed. Check your exact unit before planning a third drive.",
+    }, pcieSlot: "none",
     nic: "Intel I219-LM", extraNicOption: "HP Flex IO: Intel I226-V 2.5GbE port (factory option)", vpro: "some-skus", psuW: null,
     idleW: null, confidence: "high", searchAliases: ["800 g9 mini", "elite mini g9", "elitedesk 800 g9"],
     lanUpgrades: [{ speed: "2.5GbE", via: "Flex IO port with an Intel I226-V 2.5GbE controller (must be configured at purchase)", basis: "official" }],
@@ -531,6 +539,7 @@ export const MODELS: Model[] = [
       "Power adapter wattage varies by configuration (HP lists several external supplies); check the label on the one included.",
     ],
     sources: [
+      { label: "HP Japan: storage combinations (note 6)", url: "https://jp.ext.hp.com/content/dam/jp-ext-hp-com/jp/ja/ec/lib/products/desktops/spec_pdf/elite_mini_800_g9.pdf#page=1" },
       { label: "HP QuickSpecs: Elite Series 800 G9 (c08017769)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf" },
       { label: "HP QuickSpecs: Mini ports, drive bays and optional hardware (pages 1–2)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf#page=2" },
     ],
