@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { boundNvmeInput, compareMediaErrors, type MediaErrorComparison } from "../lib/nvme-health";
 
 function explanation(result: MediaErrorComparison): string {
@@ -19,8 +19,19 @@ export function NvmeMediaErrorsCompare() {
   const [later, setLater] = useState("");
   const [sameScope, setSameScope] = useState(false);
   const [showResult, setShowResult] = useState(false);
+  const widget = useRef<HTMLDetailsElement>(null);
+  // Native fields can be populated before hydration, even while the
+  // comparison button is not yet active. Read only this comparison's values.
+  useEffect(() => {
+    const root = widget.current;
+    if (!root) return;
+    const read = (id: string) => root.querySelector<HTMLInputElement>(id);
+    setEarlier(boundNvmeInput(read("#nvme-compare-earlier")?.value ?? "", 40));
+    setLater(boundNvmeInput(read("#nvme-compare-later")?.value ?? "", 40));
+    setSameScope(read("#nvme-compare-scope")?.checked ?? false);
+  }, []);
   return (
-    <details style={{ marginBlock: "1.25rem" }}>
+    <details ref={widget} style={{ marginBlock: "1.25rem" }}>
       <summary>Compare two media error readings</summary>
       <p className="small" id="nvme-compare-help">Use the Media and Data Integrity Errors counts, not Error Information Log Entries. Use two readings from the same drive and the same log scope. No serial numbers needed.</p>
       <div className="btn-row" style={{ alignItems: "start", gap: "1rem" }}>
@@ -33,7 +44,7 @@ export function NvmeMediaErrorsCompare() {
           </div>
         ))}
       </div>
-      <p><label><input type="checkbox" checked={sameScope} onChange={e => { setSameScope(e.target.checked); setShowResult(false); }} /> Same drive and same log scope</label></p>
+      <p><label><input id="nvme-compare-scope" type="checkbox" checked={sameScope} onChange={e => { setSameScope(e.target.checked); setShowResult(false); }} /> Same drive and same log scope</label></p>
       <button type="button" className="btn" onClick={() => setShowResult(true)}>Compare counts</button>
       <p className="small" aria-live="polite" style={{ overflowWrap: "anywhere" }}>{showResult ? explanation(compareMediaErrors(earlier, later, sameScope)) : ""}</p>
     </details>

@@ -24,3 +24,26 @@ test("backup errors identify each invalid field independently of missing inputs"
   assert.deepEqual(backupInputErrors("1000000.001", "", "0"), [true, false, true]);
   assert.deepEqual(backupInputErrors("1000000", "10080", "100000"), [false, false, false]);
 });
+
+import { recoveryDrill } from "../lib/backup-window";
+
+test("recovery drill counts preparation and verification independently of transfer", () => {
+  const exact = recoveryDrill("90", "50", "10", "40");
+  assert.deepEqual(exact, { kind: "ready", invalid: [false, false, false, false],
+    restoreSeconds: 1800, totalSeconds: 2400, spareSeconds: 0, required: 50 });
+  const late = recoveryDrill("90.001", "50", "10", "40");
+  assert.equal(late.spareSeconds, -1);
+  assert.equal(late.required, 50.001);
+  assert.equal(recoveryDrill("90", "50", "0", "40").spareSeconds, 600);
+  assert.equal(recoveryDrill("90", "50", "40", "40").required, null);
+  assert.equal(recoveryDrill("90", "50", "41", "40").required, null);
+  assert.equal(recoveryDrill("1000000", "0.001", "10080", "10080").restoreSeconds, 1e12);
+});
+
+test("recovery drill distinguishes a measured zero overhead from missing or invalid values", () => {
+  assert.equal(recoveryDrill("1", "1", "", "5").kind, "incomplete");
+  assert.equal(recoveryDrill("1", "1", "0", "5").kind, "ready");
+  assert.deepEqual(recoveryDrill("1,000", "0", "10081", "0").invalid, [true, true, true, true]);
+  assert.deepEqual(recoveryDrill("0.001", "100000", "1.1", "10080").invalid, [false, false, true, false]);
+  assert.equal(recoveryDrill("0.001", "100000", "0", "10080").restoreSeconds, 1);
+});
