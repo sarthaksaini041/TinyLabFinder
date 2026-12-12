@@ -1,3 +1,4 @@
+import { RecordingStorage } from "../components/RecordingStorage";
 import { NicUpgradePlanner } from "../components/NicUpgradePlanner";
 import { NvmeHealthCheck } from "../components/NvmeHealthCheck";
 import { NvmeMediaErrorsCompare } from "../components/NvmeMediaErrorsCompare";
@@ -11,9 +12,9 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
     slug: "used-mini-pc-for-frigate",
     category: "workloads",
     title: "Choosing a used mini PC for Frigate and Home Assistant",
-    description: "Plan a used mini PC for Frigate by checking video decoding, object detection and storage retention with your actual camera streams.",
+    description: "Size a used mini PC for Frigate: estimate recording storage or full days from camera bitrate and usable space, then check video decoding and detection.",
     published,
-    updated: published,
+    updated: "2026-12-12",
     related: [
       { href: "/guides/home-assistant-mini-pc", label: "Choose a mini PC for Home Assistant" },
       { href: "/guides/mini-pc-nvme-ssd-upgrade", label: "Check SSD slots before buying a recording drive" },
@@ -30,6 +31,9 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
         <h2>Estimate recording storage from bitrate</h2>
         <p>For continuous recording, every <strong>1 Mb/s adds about 10.8 GB per day</strong> in decimal units. Multiply 10.8 by the sum of the recording bitrates in Mb/s and the number of days. Include audio in the stream rate when it is recorded.</p>
         <p>Four cameras averaging 2 Mb/s each use about <strong>605 GB over seven days</strong> before filesystem overhead and free-space headroom. Variable-bitrate streams can rise with motion or noisy night footage. If you retain only portions of footage, measure a representative day and check Frigate’s effective retention settings before sizing the disk from a quiet afternoon.</p>
+
+        <RecordingStorage />
+        <p>Frigate can delete the oldest recordings early when actual free space falls below roughly one hour at the current recording bitrate. Leave headroom for other files and busier days; this is not a fixed percentage of the drive. See <a href="https://docs.frigate.video/configuration/record/">Frigate’s recording and cleanup rules</a>.</p>
 
         <h2>Run one camera before expanding</h2>
         <ol>

@@ -95,7 +95,10 @@ export function ListingCostCalculator() {
         difference === 0 ? <strong>Both listings have the same total.</strong> :
         <strong>Listing {difference < 0 ? "A" : "B"} costs {amount(Math.abs(difference))} less.</strong>}</p>
       <p className="small muted">Use charges from the listing or checkout and check any duties that may be due on delivery. Don’t enter shipping or fees twice if already included. This tool doesn’t check compatibility, calculate taxes, or convert currencies. Your amounts aren’t sent or saved by this calculator.</p>
-      <button className="btn" type="button" disabled={!anyInput} onClick={() => { setA(EMPTY_COSTS); setB(EMPTY_COSTS); setBudget(""); }}>Clear amounts</button>
+      <button className="btn" type="button" disabled={!anyInput} onClick={event => {
+        if (event.detail === 0 && document.activeElement === event.currentTarget) inputs.current["A-price"]?.focus();
+        setA(EMPTY_COSTS); setB(EMPTY_COSTS); setBudget("");
+      }}>Clear amounts</button>
     </section>
   );
 }
