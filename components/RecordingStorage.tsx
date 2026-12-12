@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { fullRecordingDays, recordingStorage } from "../lib/recording-storage";
+import { fullRecordingDays, recordingBitrateBudget, recordingStorage } from "../lib/recording-storage";
 
 const gb = new Intl.NumberFormat("en", { maximumFractionDigits: 4 });
 const gib = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
@@ -11,13 +11,17 @@ export function RecordingStorage() {
   const [rate, setRate] = useState(""), [days, setDays] = useState("");
   const capacityRef = useRef<HTMLInputElement>(null);
   const [capacity, setCapacity] = useState("");
+  const camerasRef = useRef<HTMLInputElement>(null);
+  const [cameras, setCameras] = useState("");
   useEffect(() => {
+    setCameras(camerasRef.current?.value ?? "");
     setRate(rateRef.current?.value ?? "");
     setDays(daysRef.current?.value ?? "");
     setCapacity(capacityRef.current?.value ?? "");
   }, []);
   const estimate = recordingStorage(rate, days);
   const fullDays = fullRecordingDays(rate, capacity);
+  const budget = recordingBitrateBudget(capacity, days, cameras);
   return <section id="recording-storage" className="panel" aria-labelledby="recording-storage-title">
     <h3 id="recording-storage-title">Continuous recording storage calculator</h3>
     <p className="small muted" id="recording-format">Use plain numbers such as 1000 or 0.5, without commas. Bitrate accepts 0.001 to 10000 Mb/s, and retention accepts 1 to 3650 whole days.</p>
@@ -30,14 +34,22 @@ export function RecordingStorage() {
     </div>
     <p role="status">{estimate ? <><strong>{gb.format(estimate.totalGB)} GB</strong> for {Number(days)} {Number(days) === 1 ? "day" : "days"} (about {gib.format(estimate.totalGiB)} GiB); {gb.format(estimate.dailyGB)} GB per day.</>
       : rate.trim() && days.trim() ? "Enter a bitrate from 0.001 to 10,000 Mb/s (up to three decimal places) and 1 to 3,650 whole days."
-      : "Enter both values to estimate storage. An unknown bitrate is not zero."}</p>
+      : "Enter bitrate and days for storage, or use days and available space below to budget bitrate."}</p>
     <p className="small muted">GB uses 1,000,000,000 bytes; GiB uses 1,073,741,824. This estimates stream data, not the drive size to buy. It excludes container and filesystem overhead, snapshots, other files and spare space. It does not predict motion-only storage or guarantee a retention period.</p>
-    <details><summary>How many full days will my available space hold?</summary>
+    <details><summary>Plan from available space: full days or bitrate per camera</summary>
       <div className="field"><label htmlFor="recording-capacity">Space available for recordings (decimal GB)</label>
         <input id="recording-capacity" ref={capacityRef} type="text" inputMode="decimal" autoComplete="off" aria-invalid={Boolean(capacity.trim() && fullRecordingDays("1", capacity) === null)} aria-describedby="recording-capacity-help recording-format" onChange={e => setCapacity(e.currentTarget.value)} />
-        <p id="recording-capacity-help" className="small muted">Use the space left after reserving room for overhead, growth and other files, not the drive’s advertised capacity. This uses the same combined bitrate above and ignores the requested days.</p></div>
+        <p id="recording-capacity-help" className="small muted">Use the space left after reserving room for overhead, growth and other files, not the drive’s advertised capacity. The full-days estimate uses the combined bitrate above, not the requested days.</p></div>
       <p role="status">{fullDays !== null ? <><strong>{gb.format(fullDays)} full {fullDays === 1 ? "day" : "days"}</strong> at this average rate, rounded down. Actual retention may be shorter.</> :
         "Enter a valid bitrate above and 0 to 1,000,000 GB of available space (up to three decimal places)."}</p>
+      <h4>What average bitrate fits my retention goal?</h4>
+      <p className="small" id="recording-cameras-help">Use the space and days above. Divide the budget equally across 1 to 999 continuously recorded cameras. You can leave the combined bitrate blank.</p>
+      <div className="field"><label htmlFor="recording-cameras">Number of recording cameras</label>
+        <input id="recording-cameras" ref={camerasRef} type="text" inputMode="numeric" autoComplete="off" aria-invalid={Boolean(cameras.trim() && !recordingBitrateBudget("1", "1", cameras))} aria-describedby="recording-cameras-help" onChange={e => setCameras(e.currentTarget.value)} /></div>
+      <p role="status" aria-label="Recording bitrate budget">{!budget ? "Enter valid available space, whole days above and a whole camera count from 1 to 999."
+        : budget.zeroSpace ? "No recording space available. Reserve space before planning a bitrate."
+        : <><strong>{budget.each ? gb.format(budget.each) : "Less than 1"} kb/s per camera</strong> on average for {budget.days} {budget.days === 1 ? "day" : "days"} with {budget.count} {budget.count === 1 ? "camera" : "cameras"}. Combined budget: {budget.combined ? gb.format(budget.combined) : "less than 1"} kb/s. {budget.each === 0 ? "There isn’t room for even 1 kb/s each. Increase space or reduce days or cameras." : "Both budgets round down to whole kb/s."}</>}</p>
+      <p className="small muted">1,000 kb/s = 1 Mb/s. Allow for recorded audio within each share. This is a storage budget, not a camera setting or retention guarantee. Lower rates can lose detail in motion. Test busy and night scenes, and check actual disk growth.</p>
     </details>
   </section>;
 }

@@ -12,7 +12,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
     slug: "used-mini-pc-for-frigate",
     category: "workloads",
     title: "Choosing a used mini PC for Frigate and Home Assistant",
-    description: "Size a used mini PC for Frigate: estimate recording storage or full days from camera bitrate and usable space, then check video decoding and detection.",
+    description: "Plan a mini PC for Frigate: estimate storage, full recording days or the average bitrate per camera for a fixed drive budget. Check decoding and detection separately.",
     published,
     updated: "2026-12-12",
     related: [
@@ -35,6 +35,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
         <p>For continuous recording, every <strong>1 Mb/s adds about 10.8 GB per day</strong> in decimal units. Multiply 10.8 by the sum of the recording bitrates in Mb/s and the number of days. Include audio in the stream rate when it is recorded.</p>
         <p>Four cameras averaging 2 Mb/s each use about <strong>605 GB over seven days</strong> before filesystem overhead and free-space headroom. Variable-bitrate streams can rise with motion or noisy night footage. If you retain only portions of footage, measure a representative day and check Frigate’s effective retention settings before sizing the disk from a quiet afternoon.</p>
 
+        <p>Working backwards from a drive you own? With 604.8 GB reserved for seven days, four cameras have an equal budget of 2,000 kb/s each including recorded audio. You can give one camera more if another uses less. See <a href="https://help.axis.com/en-us/axis-p1375">Axis’s average bitrate guidance</a> for how storage and retention relate to image quality.</p>
         <RecordingStorage />
         <p>Frigate can delete the oldest recordings early when actual free space falls below roughly one hour at the current recording bitrate. Leave headroom for other files and busier days; this is not a fixed percentage of the drive. See <a href="https://docs.frigate.video/configuration/record/">Frigate’s recording and cleanup rules</a>.</p>
 
