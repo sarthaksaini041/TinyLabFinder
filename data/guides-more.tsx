@@ -60,7 +60,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Which used mini PCs can take a 10GbE network card?",
     description: "How to add 10 Gigabit (or 2.5GbE) networking to a used 1-litre PC: which Lenovo Tiny models take a PCIe card via a riser, what else to buy, heat and card-height limits, and the alternatives.",
-    updated: UPDATED,
+    updated: "2026-12-12",
     models: (m) => m.pcieSlot !== "none" || (m.lanUpgrades ?? []).length > 0,
     related: [
       { href: "/best/mini-pcs-that-support-10gbe", label: "Mini PCs that support 10GbE" },
@@ -89,6 +89,7 @@ export const NEW_GUIDES: Guide[] = [
         <ul>
           <li><strong>The riser and a low-profile bracket.</strong> They are model-specific and almost never included with the PC.</li>
           <li><strong>A low-profile card.</strong> SFP+ cards (with a DAC cable or fibre module) run noticeably cooler than 10GBASE-T (RJ45) cards, which matters in a case this small with one fan.</li>
+          <li><strong>Match the switch speeds.</strong> For a 2.5GbE switch, <Link href="/guides/1gbe-vs-2-5gbe-vs-10gbe-home-server#used-10gbe-card">compare the X540-T2 and X550-T2 link rates</Link> before buying either card.</li>
           <li><strong>Check card length and height</strong> against the space above the riser before you buy.</li>
         </ul>
         <h2>If your model has no PCIe slot</h2>

@@ -21,3 +21,13 @@ test("exact whole seconds and legitimate fractional seconds round correctly", ()
   assert.equal(duration(planNic("16.101", 1, 2.5, 2.5, "100")!.newSeconds), "2 min 42 sec");
   assert.equal(duration(planNic("4.025", 0.1, 0.1, 0.1, "")!.oldSeconds), "5 min 22 sec");
 });
+
+test("ambiguous grouped amounts never become silently smaller transfer estimates", () => {
+  for (const value of ["1,000", " 10,500 ", "100,001", "1,000,000"]) {
+    assert.equal(planNic(value, 1, 2.5, 1, ""), null);
+    assert.equal(planNic("100", 1, 2.5, 1, value), null);
+  }
+  for (const [size, seconds] of [["1000", 8000], ["1.000", 8], ["0,001", 0.008], ["1,5", 12], ["1000,001", 8000.008]] as const) {
+    assert.equal(planNic(size, 1, 2.5, 1, "")?.oldSeconds, seconds);
+  }
+});

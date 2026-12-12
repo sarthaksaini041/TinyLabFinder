@@ -1,6 +1,8 @@
 const speeds = [0.1, 1, 2.5, 5, 10];
 function positive(s: string, max: number) {
   if (!/^\d{1,6}(?:[.,]\d{1,3})?$/.test(s.trim())) return null;
+  // "1,000" can mean one or one thousand. Never choose silently.
+  if (/^[1-9]\d{0,2},\d{3}$/.test(s.trim())) return null;
   const n = Number(s.trim().replace(",", "."));
   return n > 0 && n <= max ? n : null;
 }
