@@ -43,3 +43,13 @@ test("M75q Gen 2 comparison separates listed CPU options from tested media profi
   assert.equal(comparisonCpuLabel(getView("lenovo-thinkcentre-m75q-gen-1")!), "Ryzen 3000 (Picasso)");
   assert.deepEqual(gen2.cpuList.map(cpu => cpu.id), ["r5-4650ge", "r7-4750ge"]);
 });
+
+test("M90q Gen 1 display and regional NIC guidance stays model-specific", () => {
+  const m90q = getView("lenovo-thinkcentre-m90q-gen-1")!;
+  assert.match(m90q.notes.join(" "), /4096 × 2304 at 60 Hz.*4096 × 2160 at 24 Hz/);
+  assert.match(m90q.notes.join(" "), /rear option.*PCIe card takes the space/);
+  assert.match(m90q.extraNicOption!, /I350-T4.*EMEA/);
+  assert.match(comparisonNetworkSummary(m90q)!, /excludes EMEA/);
+  assert.match(comparisonEvidence("7080-micro-vs-m90q-gen-1")!.findings.map(item => item.text).join(" "), /factory option in EMEA/);
+  assert.doesNotMatch(comparisonNetworkSummary(getView("lenovo-thinkcentre-m920x")!)!, /EMEA/);
+});
