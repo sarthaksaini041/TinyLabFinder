@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { backupWindow } from "../lib/backup-window";
+import { backupWindow, backupInputErrors } from "../lib/backup-window";
 import { estimateMirror, minimumMirrorGB } from "../lib/nas-mirror";
 test("measured window boundaries distinguish sustained rates, floors and missing data", () => {
   assert.deepEqual(backupWindow("360","60","100"),{required:100,validRate:true,elapsed:3600,fits:true});
@@ -17,4 +17,10 @@ test("only the optional forward mirror target accepts known zero", () => {
   assert.equal(estimateMirror("0","2","0"),null);
   assert.equal(estimateMirror("1","0","0"),null);
   assert.equal(minimumMirrorGB("0","10"),null);
+});
+
+test("backup errors identify each invalid field independently of missing inputs", () => {
+  assert.deepEqual(backupInputErrors("1", "10081", ""), [false, true, false]);
+  assert.deepEqual(backupInputErrors("1000000.001", "", "0"), [true, false, true]);
+  assert.deepEqual(backupInputErrors("1000000", "10080", "100000"), [false, false, false]);
 });
