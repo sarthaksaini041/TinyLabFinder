@@ -49,7 +49,7 @@ test("M90q Gen 1 display and regional NIC guidance stays model-specific", () => 
   assert.match(m90q.notes.join(" "), /4096 × 2304 at 60 Hz.*4096 × 2160 at 24 Hz/);
   assert.match(m90q.notes.join(" "), /rear option.*PCIe card takes the space/);
   assert.match(m90q.extraNicOption!, /I350-T4.*EMEA/);
-  assert.match(comparisonNetworkSummary(m90q)!, /outside EMEA/);
+  assert.match(comparisonNetworkSummary(m90q)!, /excludes EMEA/);
   assert.match(comparisonEvidence("7080-micro-vs-m90q-gen-1")!.findings.map(item => item.text).join(" "), /factory option in EMEA/);
   assert.doesNotMatch(comparisonNetworkSummary(getView("lenovo-thinkcentre-m920x")!)!, /EMEA/);
 });

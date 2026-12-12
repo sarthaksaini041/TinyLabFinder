@@ -73,7 +73,7 @@ export function comparisonNetworkLabel(model: Model): string | undefined {
 
 export function comparisonNetworkSummary(model: Model): string | undefined {
   if (lenovoListsGigabitOnly(model)) {
-    return `Lenovo lists the I350-T4 for the ${model.shortName}${model.slug === "lenovo-thinkcentre-m90q-gen-1" ? " outside EMEA" : ""}. It is Gigabit Ethernet, not a 2.5GbE or 10GbE card.`;
+    return `Lenovo lists the I350-T4 for the ${model.shortName}${model.slug === "lenovo-thinkcentre-m90q-gen-1" ? " but excludes EMEA for that factory option" : ""}. It is Gigabit Ethernet, not a 2.5GbE or 10GbE card.`;
   }
   const label = comparisonNetworkLabel(model);
   if (!label) return undefined;
