@@ -116,3 +116,8 @@ test("the lower-cost PC can change with the ownership period", () => {
   assert.equal(ownershipEstimate("1", "0", "0", 0, null).kind, "incomplete");
   for (const y of ["0", "-1", "21", "1.5", "1e1"]) assert.equal(ownershipEstimate(y, "0", "0", 0, 0).kind, "invalid");
 });
+
+test("shared listing parser keeps fractional purchase prices exact and rejects grouped digits", () => {
+  assert.deepEqual(ownershipEstimate("1", ".50", ",75", 1, 0), { kind: "ready", totalA: 150, totalB: 75, years: 1 });
+  assert.equal(ownershipEstimate("1", "1,000", "0", 0, 0).kind, "incomplete");
+});

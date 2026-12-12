@@ -1,3 +1,4 @@
+import { VmPlan } from "../components/VmPlan";
 import { PowerCostCalculator } from "../components/PowerCostCalculator";
 import { RamUpgradePlanner } from "../components/RamUpgradePlanner";
 import { BackupWindow } from "../components/BackupWindow";
@@ -161,7 +162,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "workloads",
     title: "Choosing a used mini PC for Proxmox: RAM, drives, NICs and clusters",
     description: "What actually matters when picking a used Lenovo Tiny, OptiPlex Micro or EliteDesk Mini as a Proxmox VE node or a small cluster: RAM ceiling, second drive, networking, vPro and quorum.",
-    updated: "2026-12-11",
+    updated: "2026-12-12",
     models: (m) => m.totalDrives >= 2,
     related: [
       { href: "/best/best-mini-pc-for-proxmox", label: "Models that meet the Proxmox criteria" },
@@ -173,6 +174,7 @@ export const NEW_GUIDES: Guide[] = [
         <p>Proxmox VE runs on almost anything. What decides whether a mini PC is a good node is how many guests it can hold and how you will store them.</p>
         <h2>1. RAM ceiling first</h2>
         <p>RAM runs out before CPU on most home Proxmox hosts. ZFS also uses RAM for its cache. Prefer a model officially rated for 64 GB if you plan many VMs; see <Link href="/guides/do-mini-pcs-support-64gb-ram">which models support 64 GB</Link>.</p>
+        <VmPlan />
         <h2>2. A second drive</h2>
         <p>
           Two drives let you mirror the VM storage or keep the OS separate. Two NVMe slots is best; one NVMe plus a 2.5&quot; SATA
