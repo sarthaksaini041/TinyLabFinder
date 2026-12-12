@@ -48,3 +48,13 @@ test("pasted CPU dashes retain the exact SKU, model and codec requirements", () 
   assert.deepEqual(find("i5‑8500T i7‑8700T"), []);
   assert.deepEqual(find("i5/8500T"), []);
 });
+
+test("compact Intel SKU is exact, CPU-scoped and compatible with a model term", () => {
+  const hits = (query: string, media: "any" | "hevc10" = "any") => CATALOG.flatMap(m =>
+    matchingFinderCpus(finderCpuIndex(m), finderWords(query), media).map(c => m.slug + ":" + c.id));
+  assert.equal(hits("i58500T").length, 6);
+  assert.deepEqual(hits("I58500T"), hits("i5‑8500T"));
+  assert.deepEqual(hits("7060 i58500t"), ["dell-optiplex-7060-micro:i5-8500t"]);
+  for (const bad of ["i58500", "i58500tx", "xi58500t", "i58500t i57500t"]) assert.deepEqual(hits(bad), []);
+  assert.deepEqual(hits("i56500t", "hevc10"), []);
+});

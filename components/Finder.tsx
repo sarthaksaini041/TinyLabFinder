@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { hasInternalSecondEthernet, type ModelView } from "../lib/catalog";
+import { driveCount, hasInternalSecondEthernet, type ModelView } from "../lib/catalog";
 import { finderCpuIndex, finderWords, matchingFinderCpus } from "../lib/finder-cpus";
 import { transcodeVerdict, VERDICT_TEXT } from "../lib/media";
 import { track } from "./analytics/track";
@@ -62,14 +62,6 @@ function toQuery(f: Filters): string {
   if (f.sort !== "newest") q.set("sort", f.sort);
   const s = q.toString();
   return s ? `?${s}` : "";
-}
-
-// Count storage positions that can coexist, not the sum of mutually exclusive connectors.
-function driveCount(model: ModelView, secondNic: boolean) {
-  return Math.min(
-    model.storage.documentedSimultaneousDriveLimit ?? model.totalDrives,
-    secondNic && model.storage.internalNicReplacesSataBay ? model.storage.m2Nvme : model.totalDrives,
-  );
 }
 
 export function applyFilters(items: ModelView[], f: Filters, matchingThreads: ReadonlyMap<string, number> = new Map()): ModelView[] {
