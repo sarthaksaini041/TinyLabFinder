@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fullRecordingDays, recordingStorage } from "../lib/recording-storage";
+import { fullRecordingDays, recordingBitrateBudget, recordingStorage } from "../lib/recording-storage";
 
 test("continuous stream uses decimal megabits, binary GiB only for alternate display", () => {
   assert.equal(recordingStorage("1","1")?.totalGB,10.8);
@@ -17,4 +17,19 @@ test("missing or invalid inputs never invent a retention estimate", () => {
 test("inverse floors only complete days at the modeled constant rate", () => {
   for (const [space, days] of [["0",0],["10.799",0],["10.8",1],["1,000",null],["21.599",1],["21.600",2],["",null],["1000000.001",null],["-1",null]] as const) assert.equal(fullRecordingDays("1",space),days);
   assert.equal(fullRecordingDays("", "10"),null);
+});
+
+test("fixed recording space yields a whole kb/s budget, not a rounded-up setting", () => {
+  assert.deepEqual(recordingBitrateBudget("604.8", "7", "4"), {combined:8000, each:2000, count:4, days:7, zeroSpace:false});
+  assert.equal(recordingBitrateBudget("604.799", "7", "4")?.each,1999);
+  assert.equal(recordingBitrateBudget("604.799", "7", "4")?.combined,7999);
+  assert.equal(recordingBitrateBudget("0.001","1","1")?.each,0);
+  assert.equal(recordingBitrateBudget("0.001","1","1")?.zeroSpace,false);
+  assert.equal(recordingBitrateBudget("0","1","1")?.zeroSpace,true);
+  assert.equal(recordingBitrateBudget("1000000","1","1")?.combined,92592592);
+});
+test("bitrate budget distinguishes unknown space and rejects partial days and invalid counts", () => {
+  for (const value of ["", "-1", "1000000.001", "0.0001", "1,000"]) assert.equal(recordingBitrateBudget(value,"7","4"),null);
+  for (const value of ["", "0", "1.2", "3651"]) assert.equal(recordingBitrateBudget("604.8",value,"4"),null);
+  for (const value of ["", "0", "1.5", "-1", "1000", "1e1"]) assert.equal(recordingBitrateBudget("604.8","7",value),null);
 });

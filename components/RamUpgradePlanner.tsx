@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RAM_MODULE_SIZES, RAM_PLAN_MODELS, RAM_TARGETS, ramPlan, type RamModule } from "../lib/ram-plan";
 
 type Slot = RamModule | 0 | "";
+function parseSlot(input: string): Slot {
+  return input === "0" ? 0 : RAM_MODULE_SIZES.find((size) => size === Number(input)) ?? "";
+}
 const quantity = (modules: readonly number[]) => modules.length === 2 && modules[0] === modules[1]
   ? `2 × ${modules[0]} GB`
   : modules.map((size) => `1 × ${size} GB`).join(" + ");
@@ -14,11 +17,25 @@ export function RamUpgradePlanner() {
   const [reuseInstalled, setReuseInstalled] = useState(true);
   const [target, setTarget] = useState<typeof RAM_TARGETS[number]>(32);
   const [leaveFree, setLeaveFree] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  // A visitor may already have edited the native controls before hydration.
+  useEffect(() => {
+    const root = panel.current;
+    if (!root) return;
+    const value = (key: string) => root.querySelector<HTMLSelectElement>("#ram-plan-" + key)?.value ?? "";
+    const modelIndex = Number(value("model"));
+    if (RAM_PLAN_MODELS[modelIndex]) setModel(modelIndex);
+    const goal = RAM_TARGETS.find(size => size === Number(value("target")));
+    if (goal) setTarget(goal);
+    setSlots([parseSlot(value("slot-0")), parseSlot(value("slot-1"))]);
+    setReuseInstalled(value("reuse") !== "replace");
+    setLeaveFree(root.querySelector<HTMLInputElement>("#ram-plan-free")?.checked ?? false);
+  }, []);
   const plan = slots.includes("") ? null : ramPlan(slots.filter((value): value is RamModule => typeof value === "number" && value > 0), target, reuseInstalled);
   const selected = RAM_PLAN_MODELS[model];
 
   return (
-    <section className="panel" id="ram-planner" aria-labelledby="ram-planner-title">
+    <section ref={panel} className="panel" id="ram-planner" aria-labelledby="ram-planner-title">
       <h2 id="ram-planner-title" style={{ marginTop: 0 }}>Plan a Dell Micro RAM upgrade</h2>
       <p className="small">Enter the size of each installed stick, not just the listing’s total. If a seller only says “16 GB,” ask whether that means one 16 GB stick or two 8 GB sticks.</p>
       <div className="two-col">
@@ -45,7 +62,7 @@ export function RamUpgradePlanner() {
             <label htmlFor={`ram-plan-slot-${i}`}>Slot {i + 1} currently contains</label>
             <select id={`ram-plan-slot-${i}`} value={value} onChange={(e) => {
               const input = e.currentTarget.value;
-              const next = input === "0" ? 0 : RAM_MODULE_SIZES.find((size) => size === Number(input)) ?? "";
+              const next = parseSlot(input);
               setSlots((prev) => i === 0 ? [next, prev[1]] : [prev[0], next]);
             }}>
               <option value="">Unknown / not checked</option>
@@ -64,7 +81,7 @@ export function RamUpgradePlanner() {
         </select>
         <p className="small muted" id="ram-plan-reuse-note">If the seller can’t confirm a part number, compare the cost of new sticks instead of assuming a match.</p>
       </div>
-      <label><input type="checkbox" checked={leaveFree} onChange={(e) => setLeaveFree(e.currentTarget.checked)} /> Also plan for one empty socket after the upgrade</label>
+      <label><input id="ram-plan-free" type="checkbox" checked={leaveFree} onChange={(e) => setLeaveFree(e.currentTarget.checked)} /> Also plan for one empty socket after the upgrade</label>
       {leaveFree && <div role="status" aria-label="Free socket plan" className="small">
         {target === 64 ? <p><strong>No one-stick option for 64 GB.</strong> Dell lists two 32 GB sticks; both sockets are needed.</p>
           : slots.includes("") ? <p>Confirm both slots before deciding what to keep or buy for a one-stick setup.</p>
