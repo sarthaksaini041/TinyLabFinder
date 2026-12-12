@@ -330,6 +330,7 @@ export const NEW_GUIDES: Guide[] = [
           three internal drives (two NVMe and one 2.5&quot;), and there is no room for 3.5&quot; hard drives.
         </p>
         <NasMirror />
+        <p>Storing camera footage on the mirror? <Link href="/guides/used-mini-pc-for-frigate#recording-storage">Estimate continuous recording space from your cameras’ bitrates</Link> before choosing your drives.</p>
         <p>
           For example, a 1 TB SSD and a 2 TB SSD give you about 1 TB (0.91 TiB) before formatting, not 3 TB.
           For more space, check which models can take two matching data drives and still leave room for a separate boot drive.
