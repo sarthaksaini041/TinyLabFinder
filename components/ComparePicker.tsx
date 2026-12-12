@@ -50,6 +50,9 @@ export function ComparePicker({ items, editorialPairs }: { items: ModelView[]; e
         restoreFocus.current = event.detail === 0;
         setSlugs([]);
       }}>Clear comparison</button></p>}
+      {chosen.length < 2 && <p className="small muted" id="compare-picker-order">
+        {chosen.length === 0 ? "Choose Model 1 first to enable Model 2." : "Choose Model 2 to compare the pair and enable the optional third model."}
+      </p>}
       <div className="two-col" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))" }}>
         {Array.from({ length: MAX }).map((_, i) => (
           <div className="field" key={i}>
@@ -57,6 +60,8 @@ export function ComparePicker({ items, editorialPairs }: { items: ModelView[]; e
             <DropdownSelect
               id={`cmp-${i}`}
               value={slugs[i] || ""}
+              disabled={i > slugs.length}
+              ariaDescribedBy={i === slugs.length && chosen.length < 2 ? "compare-picker-order" : undefined}
               placeholder={i < 2 ? "Choose a model…" : "(optional)"}
               options={[
                 { value: "", label: i < 2 ? "Choose a model…" : "(optional)" },
