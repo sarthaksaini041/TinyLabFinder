@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hasInternalSecondEthernet, type ModelView } from "../lib/catalog";
-import { finderCpuIndex, matchingFinderCpus } from "../lib/finder-cpus";
+import { finderCpuIndex, finderWords, matchingFinderCpus } from "../lib/finder-cpus";
 import { transcodeVerdict, VERDICT_TEXT } from "../lib/media";
 import { track } from "./analytics/track";
 import { ModelPhoto } from "./ModelPhoto";
@@ -139,7 +139,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
 
   const searchIndex = useMemo(() => items.map(model => ({ model, cpus: finderCpuIndex(model) })), [items]);
   const { results, cpuMatches } = useMemo(() => {
-    const words = searchText.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const words = finderWords(searchText);
     const cpuMatches = new Map<string, ModelView["cpuList"]>();
     const matchingThreads = new Map<string, number>();
     const candidates = searchIndex.flatMap(({ model, cpus }) => {
