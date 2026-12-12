@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { COMPARISONS } from "../data/comparisons";
 import { getView } from "../lib/catalog";
-import { comparisonEvidence, comparisonNetworkLabel, comparisonNetworkSources, comparisonNetworkSummary } from "../lib/comparison-evidence";
+import { comparisonCpuLabel, comparisonEvidence, comparisonNetworkLabel, comparisonNetworkSources, comparisonNetworkSummary } from "../lib/comparison-evidence";
 
 test("source-backed pair summaries are scoped to existing public routes", () => {
   for (const slug of ["7080-micro-vs-m90q-gen-1", "elitedesk-800-g5-mini-vs-m920x"]) {
@@ -35,4 +35,11 @@ test("compare networking preserves attributed reports without generalizing to di
   assert.equal(comparisonNetworkLabel(dell), "2.5GbE (optional; select configurations)");
   assert.deepEqual(comparisonNetworkSources([dell]), []);
   assert.equal(comparisonNetworkLabel(getView("dell-optiplex-3080-micro")!), undefined);
+});
+
+test("M75q Gen 2 comparison separates listed CPU options from tested media profiles", () => {
+  const gen2 = getView("lenovo-thinkcentre-m75q-gen-2")!;
+  assert.match(comparisonCpuLabel(gen2), /Ryzen 4000.*media profiles.*Ryzen 5 PRO 5650GE, Ryzen 7 PRO 5750GE/);
+  assert.equal(comparisonCpuLabel(getView("lenovo-thinkcentre-m75q-gen-1")!), "Ryzen 3000 (Picasso)");
+  assert.deepEqual(gen2.cpuList.map(cpu => cpu.id), ["r5-4650ge", "r7-4750ge"]);
 });

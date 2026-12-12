@@ -1,4 +1,12 @@
 import type { Model } from "../data/models";
+import { genRange, type ModelView } from "./catalog";
+
+export function comparisonCpuLabel(model: ModelView): string {
+  const generations = genRange(model);
+  if (!model.additionalCpuOptions?.length) return generations;
+  const examples = model.additionalCpuOptions.map(cpu => cpu.name).join(", ");
+  return generations + " (media profiles). Other manufacturer-listed examples: " + examples + ".";
+}
 
 type Evidence = {
   description: string;
