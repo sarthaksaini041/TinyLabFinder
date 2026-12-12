@@ -11,7 +11,7 @@ export function boundedCostInput(raw: string): string {
 }
 
 export function readCost(value: string) {
-  const input = value.trim();
+  const input = value.trim().replace(/^(?=[.,][0-9])/, "0");
   if (!input) return { status: "blank" } as const;
   const match = /^([0-9]{1,7})(?:[.,]([0-9]{1,2}))?$/.exec(input);
   if (!match) return { status: "invalid" } as const;

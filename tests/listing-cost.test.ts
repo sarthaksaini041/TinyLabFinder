@@ -64,3 +64,10 @@ test("pasted listing and budget amounts retain exact cents or remain invalid", (
     assert.ok(boundedCostInput(raw).length <= 64);
   }
 });
+
+test("shipping and budget accept fractional currency without a leading zero, but not grouped digits", () => {
+  const listing = { price: "100", shipping: ".50", parts: "0", fees: ",5" };
+  assert.equal(summarizeListing(listing).total, 10100);
+  assert.deepEqual(listingPriceCap(",99", listing), { kind: "over", minimumOver: 1 });
+  for (const value of [",", ".", ",500", ".001", "1,000"]) assert.equal(readCost(value).status, "invalid");
+});
