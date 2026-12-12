@@ -206,7 +206,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC NVMe SSD upgrade guide: slots, sizes and the 2.5\" bay",
     description: "How many NVMe SSDs each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini holds, which M.2 slots are for storage versus Wi-Fi, and what you need for the 2.5\" bay.",
-    updated: "2026-12-11",
+    updated: "2026-12-12",
     models: () => true,
     related: [
       { href: "/guides/check-used-nvme-ssd-health", label: "Check the health of a used NVMe SSD" },
@@ -217,11 +217,12 @@ export const NEW_GUIDES: Guide[] = [
       <>
         <p>Storage is where these small machines differ most, and where listings are most often wrong.</p>
         <h2>Storage slots by model</h2>
-        <p>The table counts storage slots and bays, not guaranteed simultaneous drives. <a href="#three-drive-configurations">Check what “2 + 1” means for the M920x and 7080 Micro</a>.</p>
+        <p>The table counts storage slots and bays, not guaranteed simultaneous drives. <a href="#three-drive-configurations">Check what “2 + 1” means for Lenovo, Dell and HP models</a>.</p>
         <ModelTable models={byGen} cols={["released", "nvme", "drives", "pcie"]} caption="Storage slots" />
         <h3 id="three-drive-configurations">Can a “2 + 1” mini PC run three drives?</h3>
         <p>On the <Link href="/models/lenovo-thinkcentre-m920x">ThinkCentre M920x</Link>, <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920x_Tiny/ThinkCentre_M920x_Tiny_Spec.html">Lenovo lists two M.2 SSDs plus one 2.5-inch drive</a>. A PCIe card takes the space of the 2.5-inch drive.</p>
         <p>For the <Link href="/models/dell-optiplex-7080-micro">OptiPlex 7080 Micro</Link>, <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/storage?guid=guid-6dd90062-b4b7-4476-96c5-8d6b318fcd83&amp;lang=en-us">Dell lists two M.2 SSDs</a> but doesn&apos;t list them together with a 2.5-inch drive. If you need all three, verify that combination on the exact unit before buying.</p>
+        <p>HP lists two storage M.2 connectors and a 2.5-inch bay on the EliteDesk 800 G4 and G5 Minis. In its worldwide factory options, choosing the second M.2 excludes the 2.5-inch drive. See HP’s QuickSpecs for the <a href="https://gc3.de/files/quickspecs/qs_800G4.pdf#page=20">G4 Mini (p. 20)</a> and <a href="https://gc3.de/files/quickspecs/qs_800G5.pdf#page=21">G5 Mini (p. 21)</a>. Do not buy either for three simultaneous drives based only on connector photos.</p>
         <h2>What to buy</h2>
         <ul>
           <li><strong>M.2 2280 NVMe</strong> is a common size. Use a shorter 2230 or 2242 drive only if the exact model lists it for storage and has the matching mount. For example, the <Link href="/models/dell-optiplex-3080-micro">Dell OptiPlex 3080 Micro</Link> accepts a 2230 or 2280 SSD in the same storage slot.</li>
@@ -314,7 +315,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "workloads",
     title: "Used mini PC for NAS: Drive limits and mirror calculator",
     description: "Estimate two-drive SSD mirror capacity or calculate the minimum drive size for your data and free-space target. Compare mini PCs by drive slots.",
-    updated: "2026-12-11",
+    updated: "2026-12-12",
     models: (m) => m.totalDrives >= 2,
     related: [
       { href: "/best/mini-pcs-with-two-nvme-slots", label: "Mini PCs with two NVMe slots" },
@@ -334,7 +335,7 @@ export const NEW_GUIDES: Guide[] = [
         <p className="small">See the <a href="https://www.truenas.com/docs/references/zfs-primer/">TrueNAS ZFS primer</a> for how mixed drive sizes and mirror failures affect a pool.</p>
         <h2>Can I use two mirrored SSDs plus a separate boot drive?</h2>
         <p>The <Link href="/models/lenovo-thinkcentre-m90q-gen-1">ThinkCentre M90q Gen 1</Link> is one documented option: <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.html">Lenovo lists two M.2 SSDs together with one 2.5-inch HDD</a>. On a used unit, ask for a photo of the 2.5-inch assembly. A PCIe network card occupies that same space, so don’t budget for both.</p>
-        <p>Compare that with the <Link href="/models/dell-optiplex-7080-micro">OptiPlex 7080 Micro</Link>: <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/storage?guid=guid-6dd90062-b4b7-4476-96c5-8d6b318fcd83&amp;lang=en-us">Dell lists a two-M.2 configuration</a>, not a three-drive configuration. The table counts physical positions, not combinations guaranteed to work together.</p>
+        <p>Compare that with the <Link href="/models/dell-optiplex-7080-micro">OptiPlex 7080 Micro</Link>: <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/storage?guid=guid-6dd90062-b4b7-4476-96c5-8d6b318fcd83&amp;lang=en-us">Dell lists a two-M.2 configuration</a>, not a three-drive configuration. The table counts physical positions, not combinations guaranteed to work together. The HP EliteDesk 800 G4 and G5 Minis also have three positions but no factory three-drive configuration in their <Link href="/guides/mini-pc-nvme-ssd-upgrade#three-drive-configurations">worldwide storage tables</Link>.</p>
         <ModelTable models={CATALOG.filter((m) => m.totalDrives >= 3)} cols={["drives", "pcie", "network"]} caption="Models with three drive positions" />
         <h2>Good fits</h2>
         <ul>

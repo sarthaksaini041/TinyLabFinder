@@ -83,7 +83,7 @@ export const GUIDES: Guide[] = [
     category: "buying",
     title: "How to check a used mini PC listing before you buy",
     description: "A practical checklist for buying an ex-office ThinkCentre Tiny, OptiPlex Micro or EliteDesk Mini: CPU, RAM, power adapter, drive caddies, BIOS locks and fair prices.",
-    updated: "2026-12-10",
+    updated: "2026-12-12",
     models: () => true,
     related: [
       { href: "/which-mini-pc", label: "Which mini PC is right for me? (quiz)" },
@@ -103,6 +103,8 @@ export const GUIDES: Guide[] = [
         <p>On the Dell OptiPlex <a href="https://www.dell.com/support/manuals/en-au/optiplex-3080-micro/optiplex3080_micro_specs/general-options?guid=guid-4a358253-762e-4d75-b4b9-52a5f83f9fc7&amp;lang=en-us">3080 Micro</a> and <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/general-options?guid=guid-4a358253-762e-4d75-b4b9-52a5f83f9fc7&amp;lang=en-us">7080 Micro</a>, check <strong>DIMM 1 Size</strong> and <strong>DIMM 2 Size</strong> under BIOS System Information → Memory Information. If you need a screenshot, ask for just those two rows, cropped to leave out the Service Tag and other device identifiers. If a slot isn&apos;t shown, mark it unknown, not empty. Use the <Link href="/guides/mini-pc-ram-upgrade#ram-planner">Dell Micro RAM planner</Link> to see what you&apos;d need to buy.</p>
         <h2>3. Is a power adapter included?</h2>
         <p>Many ex-office lots ship without the power brick. Lenovo and HP use proprietary barrel or rectangular connectors, so budget for the correct-wattage adapter if it is missing.</p>
+        <h3 id="hp-g5-usb-c-monitor-power">Can a USB-C monitor power an EliteDesk 800 G5 Mini?</h3>
+        <p>For a one-cable desk, look for the 35 W Desktop Mini with the optional rear USB-C Power Delivery module. HP lists the 100 W module as <strong>6VF54AA</strong>; the regular USB-C video module is a different part. The front USB-C port can charge accessories, which does not mean it can power the PC. Before skipping the power brick, confirm the Mini has integrated rather than discrete graphics, the installed module, the monitor’s power output and a compatible cable, and ask for a working one-cable demonstration. See <a href="https://gc3.de/files/quickspecs/qs_800G5.pdf#page=10">HP’s G5 display configurations</a> and <a href="https://h20195.www2.hp.com/v2/getpdf.aspx/4AA7-5883ENW.pdf#page=2">the HP module compatibility sheet</a>.</p>
         <h2>4. Storage: what is included, and what is missing</h2>
         <ul>
           <li>&quot;No SSD&quot; or &quot;no OS&quot; listings are common and fine if priced accordingly.</li>

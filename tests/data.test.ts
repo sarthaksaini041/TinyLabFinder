@@ -25,6 +25,8 @@ test("verified models cite an official source", () => {
   for (const m of MODELS) {
     if (m.confidence === "high") assert.ok(m.sources.length > 0, `${m.slug} is high confidence without a source`);
     for (const src of m.sources) {
+      // Note 7 in this HP Japan spec sheet applies to the listed G5 DM configurations.
+      if (m.slug === "hp-elitedesk-800-g5-mini" && src.url === "https://jp.ext.hp.com/content/dam/jp-ext-hp-com/jp/ja/ec/lib/products/desktops/spec_pdf/800g5dm_bto.pdf#page=1") continue;
       // This HP Japan configurator documents the G6 Mini's CPU and storage limits.
       if (m.slug === "hp-elitedesk-800-g6-mini" && src.url === "https://jp.ext.hp.com/prod/desktops/business/elitedesk_800_g6_dm/cto/") continue;
       assert.match(src.url, /^https:\/\/(psref\.lenovo\.com|download\.lenovo\.com|dl\.dell\.com|i\.dell\.com\/sites\/doccontent\/shared-content\/data-sheets\/en\/Documents|www\.dell\.com\/support\/(?:kbdoc|manuals)|h10032\.www1\.hp\.com|h20195\.www2\.hp\.com)\//);
