@@ -10,7 +10,7 @@ export const HOME_SERVER_GUIDES: Guide[] = [
     title: "How to choose a used mini PC for Home Assistant",
     description: "Choose a used mini PC for Home Assistant OS or a Proxmox VM. Check RAM, storage, Ethernet, USB radios and backups before you buy.",
     published,
-    updated: published,
+    updated: "2026-12-12",
     related: [
       { href: "/guides/proxmox-vs-docker-home-server", label: "Proxmox vs Docker for a home server" },
       { href: "/guides/used-mini-pc-for-frigate", label: "Size a mini PC for Frigate and Home Assistant" },
@@ -34,6 +34,10 @@ export const HOME_SERVER_GUIDES: Guide[] = [
           <li><Link href="/models/dell-optiplex-3080-micro">Dell OptiPlex 3080 Micro</Link>. Consider a 10th-generation Core i5 configuration if you also expect to run several services. Check the RAM layout so you know what an upgrade will cost.</li>
           <li><Link href="/models/hp-elitedesk-800-g4-mini">HP EliteDesk 800 G4 Mini</Link>. Its two M.2 SSD connectors give you room to keep a separate data drive. Check the listing for the drive and mounting hardware you need.</li>
         </ul>
+
+        <h2>Will the mini PC restart after a power outage?</h2>
+        <p>For an unattended Home Assistant host, check what the BIOS does when electricity returns. On the OptiPlex 3080 Micro, <a href="https://downloads.dell.com/topicspdf/optiplex-3080-desktop_owners-manual2_en-us.pdf#page=29">Dell’s 3080 Micro power-management table</a> lists <strong>AC Recovery</strong> as Power Off by default. Power On starts the PC when power returns; Last Power State returns it to its previous on or off state. Check the actual setting on a used unit rather than assuming the seller kept the default.</p>
+        <p>Starting the PC is only the first step. If you run Home Assistant in a VM, check that the guest starts with the host. After a planned restart, verify the dashboard and at least one radio-backed device before relying on unattended recovery.</p>
 
         <h2>Plan for radios and recovery</h2>
         <p>Leave an accessible port for a Zigbee or Z-Wave adapter. For Zigbee, allow space for a USB extension cable so you can position the radio away from the PC and nearby USB 3 hardware. If you use a VM, verify that the radio still works after a cold boot.</p>
