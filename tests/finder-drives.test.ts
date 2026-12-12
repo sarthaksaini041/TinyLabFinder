@@ -27,3 +27,15 @@ test("Finder drive order reflects the second NIC displacing a SATA bay", () => {
   assert.deepEqual(counts, [...counts].sort((a,b) => b-a));
   assert.equal(counts[one], 1);
 });
+
+test("Finder filters by drives usable together, including a second NIC when requested", () => {
+  const sample = CATALOG.filter(m => ["M90q Gen 1", "M920x", "M720q", "OptiPlex 7080 Micro", "Elite Mini 800 G9"].includes(m.shortName));
+  assert.equal(sample.length, 5);
+  const names = (drives: "2" | "3" | "any", secondNic = false) =>
+    applyFilters(sample, { ...filters, brands: [], drives, secondNic }).map(m => m.shortName);
+  assert.deepEqual(names("any"), names("2"));
+  assert.deepEqual(names("3").sort(), ["M90q Gen 1", "M920x"]);
+  assert.deepEqual(names("3", true), []);
+  assert.ok(names("2", true).includes("M920x"));
+  assert.ok(!names("2", true).includes("M720q"));
+});
