@@ -279,7 +279,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "workloads",
     title: "Using a used mini PC as an OPNsense or pfSense router",
     description: "Choose between two Ethernet ports and one port with a VLAN-capable managed switch for a used OPNsense or pfSense mini PC. Check what hardware the listing includes.",
-    updated: "2026-12-08",
+    updated: "2026-12-12",
     models: hasInternalSecondEthernet,
     related: [
       { href: "/best/mini-pcs-for-opnsense-router", label: "Mini PCs that work as a router" },
@@ -306,7 +306,7 @@ export const NEW_GUIDES: Guide[] = [
         <h2>Models with an internal second-port option</h2>
         <p>
           The <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920x_Tiny/ThinkCentre_M920x_Tiny_Spec.PDF#page=5">M920x</a> and{" "}
-          <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.PDF#page=5">M90q Gen 1</a> list an Intel I350-T4 network card in Lenovo’s specs.{" "}
+          <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.html">M90q Gen 1</a> list an Intel I350-T4 network card in Lenovo’s specs. Lenovo did not offer it as a factory option for the M90q Gen 1 in Europe, the Middle East or Africa (EMEA).{" "}
           <a href="https://www.dell.com/support/manuals/en-us/optiplex-7080-micro/optiplex7080_micro_specs/add-in-cards?guid=guid-7b487717-fa50-460f-911e-bcd9c20cfe60&amp;lang=en-us">Dell also lists optional second GbE and 5/2.5GbE cards for the 7080 Micro</a>. Verify a second RJ45 jack in a rear photo and ask for the installed card and matching riser/bracket; not every unit has them.
         </p>
         <ModelTable models={CATALOG.filter(hasInternalSecondEthernet)} cols={["gen", "pcie", "network"]} why={(m) => m.extraNicOption ?? ""} caption="Router-friendly models" />

@@ -24,7 +24,7 @@ const dellGraphics = {
 };
 const m90q = {
   label: "Lenovo M90q Gen 1 PSREF",
-  href: "https://psref.lenovo.com/Product/ThinkCentre/ThinkCentre_M90q?tab=spec",
+  href: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.html",
 };
 const m920x = {
   label: "Lenovo M920x Tiny PSREF",
@@ -73,7 +73,7 @@ export function comparisonNetworkLabel(model: Model): string | undefined {
 
 export function comparisonNetworkSummary(model: Model): string | undefined {
   if (lenovoListsGigabitOnly(model)) {
-    return `Lenovo lists the I350-T4 for the ${model.shortName}. It is Gigabit Ethernet, not a 2.5GbE or 10GbE card.`;
+    return `Lenovo lists the I350-T4 for the ${model.shortName}${model.slug === "lenovo-thinkcentre-m90q-gen-1" ? " outside EMEA" : ""}. It is Gigabit Ethernet, not a 2.5GbE or 10GbE card.`;
   }
   const label = comparisonNetworkLabel(model);
   if (!label) return undefined;
@@ -89,7 +89,7 @@ const evidence: Readonly<Partial<Record<string, Evidence>>> = {
     findings: [
       { label: "Storage", text: "Both have two M.2 NVMe storage slots. Check the mounting positions and SSD lengths on the exact unit; the Wi-Fi connector is separate." },
       { label: "Dell 7080 Micro", text: "Dell documents an optional graphics-card setup and lists second GbE and 5/2.5GbE add-in cards for select configurations." },
-      { label: "Lenovo M90q Gen 1", text: "Lenovo lists an Intel I350-T4 four-port Gigabit Ethernet card and a four-port serial expansion card as qualified PCIe options. A matching riser and bracket are not guaranteed on a used unit." },
+      { label: "Lenovo M90q Gen 1", text: "Lenovo lists an Intel I350-T4 four-port Gigabit Ethernet card and a four-port serial expansion card as qualified PCIe options. The I350-T4 was not a factory option in EMEA. A matching riser and bracket are not guaranteed on a used unit." },
       { label: "Buying check", text: "Ask what card, riser, bracket and power adapter are included. These lists do not guarantee fit or operation of an arbitrary 10GbE card or storage controller." },
     ],
     sources: [dell, dellGraphics, m90q],
