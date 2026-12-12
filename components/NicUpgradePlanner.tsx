@@ -34,7 +34,7 @@ export function NicUpgradePlanner() {
       <p><strong>Current: {duration(plan.oldSeconds)}. Proposed: {duration(plan.newSeconds)}.</strong> Ideal transfer times, rounded up to whole seconds; real copies can take longer.</p>
       <p>{plan.newRate === plan.oldRate ? "No change in the modeled ceiling. A different mini PC port alone does not improve it." : plan.newRate > plan.oldRate ? "The proposed port raises the modeled ceiling." : "The proposed port lowers the modeled ceiling."} Current: {plan.oldRate} MB/s; proposed: {plan.newRate} MB/s.</p>
       {!plan.storageKnown && <p>Drive speed is unknown: this comparison includes network limits only.</p>}
-    </> : <p>Enter a positive size and, if supplied, a positive drive rate (up to 100,000 each, with at most three decimal places).</p>}</div>
+    </> : <p>Enter a positive size and, if supplied, a positive drive rate (up to 100000 each, with at most three decimal places). For example, type 1000 for one thousand or 1.000 for one; do not use thousands separators.</p>}</div>
     <p className="small muted">Use negotiated rates, not just the numbers on the boxes. Protocol overhead, CPU limits and small files are not modeled.</p>
   </section>;
 }

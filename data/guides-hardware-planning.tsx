@@ -90,7 +90,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
     title: "1 GbE vs 2.5 GbE vs 10 GbE for a mini PC home server",
     description: "Compare Ethernet transfer times, find the bottleneck between your mini PC and NAS, and decide whether a faster port is worth buying.",
     published,
-    updated: "2026-12-10",
+    updated: "2026-12-12",
     related: [
       { href: "/guides/mini-pc-10gbe-network-card", label: "Find used mini PCs that can take a 10GbE network card" },
       { href: "/best/mini-pcs-with-faster-than-gigabit-networking", label: "Browse models with a 2.5GbE or faster upgrade path" },
@@ -121,6 +121,10 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
           <li>Measure network throughput between two wired devices you control with <code>iperf3</code>. Then copy a large file to the same destination. If the network test is fast and the copy is slow, investigate the disks, sharing protocol or CPU load.</li>
           <li>Repeat in the other direction. Reads and writes can have different limits, especially when the destination drive’s cache fills.</li>
         </ol>
+
+        <h2 id="used-10gbe-card">Will a used 10GbE card work at 2.5GbE?</h2>
+        <p>Check the exact adapter code, not just the RJ45 connector or the “10GbE” label. For example, Intel lists 100 Mb/s, 1 Gb/s and 10 Gb/s for the <a href="https://www.intel.com/content/www/us/en/support/articles/000005612/ethernet-products/gigabit-ethernet-adapters-up-to-2-5gbe.html">X540-T2</a>, not 2.5 or 5 Gb/s. With a switch port offering only 1 and 2.5 Gb/s, their fastest common rate is 1 Gb/s.</p>
+        <p>The <a href="https://www.intel.com/content/www/us/en/products/sku/88209/intel-ethernet-converged-network-adapter-x550t2/specifications.html">Intel X550-T2 specifications</a> also list 2.5 and 5 Gb/s, but specify Linux-only support for those two rates. Check your OS, driver and switch before buying. Neither model number confirms the card will physically fit your mini PC.</p>
 
         <h2>Buy the smallest upgrade that clears the bottleneck</h2>
         <p>Use 2.5GbE when a faster link would shorten a backup or transfer you do regularly. For 10GbE in a one-litre PC, check switch compatibility, card heat, riser and bracket requirements, and whether the card takes the space of the SATA bay. Price the whole path against the time it saves on your actual workload.</p>
