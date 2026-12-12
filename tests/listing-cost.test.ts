@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, readCost, summarizeListing } from "../lib/listing-cost";
+import { EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, partsBreakEven, readCost, summarizeListing } from "../lib/listing-cost";
 
 test("listing amounts distinguish unknown costs, explicit zero and invalid formats", () => {
   assert.deepEqual(readCost(" "), { status: "blank" });
@@ -70,4 +70,21 @@ test("shipping and budget accept fractional currency without a leading zero, but
   assert.equal(summarizeListing(listing).total, 10100);
   assert.deepEqual(listingPriceCap(",99", listing), { kind: "over", minimumOver: 1 });
   for (const value of [",", ".", ",500", ".001", "1,000"]) assert.equal(readCost(value).status, "invalid");
+});
+
+test("parts break-even uses landed costs in either order, including zero and negative margins", () => {
+  const bare = { price: "100", shipping: "8,25", parts: "", fees: ".50" };
+  const a = summarizeListing(bare);
+  const complete = (price: string) => summarizeListing({ price, shipping: "0", parts: "0", fees: "0" });
+  assert.deepEqual(partsBreakEven(a, complete("150")), { name: "A", difference: 4125 });
+  assert.deepEqual(partsBreakEven(complete("150"), a), { name: "B", difference: 4125 });
+  assert.deepEqual(partsBreakEven(a, complete("108.75")), { name: "A", difference: 0 });
+  assert.deepEqual(partsBreakEven(a, complete("108.74")), { name: "A", difference: -1 });
+  assert.equal(summarizeListing({ ...bare, parts: "41.25" }).total, complete("150").total);
+  assert.equal(partsBreakEven(complete("100"), complete("150")), null);
+  assert.equal(partsBreakEven(a, a), null);
+  for (const change of [{ price: "" }, { shipping: "" }, { fees: "" }, { parts: "1,000" },
+      { parts: "0", shipping: "" }, { price: "bad" }]) {
+    assert.equal(partsBreakEven(summarizeListing({ ...bare, ...change }), complete("150")), null);
+  }
 });
