@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readPowerInput, powerCost } from "../lib/power-cost";
+import { readPowerInput, powerCost, electricityPayback } from "../lib/power-cost";
 
 test("a constant watt is 8.76 kWh in a 365-day year", () => {
   assert.equal(powerCost(1, 24, null).yearlyKwh, 8.76);
@@ -63,4 +63,37 @@ test("whole-unit limits reject pasted decimals just above the cap before roundin
     assert.equal(readPowerInput("00" + max + ",00000", max), max);
     assert.notEqual(readPowerInput((max - 1) + ".9999999999999999", max), null);
   }
+});
+
+test("grouped watts and meter inputs cannot silently shrink by a factor of 1000", () => {
+  for (const value of ["1,000", "12,345", " 123,450 "]) assert.equal(readPowerInput(value, 10000), null);
+  for (const [value, number] of [["0,125", .125], [",5", .5], ["1,25", 1.25], ["1.000", 1], ["1000", 1000]] as const) {
+    assert.equal(readPowerInput(value, 10000), number);
+  }
+});
+
+test("electricity payback accounts for which setup actually costs more, without rounding annual savings", () => {
+  const a = powerCost(20, 24, .2), b = powerCost(10, 24, .2);
+  const difference = a.yearlyKwh - b.yearlyKwh;
+  for (const [left, right, delta, name] of [["120", "155.04", difference, "B"], ["155,04", "120", -difference, "A"]] as const) {
+    const result = electricityPayback(left, right, delta, .2);
+    assert.equal(result.kind, "estimate");
+    assert.equal(result.pricier, name);
+    assert.equal(result.premium, 35.04);
+    assert.ok(Math.abs(result.years - 2) < 1e-12);
+  }
+  const tiny = electricityPayback("0", "0.01", 0.001, .25);
+  assert.equal(tiny.kind, "estimate");
+  assert.equal(tiny.years, 40);
+});
+
+test("electricity payback never presents a break-even date without a real tradeoff", () => {
+  assert.equal(electricityPayback("0", "", 10, 1).kind, "missing");
+  assert.equal(electricityPayback("0", "1,000", 10, 1).kind, "invalid");
+  assert.equal(electricityPayback("0", "100", null, 1).kind, "schedule");
+  assert.equal(electricityPayback("0", "100", 10, null).kind, "schedule");
+  assert.equal(electricityPayback("0", "0", 10, 1).kind, "samePrice");
+  assert.equal(electricityPayback("120", "100", 10, 1).kind, "noSavings");
+  assert.equal(electricityPayback("120", "100", -10, 0).kind, "noSavings");
+  assert.equal(electricityPayback("100", "120", 0, 1).kind, "noSavings");
 });

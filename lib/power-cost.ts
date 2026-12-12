@@ -1,9 +1,13 @@
+import { readCost } from "./listing-cost";
+
 export const POWER_INPUT_LIMITS = { watts: 10_000, hours: 24, tariff: 10_000, meterKwh: 87_600, measuredHours: 8_760 } as const;
 
 export function readPowerInput(value: string, max: number): number | null {
   // Accept one decimal separator, not thousands separators or scientific notation.
   const text = value.trim();
   if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) return null;
+  // A grouped whole number like "1,000" otherwise becomes one watt or one kWh.
+  if (/^[1-9]\d{0,2},\d{3}$/.test(text)) return null;
   const number = Number(text.replace(",", "."));
   if (!Number.isFinite(number) || number > max) return null;
   if (number === max) {
@@ -59,4 +63,19 @@ export function dailyModeCost(active: string, standby: string, activeHours: stri
   const b = wattsFor(standby, 24 - h);
   if (a === null || b === null) return null;
   return powerCost((a * h + b * (24 - h)) / 24, 24, tariff);
+}
+
+/** A minus B in kWh/year; calculate from the unrounded difference, not the displayed costs. */
+export function electricityPayback(priceA: string, priceB: string, difference: number | null, tariff: number | null) {
+  const a = readCost(priceA), b = readCost(priceB);
+  if (a.status === "invalid" || b.status === "invalid") return { kind: "invalid" } as const;
+  if (a.status !== "valid" || b.status !== "valid") return { kind: "missing" } as const;
+  if (difference === null || tariff === null) return { kind: "schedule" } as const;
+  const premium = Math.abs(a.units - b.units) / 100;
+  if (premium === 0) return { kind: "samePrice" } as const;
+  const pricier = a.units > b.units ? "A" : "B";
+  const savedKwh = pricier === "A" ? -difference : difference;
+  if (savedKwh < 1e-9 || tariff === 0) return { kind: "noSavings", pricier } as const;
+  const savings = savedKwh * tariff;
+  return { kind: "estimate", pricier, premium, savings, years: premium / savings } as const;
 }
