@@ -513,7 +513,7 @@ export const MODELS: Model[] = [
   }),
   m({
     slug: "hp-elite-mini-800-g9",
-    pageUpdated: "2026-12-11",
+    pageUpdated: "2026-12-12",
     brand: "HP", family: "Elite Mini", name: "HP Elite Mini 800 G9", shortName: "Elite Mini 800 G9",
     released: 2022, chipset: "Q670",
     cpus: ["i3-12100t", "i5-12500t", "i5-13500t"],
@@ -526,11 +526,12 @@ export const MODELS: Model[] = [
       "The first generation in this list with DDR5: older DDR4 SODIMMs do not fit.",
       "12th/13th-gen Intel graphics decode AV1 in hardware, the most future-proof option here for Plex or Jellyfin.",
       "Connecting a USB-C monitor? HP lists the front USB-C port for 20 Gbps data, without listing DisplayPort there. The optional rear USB-C Flex Port with DisplayPort Alt Mode is a different port; HP also lists a separate Thunderbolt 3 with USB4 option. Ask the seller which rear module is installed and confirm video works with your monitor before buying.",
+      "Adding a 2.5-inch SATA drive? HP excludes that bay on discrete-graphics configurations. On an integrated-graphics unit, ask to see the installed SATA bracket before buying a drive.",
       "Power adapter wattage varies by configuration (HP lists several external supplies); check the label on the one included.",
     ],
     sources: [
       { label: "HP QuickSpecs: Elite Series 800 G9 (c08017769)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf" },
-      { label: "HP QuickSpecs: Mini front and rear port diagrams (pages 1–2)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf#page=2" },
+      { label: "HP QuickSpecs: Mini ports, drive bays and optional hardware (pages 1–2)", url: "https://h20195.www2.hp.com/v2/GetPDF.aspx/c08017769.pdf#page=2" },
     ],
   }),
 ];
