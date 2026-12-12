@@ -82,6 +82,9 @@ main { padding: 24px 0 8px; }
 .specs tr:last-child th, .specs tr:last-child td { border-bottom: 0; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .compare-scroll { min-width: 0; }
+.compare-scroll__filter { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: middle; accent-color: var(--accent); }
+.compare-scroll__filter + label { display: inline-block; padding: 10px 0; margin-right: 12px; cursor: pointer; }
+.compare-scroll__filter:checked ~ .table-scroll tbody tr:not(.diff) { display: none; }
 .compare-scroll__hint { margin: 0 0 4px; }
 .compare-scroll__hint[data-overflow="false"] { display: none; }
 @media (max-width: 640px) {

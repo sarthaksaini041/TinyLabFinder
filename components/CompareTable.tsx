@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { ModelView } from "../lib/catalog";
 import { HP_705_G4_MINI } from "../data/models";
-import { genRange, hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
-import { comparisonNetworkLabel, comparisonNetworkSummary } from "../lib/comparison-evidence";
+import { hasInternalSecondEthernet, idleLabel, onlyGraphicsExpansionDocumented, pcieLabel } from "../lib/catalog";
+import { comparisonCpuLabel, comparisonNetworkLabel, comparisonNetworkSummary } from "../lib/comparison-evidence";
 import { VERDICT_TEXT } from "../lib/media";
 import { CompareScroll } from "./CompareScroll";
 
 const ROWS: [string, (m: ModelView) => string][] = [
   ["Released", (m) => String(m.released)],
-  ["CPU generations", genRange],
+  ["CPU generations", comparisonCpuLabel],
   ["Most threads", (m) => String(m.maxThreads)],
   ["Chipset", (m) => m.chipset ?? "Not listed"],
   ["Memory type", (m) => `${m.ram.type}${m.ram.speedByCpu ? ` (${m.ram.speedByCpu})` : `-${m.ram.speedMTs}`}`],
@@ -26,8 +26,12 @@ const ROWS: [string, (m: ModelView) => string][] = [
 ];
 
 export function CompareTable({ models }: { models: ModelView[] }) {
+  const rows = ROWS.map(([label, get]) => {
+    const vals = models.map(get);
+    return { label, vals, differs: new Set(vals).size > 1 };
+  });
   return (
-    <CompareScroll>
+    <CompareScroll differing={rows.filter(row => row.differs).length} total={rows.length}>
       <table className="grid-table">
         <thead>
           <tr>
@@ -36,16 +40,12 @@ export function CompareTable({ models }: { models: ModelView[] }) {
           </tr>
         </thead>
         <tbody>
-          {ROWS.map(([label, get]) => {
-            const vals = models.map(get);
-            const differs = new Set(vals).size > 1;
-            return (
-              <tr key={label} className={differs ? "diff" : undefined}>
-                <th scope="row">{label}</th>
-                {vals.map((v, i) => <td key={models[i].slug}>{v}</td>)}
-              </tr>
-            );
-          })}
+          {rows.map(({ label, vals, differs }) => (
+            <tr key={label} className={differs ? "diff" : undefined}>
+              <th scope="row">{label}</th>
+              {vals.map((v, i) => <td key={models[i].slug}>{v}</td>)}
+            </tr>
+          ))}
         </tbody>
       </table>
     </CompareScroll>
