@@ -249,13 +249,15 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC RAM upgrade guide: DDR4 vs DDR5, speeds and slots",
     description: "Which memory each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini takes (DDR4 or DDR5 SODIMM), the official maximum, speeds, and how to upgrade without wasting money.",
-    updated: "2026-12-10",
+    updated: "2026-12-12",
     models: () => true,
     related: [{ href: "/guides/do-mini-pcs-support-64gb-ram", label: "Do these mini PCs support 64 GB?" }],
     body: () => (
       <>
         <p>Every model here has two SODIMM slots (laptop-size memory). The generation decides DDR4 or DDR5; the two are not interchangeable.</p>
         <RamUpgradePlanner />
+        <h2 id="m720-tiny-vs-tower-memory">Can I reuse ThinkCentre M720 Tower RAM in an M720q Tiny?</h2>
+        <p>No. Lenovo lists <a href="https://psref.lenovo.com/syspool/Sys/i_pdf/psref566.pdf#page=187">two 260-pin DDR4 SO-DIMM sockets in the M720 Tiny</a>, but <a href="https://psref.lenovo.com/syspool/Sys/i_pdf/psref566.pdf#page=213">four 288-pin DDR4 DIMM sockets in the M720 Tower</a>. The full-size Tower stick will not fit the Tiny, even if both labels say 8 GB DDR4-2666. For a used <Link href="/models/lenovo-thinkcentre-m720q">M720q Tiny</Link>, ask for the module part number and verify it is a non-ECC DDR4 SO-DIMM before buying.</p>
         <h2>Memory by model</h2>
         <ModelTable models={byGen} cols={["released", "ramType", "ram"]} caption="Memory type and limits" />
         <h2>How to upgrade sensibly</h2>
