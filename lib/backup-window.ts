@@ -5,10 +5,21 @@ function milli(value: string, max: number) {
   const n = Number(match[1]) * 1000 + Number((match[2] ?? "").padEnd(3, "0"));
   return n <= max * 1000 && n > 0 ? n : null;
 }
+function windowMinutes(minutes: string) {
+  const n = /^\d{1,5}$/.test(minutes.trim()) ? Number(minutes) : 0;
+  return n >= 1 && n <= 10080 ? n : null;
+}
+export function backupInputErrors(data: string, minutes: string, rate: string) {
+  return [
+    !!data.trim() && milli(data, 1_000_000) === null,
+    !!minutes.trim() && windowMinutes(minutes) === null,
+    !!rate.trim() && milli(rate, 100_000) === null,
+  ];
+}
 export function backupWindow(dataGB: string, minutes: string, measuredMBps: string) {
   const mb = milli(dataGB, 1_000_000);
-  const mins = /^\d{1,5}$/.test(minutes.trim()) ? Number(minutes) : 0;
-  if (mb === null || mins < 1 || mins > 10080) return null;
+  const mins = windowMinutes(minutes);
+  if (mb === null || mins === null) return null;
   const kb = mb * 1000, seconds = mins * 60;
   const required = Math.ceil(kb / seconds) / 1000; // never round a positive requirement down
   const rate = milli(measuredMBps, 100_000);
