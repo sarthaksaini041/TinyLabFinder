@@ -16,7 +16,7 @@ const SORT_OPTIONS: { value: Sort; label: string }[] = [
   { value: "newest", label: "Newest first" },
   { value: "oldest", label: "Oldest first" },
   { value: "threads", label: "Most CPU threads" },
-  { value: "drives", label: "Most drive bays" },
+  { value: "drives", label: "Most drives together" },
 ];
 interface Filters {
   brands: string[];
@@ -60,6 +60,14 @@ function toQuery(f: Filters): string {
   return s ? `?${s}` : "";
 }
 
+// Count storage positions that can coexist, not the sum of mutually exclusive connectors.
+function driveCount(model: ModelView, secondNic: boolean) {
+  return Math.min(
+    model.storage.documentedSimultaneousDriveLimit ?? model.totalDrives,
+    secondNic && model.storage.internalNicReplacesSataBay ? model.storage.m2Nvme : model.totalDrives,
+  );
+}
+
 export function applyFilters(items: ModelView[], f: Filters, matchingThreads: ReadonlyMap<string, number> = new Map()): ModelView[] {
   const out = items.filter(
     (m) =>
@@ -75,7 +83,7 @@ export function applyFilters(items: ModelView[], f: Filters, matchingThreads: Re
     newest: (a, b) => b.released - a.released || b.maxGen - a.maxGen,
     oldest: (a, b) => a.released - b.released,
     threads: (a, b) => (matchingThreads.get(b.slug) ?? b.maxThreads) - (matchingThreads.get(a.slug) ?? a.maxThreads),
-    drives: (a, b) => b.totalDrives - a.totalDrives || b.storage.m2Nvme - a.storage.m2Nvme,
+    drives: (a, b) => driveCount(b, f.secondNic) - driveCount(a, f.secondNic) || b.storage.m2Nvme - a.storage.m2Nvme,
   };
   return out.sort(by[f.sort]);
 }
@@ -259,6 +267,8 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
             {active && <button type="button" className="btn" onClick={() => clearFilters("results")}>Clear filters</button>}
           </div>
         ) : (
+          <>
+          {f.sort === "drives" && <p className="small muted">Sorted by internal drives that can fit together, accounting for known shared bays{f.secondNic ? " with the second network port installed" : ""}. Check the actual configuration, caddies and cables before buying.</p>}
           <ul className="cards finder-cards">
             {results.map((m) => {
               const inCompare = compare.list.includes(m.slug);
@@ -284,6 +294,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                   )}
                   <dl className="kv">
                     <div><dt>{scoped ? "Matching CPUs" : "CPUs"}</dt><dd>{cpus.map((c) => c.name.replace(/^(Core|Ryzen \d PRO) /, "")).join(", ")}</dd></div>
+                    {f.sort === "drives" && <div><dt>{f.secondNic ? "Drives with second NIC" : "Drives together"}</dt><dd>Up to {driveCount(m, f.secondNic)}</dd></div>}
                     <div><dt>NVMe / 2.5&quot;</dt><dd>{m.storage.m2Nvme} / {m.storage.sata25}</dd></div>
                     <div><dt>Max RAM</dt><dd>{m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB official`}</dd></div>
                     <div><dt>Expansion</dt><dd>{m.pcieSlot === "none" ? (m.extraNicOption ? "Flex IO" : "None") : "PCIe"}</dd></div>
@@ -307,7 +318,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                 </li>
               );
             })}
-          </ul>
+          </ul></>
         )}
 
         {compare.list.length > 0 && (
