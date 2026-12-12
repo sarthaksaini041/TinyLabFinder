@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { assessHealth, boundNvmeInput, EMPTY_HEALTH, type HealthInputs } from "../lib/nvme-health";
 import { parseSmartctlText, SMARTCTL_MAX_CHARS } from "../lib/smartctl-text";
 
@@ -14,6 +14,14 @@ const fields: { key: keyof HealthInputs; label: string; hint: string; max: numbe
 
 export function NvmeHealthCheck() {
   const [input, setInput] = useState(EMPTY_HEALTH);
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const restored = { ...EMPTY_HEALTH };
+    for (const { key, max } of fields) {
+      restored[key] = boundNvmeInput(panel.current?.querySelector<HTMLInputElement>(`#nvme-health-${key}`)?.value ?? "", max);
+    }
+    if (Object.values(restored).some(Boolean)) setInput(restored);
+  }, []);
   const [importMessage, setImportMessage] = useState("");
   const logInput = useRef<HTMLTextAreaElement>(null);
   const result = assessHealth(input);
@@ -31,7 +39,7 @@ export function NvmeHealthCheck() {
     setImportMessage(`Imported ${parsed.count} of 5 readings. Missing values are blank.`);
   };
   return (
-    <section className="panel" aria-labelledby="nvme-health-title">
+    <section ref={panel} className="panel" aria-labelledby="nvme-health-title">
       <h2 id="nvme-health-title" style={{ marginTop: 0 }}>Check the drive’s reported values</h2>
       <p className="small">Type only these five values from an NVMe drive. No upload or saved history. Leave a value blank if the drive does not report it.</p>
       <details style={{ marginBlock: "1rem" }} onToggle={event => {
