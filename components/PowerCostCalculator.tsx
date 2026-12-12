@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { dailyModeCost, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
+import { boundedCostInput, readCost } from "../lib/listing-cost";
+import { dailyModeCost, electricityPayback, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
 
 type Schedule = { mode: "watts" | "meter" | "split"; activeWatts: string; standbyWatts: string; watts: string; hours: string; meterKwh: string; measuredHours: string };
 const initial: Schedule = { mode: "watts", activeWatts: "", standbyWatts: "", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
@@ -26,6 +27,7 @@ export function PowerCostCalculator() {
   const [a, setA] = useState(initial);
   const [b, setB] = useState(initial);
   const [rate, setRate] = useState("");
+  const [prices, setPrices] = useState(["", ""]);
   // Native controls can be edited before the calculator becomes interactive.
   // Read the prerendered fields once, instead of discarding a visible choice.
   useEffect(() => {
@@ -42,16 +44,19 @@ export function PowerCostCalculator() {
     }
     const rawRate = root.querySelector<HTMLInputElement>("#power-tariff")?.value;
     if (rawRate) setRate(rawRate);
+    setPrices(["A", "B"].map(name => boundedCostInput(root.querySelector<HTMLInputElement>(`#power-price-${name}`)?.value ?? "")));
   }, []);
   const tariff = readPowerInput(rate, POWER_INPUT_LIMITS.tariff);
   const results = [readSchedule(a, tariff), readSchedule(b, tariff)];
   const invalidRate = rate.trim() !== "" && tariff === null;
   const annualDifference = results[0] && results[1] ? results[0].yearlyKwh - results[1].yearlyKwh : null;
 
+  const payback = electricityPayback(prices[0], prices[1], annualDifference, tariff);
+
   return (
     <section ref={panel} className="panel" id="power-cost" aria-labelledby="power-cost-title">
       <h2 id="power-cost-title" style={{ marginTop: 0 }}>Mini PC electricity cost calculator</h2>
-      <p className="small">Compare two PCs or two schedules. Enter average wall watts directly or use the energy recorded by a plug-in meter. For an always-on server, leave hours at 24.</p>
+      <p className="small">Compare two PCs or two schedules. Enter average wall watts directly or use the energy recorded by a plug-in meter. For an always-on server, leave hours at 24. Write 1000 for one thousand and 1.000 for one. Don’t use thousands separators.</p>
       <div className="two-col">
         {([{ name: "A", state: a, set: setA }, { name: "B", state: b, set: setB }] as const).map(({ name, state, set }) => (
           <fieldset className="field" key={name}>
@@ -79,7 +84,7 @@ export function PowerCostCalculator() {
                   <input id={id} type="text" inputMode="decimal" maxLength={32} defaultValue={state[key]}
                     aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
                     onChange={(e) => { const value = e.currentTarget.value; set((prev) => ({ ...prev, [key]: value })); }} />
-                  {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8,760." : `Enter a number from 0 to ${limit.toLocaleString("en")}.`}</span>}
+                  {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8760, without thousands separators." : `Enter a number from 0 to ${limit}, without thousands separators.`}</span>}
                 </div>
               );
             })}
@@ -100,7 +105,7 @@ export function PowerCostCalculator() {
         <input id="power-tariff" type="text" inputMode="decimal" maxLength={32} defaultValue={rate}
           aria-invalid={invalidRate} aria-describedby="power-tariff-note"
           onChange={(e) => setRate(e.currentTarget.value)} />
-        <span className="small muted" id="power-tariff-note">{invalidRate ? "Enter a rate from 0 to 10,000." : "Use your bill’s per-kWh rate in your own currency. Leave blank for energy only."}</span>
+        <span className="small muted" id="power-tariff-note">{invalidRate ? "Enter a rate from 0 to 10000, without thousands separators." : "Use your bill’s per-kWh rate in your own currency. Leave blank for energy only."}</span>
       </div>
       <div className="small" role="status">
         {!results.some(Boolean) ? <p>Enter a power measurement and daily hours for at least one setup.</p> : (
@@ -119,6 +124,30 @@ export function PowerCostCalculator() {
           </>
         )}
       </div>
+      <details id="power-payback">
+        <summary>Will the lower-power PC pay for itself?</summary>
+        <p className="small" id="power-price-help">Use the same currency as your electricity rate. Include shipping, taxes and missing parts in each price. Enter 0 only for a known zero, or leave unknown prices blank.</p>
+        <div className="two-col">
+          {["A", "B"].map((name, i) => {
+            const invalid = readCost(prices[i]).status === "invalid";
+            const id = `power-price-${name}`;
+            return <div className="field" key={name}>
+              <label htmlFor={id}>Setup {name} upfront price</label>
+              <input type="text" inputMode="decimal" autoComplete="off" id={id} value={prices[i]}
+                aria-invalid={invalid} aria-describedby={invalid ? id + "-error" : "power-price-help"}
+                onChange={e => { const value = boundedCostInput(e.currentTarget.value); setPrices(old => old.map((n, j) => i === j ? value : n)); }} />
+              {invalid && <p className="field-error" id={id + "-error"}>Use up to 7 whole digits and 2 decimal places, without thousands separators.</p>}
+            </div>;
+          })}
+        </div>
+        <p role="status" className="small">{payback.kind === "invalid" ? "Correct the marked prices." :
+          payback.kind === "missing" ? "Enter both upfront prices to compare payback." :
+          payback.kind === "schedule" ? "Enter both power schedules and a valid electricity rate above." :
+          payback.kind === "samePrice" ? "No extra upfront cost: the two prices match." :
+          payback.kind === "noSavings" ? `Setup ${payback.pricier} costs more upfront and has no electricity savings to recover the difference.` :
+          <>Setup {payback.pricier} costs {money.format(payback.premium)} more upfront and saves {amount(payback.savings, money)} per year in electricity. <strong>Simple payback: about {amount(payback.years, energy)} {energy.format(payback.years) === "1" ? "year" : "years"}.</strong></>}</p>
+        <p className="small muted">Divide the extra price by annual electricity savings. This assumes the schedules and rate stay constant. It ignores repairs, financing and resale value. Compare the result with how long you expect to use the PC. <a href="https://www.energy.gov/sites/default/files/2023-03/PH_FR_TSD_2023-03-31.pdf#page=144">DOE simple payback method (PDF)</a>.</p>
+      </details>
       <p className="small muted">Monthly numbers average the yearly estimate. Fixed charges are excluded. The average-watts and meter modes exclude power during hours counted as off. If a full-day meter reading includes standby, enter its duration and use 24 daily hours so standby stays in the estimate.</p>
     </section>
   );
