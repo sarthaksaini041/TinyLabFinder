@@ -97,6 +97,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
   const anyCpu = useRef<HTMLInputElement>(null);
   const resultsSort = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const firstCompared = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const compare = useCompare();
@@ -151,6 +152,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
     });
     return { results: applyFilters(candidates, f, matchingThreads), cpuMatches };
   }, [searchIndex, f, searchText]);
+  const visibleSelection = compare.list.length ? results.find(model => compare.list.includes(model.slug)) : undefined;
   const hasSearch = searchText.trim().length > 0;
   const update = (patch: Partial<Filters>, name: string) => {
     setF((prev) => ({ ...prev, ...patch }));
@@ -304,6 +306,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                     <button
                       type="button"
                       className="btn"
+                      ref={visibleSelection === m ? firstCompared : undefined}
                       aria-pressed={inCompare}
                       disabled={!inCompare && compare.full}
                       onClick={() => {
@@ -325,7 +328,11 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           <div className="compare-tray" role="region" aria-label="Compare selection">
             <span>{compare.list.length} of {compare.max} selected</span>
             <span className="btn-row" style={{ margin: 0 }}>
-              <button type="button" className="btn" onClick={compare.clear}>Clear</button>
+              <button type="button" className="btn" onClick={(event) => {
+                // Clearing removes the tray. Keep keyboard users in the results, even after filtering.
+                if (event.detail === 0) (firstCompared.current ?? searchInput.current)?.focus();
+                compare.clear();
+              }}>Clear</button>
               <Link className="btn btn--primary" href={`/compare?m=${compare.list.join(",")}`}>Compare now</Link>
             </span>
           </div>
