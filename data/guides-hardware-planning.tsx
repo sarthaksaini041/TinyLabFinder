@@ -12,7 +12,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
     slug: "used-mini-pc-for-frigate",
     category: "workloads",
     title: "Choosing a used mini PC for Frigate and Home Assistant",
-    description: "Plan a mini PC for Frigate: estimate storage, full recording days or the average bitrate per camera for a fixed drive budget. Check decoding and detection separately.",
+    description: "Plan a mini PC for Frigate: check storage, cleanup headroom and bitrate per camera against your retention goal. Check decoding and detection separately.",
     published,
     updated: "2026-12-12",
     related: [
@@ -37,7 +37,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
 
         <p>Working backwards from a drive you own? With 604.8 GB reserved for seven days, four cameras have an equal budget of 2,000 kb/s each including recorded audio. You can give one camera more if another uses less. See <a href="https://help.axis.com/en-us/axis-p1375">Axis’s average bitrate guidance</a> for how storage and retention relate to image quality.</p>
         <RecordingStorage />
-        <p>Frigate can delete the oldest recordings early when actual free space falls below roughly one hour at the current recording bitrate. Leave headroom for other files and busier days; this is not a fixed percentage of the drive. See <a href="https://docs.frigate.video/configuration/record/">Frigate’s recording and cleanup rules</a>.</p>
+        <p>Frigate can delete the oldest recordings early when actual free space falls below roughly one hour at the current recording bitrate. At 8 Mb/s, one extra hour adds 3.6 GB to a seven-day plan, bringing it to 608.4 GB before overhead. Actual cleanup depends on the current rate, not a fixed percentage of the drive. See <a href="https://docs.frigate.video/configuration/record/">Frigate’s recording and cleanup rules</a>.</p>
 
         <h2>Run one camera before expanding</h2>
         <ol>
