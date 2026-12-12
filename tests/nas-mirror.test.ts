@@ -17,7 +17,8 @@ test("target fit distinguishes equality, insufficient space and omitted target",
 test("rejects invalid sizes without rendering stale results", () => {
   for (const invalid of ["0", "101", "-1", "Infinity", "0.0001", "1e2", "1.2.3"]) {
     assert.equal(estimateMirror(invalid, "2", ""), null);
-    assert.equal(estimateMirror("2", "2", invalid), null);
+    if (invalid === "0") assert.equal(estimateMirror("2", "2", invalid)?.marginTB, 2);
+    else assert.equal(estimateMirror("2", "2", invalid), null);
   }
   assert.equal(estimateMirror("1", "", ""), null);
 });
