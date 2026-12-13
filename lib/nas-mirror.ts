@@ -30,3 +30,13 @@ export function minimumMirrorGB(data: string, reserve: string, unit: "TB" | "TiB
   const denominator = 1000n * 1000000000n * BigInt(100 - Number(reserve));
   return Number((numerator + denominator - 1n) / denominator);
 }
+
+/** Drive-label ceilings only, not current pool size or a compatibility check. */
+export function mirrorUpgrade(first: string, second: string, replacement: string) {
+  const a = terabytes(first), b = terabytes(second), next = terabytes(replacement);
+  if (a === null || b === null || next === null) return null;
+  const current = Math.min(a, b);
+  if (next <= current) return "no-growth";
+  const afterOne = Math.min(Math.max(a, b), next);
+  return { current, afterOne, afterBoth: next, gainAfterOne: Math.round((afterOne - current) * 1000) / 1000 };
+}

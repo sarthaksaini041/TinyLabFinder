@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { estimateMirror, minimumMirrorGB } from "../lib/nas-mirror";
+import { estimateMirror, minimumMirrorGB, mirrorUpgrade } from "../lib/nas-mirror";
 
 const format = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
 const fields = [["first", "First drive (TB)"], ["second", "Second drive (TB)"], ["target", "Data to store (TB, optional)"]] as const;
 const defaults = { first: "2", second: "2", target: "" };
 
 export function NasMirror() {
+  const [ready, setReady] = useState(false);
+  const [replacement, setReplacement] = useState("");
+  const replacementInput = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState(defaults);
   const [plannedData, setPlannedData] = useState("");
   const [unit, setUnit] = useState<"TB" | "TiB">("TB");
@@ -27,8 +30,11 @@ export function NasMirror() {
     setPlannedData((plannedInput.current?.value ?? ""));
     setUnit(unitInput.current?.value === "TiB" ? "TiB" : "TB");
     setReserve(reserveInput.current?.value ?? "20");
+    setReplacement(replacementInput.current?.value ?? "");
+    setReady(true);
   }, []);
   const minimumGB = minimumMirrorGB(plannedData, reserve, unit);
+  const upgrade = mirrorUpgrade(values.first, values.second, replacement);
   const result = estimateMirror(values.first, values.second, values.target);
   return (
     <section id="nas-mirror" className="panel" aria-labelledby="nas-mirror-title">
@@ -49,7 +55,7 @@ export function NasMirror() {
       </div>
       <p id="nas-mirror-range" className="small muted">Drives: 0.001 to 100 TB, up to three decimal places. Use a point for three decimal places (1.025). Commas work for one or two (1,5). Do not group digits. For data, enter 0 if there is none, or leave blank if unknown.</p>
       <div role="status" className="small">
-        {result ? (
+        {!ready ? <p>Waiting for the calculator. Estimates require JavaScript.</p> : result ? (
           <>
             <p><strong>{format.format(result.tb)} TB ({format.format(result.tib)} TiB)</strong> before filesystem overhead.</p>
             {result.unusedTB > 0 && <p>{format.format(result.unusedTB)} TB on the larger drive cannot be used in this mirror.</p>}
@@ -61,6 +67,27 @@ export function NasMirror() {
         ) : <p>Enter valid sizes for both drives and, optionally, the data you need to store.</p>}
       </div>
       <p className="small muted">A mirror can tolerate one drive failing. It is not a backup. Actual space is lower after formatting, metadata and snapshots.</p>
+      <details id="mirror-upgrade">
+        <summary>Will one larger SSD grow my mirror?</summary>
+        <p className="small">Use your two current drive sizes above. Compare replacing the smaller drive first (either if equal) with buying two drives of the new size. These are capacity ceilings before overhead, not space available today.</p>
+        <div className="field">
+          <label htmlFor="nas-replacement">New SSD size (TB)</label>
+          <input id="nas-replacement" type="text" inputMode="decimal" autoComplete="off" defaultValue="" ref={replacementInput}
+            aria-describedby="nas-mirror-range" onChange={e => setReplacement(e.currentTarget.value)} />
+        </div>
+        <div role="status" aria-label="Drive upgrade estimate" className="small">
+          {!ready ? <p>Waiting for the calculator.</p> : !upgrade ? <p>Enter both current drive sizes and the new SSD size, from 0.001 to 100 TB each.</p>
+            : upgrade === "no-growth" ? <p>No capacity gain. Enter a size larger than the smaller current drive to model an upgrade.</p> : <>
+              <p>Now: {format.format(upgrade.current)} TB. <strong>After one replacement: {format.format(upgrade.afterOne)} TB.</strong> {upgrade.gainAfterOne === 0
+                ? "No gain yet. The other drive still sets the limit."
+                : "Potential gain: " + format.format(upgrade.gainAfterOne) + " TB."}</p>
+              <p>{upgrade.afterBoth > upgrade.afterOne
+                ? <strong>After both replacements: {format.format(upgrade.afterBoth)} TB.</strong>
+                : "The remaining drive is already large enough. A second SSD of this size adds no capacity."}</p>
+            </>}
+        </div>
+        <p className="small muted">For example, two 2 TB drives still mirror only 2 TB after one 4 TB replacement. With <a href="https://openzfs.github.io/openzfs-docs/Basic%20Concepts/Pool%20Structure/Changing%20Pool%20Layout.html">OpenZFS</a>, both members must expose the extra space, and pool expansion may not be automatic. Check actual device and partition sizes and verify a separate backup. Replace one at a time and wait for each rebuild (resilver) to finish and the mirror to be healthy before proceeding.</p>
+      </details>
       <details>
         <summary>How large should each drive be?</summary>
         <p className="small">Work backwards from the data you plan to store. The reserve is the share of the mirror you want to leave unused, not a percentage added to your data.</p>
