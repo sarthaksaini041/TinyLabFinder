@@ -35,3 +35,11 @@ test("supports older smartctl header and checks 128 bits without Number rounding
   assert.equal(result.values.errors, max);
   error(read("Media and Data Integrity Errors: " + String(1n << 128n)));
 });
+
+test("a separated conflicting reading must not leave the first block looking clean", () => {
+  const clean = ["Critical Warning: 0x00", "Percentage Used: 4%", "Available Spare: 100%", "Available Spare Threshold: 10%", "Media and Data Integrity Errors: 0"];
+  error(read(...clean, "", "Media and Data Integrity Errors: 42"));
+  error(read(...clean, "=== other section ===", "Critical Warning: 0x01"));
+  error(read("Critical Warning: 0", "", "Available Spare: 1%"));
+  assert.deepEqual(read(...clean, "", "Error Information (NVMe Log 0x01)", "No Errors Logged"), read(...clean));
+});

@@ -23,6 +23,7 @@ export function NvmeHealthCheck() {
     if (Object.values(restored).some(Boolean)) setInput(restored);
   }, []);
   const [importMessage, setImportMessage] = useState("");
+  const [importFailed, setImportFailed] = useState(false);
   const logInput = useRef<HTMLTextAreaElement>(null);
   const result = assessHealth(input);
   const importReadings = () => {
@@ -31,6 +32,7 @@ export function NvmeHealthCheck() {
     const text = box.value;
     box.value = "";
     const parsed = parseSmartctlText(text);
+    setImportFailed("error" in parsed);
     if ("error" in parsed) {
       setImportMessage(parsed.error + " Current readings were not changed.");
       return;
@@ -54,6 +56,7 @@ export function NvmeHealthCheck() {
           onInput={event => {
             if (event.currentTarget.value.length > SMARTCTL_MAX_CHARS) {
               event.currentTarget.value = "";
+              setImportFailed(true);
               setImportMessage("That text was too long. Paste only the SMART/Health section (up to 32,768 characters).");
             }
           }} />
@@ -66,6 +69,8 @@ export function NvmeHealthCheck() {
             <label htmlFor={`nvme-health-${key}`}>{label}</label><br />
             <input id={`nvme-health-${key}`} type="text" style={{ boxSizing: "border-box", width: "100%", maxWidth: "16rem" }} autoComplete="off" inputMode={key === "warning" ? "text" : "numeric"} aria-invalid={result.invalid.includes(key)}
               aria-describedby={`nvme-hint-${key}`} value={input[key]} onChange={e => {
+                setImportFailed(false);
+                setImportMessage("");
                 setInput({ ...input, [key]: boundNvmeInput(e.target.value, max) });
               }} />
             <p className="small muted" id={`nvme-hint-${key}`}>{hint}</p>
@@ -73,6 +78,7 @@ export function NvmeHealthCheck() {
         ))}
       </div>
       <div role="status" className="small">
+        {importFailed ? <p><strong>Import failed. No result for this log.</strong> The fields still show the previous entries. Paste one complete health block or clear the fields and enter the readings manually.</p> : <>
         {result.urgent.length > 0 ? <p><strong>Stop before relying on this drive.</strong></p> :
           result.review.length > 0 ? <p><strong>Review before keeping the drive.</strong></p> :
           result.clear ? <p><strong>No flags in these five values.</strong> This is not a health guarantee.</p> :
@@ -80,9 +86,11 @@ export function NvmeHealthCheck() {
         {[...result.urgent, ...result.review].length > 0 && <ul>{[...result.urgent, ...result.review].map(message => <li key={message}>{message}</li>)}</ul>}
         {result.invalid.length > 0 && <p>Correct: {fields.filter(f => result.invalid.includes(f.key)).map(f => f.label).join(", ")}.</p>}
         {result.missing.length > 0 && <p>Missing: {fields.filter(f => result.missing.includes(f.key)).map(f => f.label).join(", ")}.</p>}
+        </>}
       </div>
       <p className="small muted">Compare with a second reading and check for read failures or resets while the return window is open. This is for NVMe SMART, not SATA SMART. Keep a backup regardless of the result.</p>
       <button className="btn" type="button" onClick={() => {
+        setImportFailed(false);
         setInput(EMPTY_HEALTH);
         setImportMessage("");
         if (logInput.current) logInput.current.value = "";
