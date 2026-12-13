@@ -325,8 +325,8 @@ export const NEW_GUIDES: Guide[] = [
     slug: "mini-pc-for-nas",
     category: "workloads",
     title: "Used mini PC for NAS: Drive limits and mirror calculator",
-    description: "Plan a two-drive NAS mirror and backup window. Check whether restoring a full dataset and verifying it would fit your downtime target.",
-    updated: "2026-12-12",
+    description: "Plan a two-drive NAS mirror. Calculate how many GB fit in a backup window at your measured speed, then check restore time against your downtime target.",
+    updated: "2026-12-13",
     models: (m) => m.totalDrives >= 2,
     related: [
       { href: "/best/mini-pcs-with-two-nvme-slots", label: "Mini PCs with two NVMe slots" },
@@ -341,7 +341,7 @@ export const NEW_GUIDES: Guide[] = [
         <NasMirror />
         <BackupWindow />
         <h3>Which backup speed should I enter?</h3>
-        <p>Use a comparable completed job. Divide the changed source data in decimal MB by the seconds from job start to finish. For example, 90 GB in 30 minutes is 90,000 ÷ 1,800 = <strong>50 MB/s</strong>, even if the transfer stage alone ran at 100 MB/s. Use the same source-data basis for both planner inputs, not the smaller number of bytes sent after compression.</p>
+        <p>Use a comparable completed job. Divide the changed source data in decimal MB by the seconds from job start to finish. For example, 90 GB in 30 minutes is 90,000 ÷ 1,800 = <strong>50 MB/s</strong>, even if the transfer stage alone ran at 100 MB/s. At that whole-job rate, a 30-minute job window allows 90 GB. Don’t subtract setup time again. If you use the transfer-only rate instead, enter only the minutes available for copying. Use the same source-data basis for both planner inputs, not the smaller number of bytes sent after compression.</p>
         <p>Check how your software defines its numbers: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/realtime_statistics_web.html">Veeam’s backup job statistics</a> use transfer time for processing rate but report whole-job duration separately.</p>
         <p>Storing camera footage on the mirror? <Link href="/guides/used-mini-pc-for-frigate#recording-storage">Estimate continuous recording space from your cameras’ bitrates</Link> before choosing your drives.</p>
         <p>

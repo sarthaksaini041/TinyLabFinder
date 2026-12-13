@@ -47,3 +47,28 @@ test("recovery drill distinguishes a measured zero overhead from missing or inva
   assert.deepEqual(recoveryDrill("0.001", "100000", "1.1", "10080").invalid, [false, false, true, false]);
   assert.equal(recoveryDrill("0.001", "100000", "0", "10080").restoreSeconds, 1);
 });
+
+import { backupCapacityMB } from "../lib/backup-window";
+
+test("reverse backup window floors to whole decimal MB without assuming a speed or time", () => {
+  assert.equal(backupCapacityMB("30","50"), 90000);
+  assert.equal(backupCapacityMB("1","1.999"), 119);
+  assert.equal(backupWindow("0.119","1","1.999")?.fits,true);
+  assert.equal(backupWindow("0.120","1","1.999")?.fits,false);
+  assert.equal(backupCapacityMB("1","0.001"), 0);
+  assert.equal(backupCapacityMB("10080","100000"), 60480000000);
+  for(const v of ["", "0", "1,000", "-1", "1e3"]) {
+    assert.equal(backupCapacityMB(v,"50"), null);
+    assert.equal(backupCapacityMB("30",v), null);
+  }
+});
+
+test("backup and restore accept leading decimals and reject grouping", () => {
+  assert.deepEqual(backupInputErrors(".001","1",",5"),[false,false,false]);
+  assert.equal(backupWindow(".5","1","8,5")?.fits,true);
+  assert.equal(recoveryDrill(",5",".5","0","17").restoreSeconds,1000);
+  for(const v of ["1,000","1,234.5","1,2,3",".","0.0001","1 000"]) {
+    assert.deepEqual(backupInputErrors(v,"1",v),[true,false,true]);
+    assert.deepEqual(recoveryDrill(v,v,"0","1").invalid,[true,true,false,false]);
+  }
+});
