@@ -210,7 +210,7 @@ export const NEW_GUIDES: Guide[] = [
     category: "upgrades",
     title: "Mini PC NVMe SSD upgrade guide: slots, sizes and the 2.5\" bay",
     description: "How many NVMe SSDs each used Lenovo Tiny, OptiPlex Micro and EliteDesk Mini holds, which M.2 slots are for storage versus Wi-Fi, and what you need for the 2.5\" bay.",
-    updated: "2026-12-12",
+    updated: "2026-12-13",
     models: () => true,
     related: [
       { href: "/guides/check-used-nvme-ssd-health", label: "Check the health of a used NVMe SSD" },
@@ -236,6 +236,8 @@ export const NEW_GUIDES: Guide[] = [
           <li><strong>The separate WLAN slot</strong> is for Wi-Fi, not an SSD. A connector or drive length marked 2230 doesn&apos;t tell you what the slot supports; check its purpose in the service manual.</li>
           <li><strong>2.5&quot; SATA:</strong> make sure the model&apos;s drive caddy and any required cable or adapter are included. Some units connect the drive to the board directly; see the <Link href="/guides/check-a-used-mini-pc-listing">used mini PC buying checklist</Link> for examples.</li>
         </ul>
+        <h2 id="m75q-gen-2-ssd">ThinkCentre M75q Gen 2: should I buy a 2242 or 2280 SSD?</h2>
+        <p>The <Link href="/models/lenovo-thinkcentre-m75q-gen-2">M75q Gen 2 Tiny</Link> takes one NVMe SSD, not one of each size. <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Gen_2/ThinkCentre_M75q_Gen_2_Spec.html">Lenovo’s platform storage table</a> lists a 2242 PCIe 3.0 x2 option and a 2280 PCIe 3.0 x4 option. Those are example configurations, not speed guarantees. If a listing says only “512 GB NVMe,” ask for the SSD part number and a photo of the mounting point before ordering a replacement. To keep the existing SSD and add storage, check for the separate 2.5-inch SATA bay and its mounting hardware.</p>
         <h2 id="reuse-an-m2-ssd">Can I reuse the old M.2 SSD in a USB enclosure?</h2>
         <p>Look up the part number on the removed drive to check whether it uses SATA or PCIe NVMe. Then match both that interface and the drive length to the enclosure’s specifications. A 2280 SATA drive and a 2280 NVMe drive are the same size, but an NVMe-only enclosure cannot read the SATA drive. For example, <a href="https://plugable.com/products/usbc-nvme">Plugable’s enclosure compatibility table</a> lists four lengths but supports NVMe drives only.</p>
         <h2>Common mix-ups</h2>

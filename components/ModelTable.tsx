@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { genRange, networkingLabel, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "../lib/catalog";
+import { driveCount, genRange, networkingLabel, onlyGraphicsExpansionDocumented, pcieLabel, type ModelView } from "../lib/catalog";
 
 export type Col = "gen" | "ram" | "ramType" | "nvme" | "drives" | "pcie" | "network" | "vpro" | "released" | "why";
 
 const HEAD: Record<Col, string> = {
-  gen: "CPU generations", ram: "Max RAM (official)", ramType: "Memory", nvme: "M.2 NVMe", drives: "Drives (NVMe + 2.5\")",
+  gen: "CPU generations", ram: "Max RAM (official)", ramType: "Memory", nvme: "M.2 NVMe", drives: "Drive positions (NVMe + 2.5\")",
   pcie: "PCIe", network: "Faster networking", vpro: "vPro", released: "Year", why: "Why it matches",
 };
 
@@ -15,7 +15,11 @@ function cell(m: ModelView, c: Col, why?: (m: ModelView) => ReactNode): ReactNod
     case "ram": return m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB`;
     case "ramType": return `${m.ram.slots}× ${m.ram.type}${m.ram.speedByCpu ? " (speed varies by CPU)" : `-${m.ram.speedMTs}`}`;
     case "nvme": return String(m.storage.m2Nvme);
-    case "drives": return `${m.storage.m2Nvme} + ${m.storage.sata25}`;
+    case "drives": {
+      const positions = `${m.storage.m2Nvme} + ${m.storage.sata25}`;
+      const together = driveCount(m, false);
+      return together < m.totalDrives ? `${positions} (documented: up to ${together} together)` : positions;
+    }
     case "pcie": return pcieLabel(m.pcieSlot);
     case "network": return (m.lanUpgrades ?? []).length || onlyGraphicsExpansionDocumented(m) ? networkingLabel(m) : "1 GbE (USB for more)";
     case "vpro": return m.vpro === "some-skus" ? "Some CPUs" : "No";
