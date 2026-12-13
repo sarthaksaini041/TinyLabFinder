@@ -47,13 +47,17 @@ export function recoveryDrill(size: string, measuredRate: string, overhead: stri
   const target = windowMinutes(objective);
   const invalid = [!!size.trim() && mb === null, !!measuredRate.trim() && rate === null,
     !!overhead.trim() && (extra < 0 || extra > 10080), !!objective.trim() && target === null];
-  if (mb === null || rate === null || extra < 0 || extra > 10080 || target === null)
+  if (mb === null || invalid.some(Boolean) || extra < 0 || target === null)
     return { kind: "incomplete", invalid } as const;
-  const restoreSeconds = Math.ceil(mb * 1000 / rate);
-  const totalSeconds = restoreSeconds + extra * 60;
-  const spareSeconds = target * 60 - totalSeconds;
   // Round required throughput up; there is no possible positive transfer
   // when non-copy steps consume the entire downtime objective.
   const required = target > extra ? Math.ceil(mb * 1000 / ((target - extra) * 60)) / 1000 : null;
-  return { kind: "ready", invalid, restoreSeconds, totalSeconds, spareSeconds, required } as const;
+  if (rate === null) return { kind: "size", invalid, required, transferMinutes: Math.max(0, target - extra) } as const;
+  const restoreSeconds = Math.ceil(mb * 1000 / rate);
+  const totalSeconds = restoreSeconds + extra * 60;
+  const spareSeconds = target * 60 - totalSeconds;
+  // spareSeconds floors the true margin. When there's a remainder, the
+  // actual margin is strictly between spareSeconds and spareSeconds + 1.
+  const fractional = (mb * 1000) % rate !== 0;
+  return { kind: "ready", invalid, restoreSeconds, totalSeconds, spareSeconds, fractional, required } as const;
 }
