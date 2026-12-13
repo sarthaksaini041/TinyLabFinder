@@ -50,3 +50,28 @@ test("mirror planning accepts a leading decimal point without weakening bounds",
     assert.equal(minimumMirrorGB(invalid, "20"), null);
   }
 });
+
+test("ambiguous grouped sizes do not become much smaller datasets or drives", () => {
+  for (const bad of ["1,000", " 1,024 ", "10,250", "2,3,4"]) {
+    assert.equal(estimateMirror(bad, "2", ""), null);
+    assert.equal(estimateMirror("2", bad, ""), null);
+    assert.equal(estimateMirror("2", "2", bad), null);
+    assert.equal(minimumMirrorGB(bad, "20"), null);
+    assert.equal(minimumMirrorGB(bad, "20", "TiB"), null);
+  }
+  assert.equal(estimateMirror("1,5", "2,25", ",5")?.marginTB, 1);
+  assert.equal(minimumMirrorGB("1.024", "20"), 1280);
+  assert.equal(minimumMirrorGB(",001", "0"), 1);
+});
+
+test("TiB input preserves binary size through the reserve before decimal GB ceiling", () => {
+  assert.equal(minimumMirrorGB("1", "20", "TB"), 1250);
+  assert.equal(minimumMirrorGB(".999", "20", "TiB"), 1374);
+  assert.equal(minimumMirrorGB("1", "20", "TiB"), 1375);
+  assert.equal(minimumMirrorGB("1.001", "20", "TiB"), 1376);
+  assert.equal(minimumMirrorGB("0.001", "20", "TiB"), 2);
+  assert.equal(minimumMirrorGB("100", "99", "TiB"), 10995117);
+  assert.equal(minimumMirrorGB("100.001", "0", "TiB"), null);
+  assert.equal(minimumMirrorGB("0", "0", "TiB"), null);
+  assert.equal(minimumMirrorGB("1", "100", "TiB"), null);
+});

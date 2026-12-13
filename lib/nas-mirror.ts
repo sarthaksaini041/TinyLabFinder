@@ -2,8 +2,12 @@ const TIB = 2 ** 40;
 const TB = 10 ** 12;
 
 function terabytes(value: string, allowZero = false): number | null {
-  if (!/^(?:\d{1,3}(?:\.\d{1,3})?|\.\d{1,3})$/.test(value.trim())) return null;
-  const n = Number(value);
+  // A comma followed by three digits after an integer could be grouping.
+  const raw = value.trim();
+  if (/^\d+,\d{3}$/.test(raw)) return null;
+  const decimal = raw.replace(",", ".");
+  if (!/^(?:\d{1,3}(?:\.\d{1,3})?|\.\d{1,3})$/.test(decimal)) return null;
+  const n = Number(decimal);
   return (n > 0 || (allowZero && n === 0)) && n <= 100 ? n : null;
 }
 
@@ -18,9 +22,11 @@ export function estimateMirror(first: string, second: string, target: string) {
   return { tb, tib: tb * TB / TIB, unusedTB: Math.round(Math.abs(a - b) * 1000) / 1000, marginTB };
 }
 
-/** Integer decimal GB avoids floating-point rounding at exact boundaries. */
-export function minimumMirrorGB(data: string, reserve: string): number | null {
-  const tb = terabytes(data);
-  if (tb === null || !/^(?:0|[1-9]\d?)$/.test(reserve)) return null;
-  return Math.ceil(Math.round(tb * 1000) * 100 / (100 - Number(reserve)));
+/** Exact thousandths of TB or TiB. Round only the final per-drive GB up. */
+export function minimumMirrorGB(data: string, reserve: string, unit: "TB" | "TiB" = "TB"): number | null {
+  const size = terabytes(data);
+  if (size === null || !/^(?:0|[1-9]\d?)$/.test(reserve)) return null;
+  const numerator = BigInt(Math.round(size * 1000)) * BigInt(unit === "TiB" ? TIB : TB) * 100n;
+  const denominator = 1000n * 1000000000n * BigInt(100 - Number(reserve));
+  return Number((numerator + denominator - 1n) / denominator);
 }
