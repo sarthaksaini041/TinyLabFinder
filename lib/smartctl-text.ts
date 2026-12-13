@@ -32,14 +32,16 @@ export function parseSmartctlText(text: string): { values: HealthInputs; count: 
   const seen = new Set<keyof HealthInputs>();
   const invalid = "A reading is not a supported NVMe value. Check it or enter the fields manually.";
   let count = 0;
+  let ended = false;
   for (const line of lines.slice(headers[0] + 1)) {
-    if (!line.trim() || /^\s*===/.test(line)) break;
+    if (!line.trim() || /^\s*===/.test(line)) { ended = true; continue; }
     const colon = line.indexOf(":");
     if (colon < 0) continue;
     const name = line.slice(0, colon).trim();
     if (!Object.hasOwn(NAMES, name)) continue;
     const key = NAMES[name as keyof typeof NAMES];
     if (seen.has(key)) return { error: "A reading appears twice. Paste one drive’s health block." };
+    if (ended) return { error: "A reading is outside the health block. Paste one continuous section." };
     seen.add(key);
     let token = line.slice(colon + 1).trim();
     if (/^(?:n\/a|not reported|unknown|-)?$/i.test(token)) continue;

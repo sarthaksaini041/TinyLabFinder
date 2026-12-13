@@ -1,5 +1,6 @@
 import { RecordingStorage } from "../components/RecordingStorage";
 import { NicUpgradePlanner } from "../components/NicUpgradePlanner";
+import { NvmeWritten } from "../components/NvmeWritten";
 import { NvmeHealthCheck } from "../components/NvmeHealthCheck";
 import { NvmeMediaErrorsCompare } from "../components/NvmeMediaErrorsCompare";
 import Link from "next/link";
@@ -57,7 +58,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
     title: "How to check a used NVMe SSD before trusting it",
     description: "Read NVMe SMART health with smartctl. Understand percentage used, media errors, spare capacity and what to record during the return window.",
     published,
-    updated: "2026-12-10",
+    updated: "2026-12-13",
     related: [
       { href: "/guides/check-a-used-mini-pc-listing", label: "Check the rest of a used mini PC listing" },
       { href: "/guides/mini-pc-nvme-ssd-upgrade", label: "Check NVMe sizes and slots by model" },
@@ -80,6 +81,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
         <h2>How much has the SSD actually written?</h2>
         <p>Find <strong>Data Units Written</strong> in the NVMe log. The raw count measures host writes, not writes inside the flash chips. The controller counts in groups of 1,000 × 512-byte units and rounds up. For example, 1,000,000 counts means approximately 512 GB written (decimal), not 512 GB of space currently occupied. If the tool already displays GB or TB beside the count, read that figure directly.</p>
         <p>A raw zero means this counter is not reported; it does not prove the SSD is unused. Compare a nonzero reading with the endurance rating for the exact model and capacity, alongside the other health fields. It cannot tell you how long the drive will last. See the <a href="https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf#page=239">NVMe specification’s Data Units Written definition</a>.</p>
+        <NvmeWritten />
         <NvmeMediaErrorsCompare />
         <h2>Put the counters in context</h2>
         <p>The NVMe controller’s power-on hours can exclude time in low-power states. A low reading does not prove the drive is young or the PC was lightly used. Data Units Written measures host writes, not calendar age. The general error log entry count is a different field from media and data integrity errors. Read the entries before drawing conclusions from the count alone.</p>
