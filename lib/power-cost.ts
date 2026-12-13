@@ -101,3 +101,20 @@ export function ownershipEstimate(period: string, priceA: string, priceB: string
   const totalB = b.units + cents(annualB);
   return { kind: "ready", totalA, totalB, years } as const;
 }
+
+/** Invert the 365-day estimate for a constant load. Divide exact decimal
+ * amounts as integers so rounding never adds a watt above the budget. */
+export function alwaysOnBudget(monthly: string, rate: string) {
+  const budget = readCost(monthly);
+  if (budget.status === "blank") return { kind: "blank" } as const;
+  if (budget.status === "invalid") return { kind: "invalid" } as const;
+  const tariff = readPowerInput(rate, POWER_INPUT_LIMITS.tariff);
+  if (tariff === null) return { kind: "rate" } as const;
+  if (tariff === 0) return { kind: "free" } as const;
+  const [whole, fraction = ""] = rate.trim().replace(",", ".").split(".");
+  // Hundredths of currency × 12 months × 1000 W/kW ÷ 100.
+  const watts = BigInt(budget.units) * 120n * 10n ** BigInt(fraction.length)
+    / (BigInt(whole + fraction) * 8760n);
+  if (watts > BigInt(POWER_INPUT_LIMITS.watts)) return { kind: "above" } as const;
+  return { kind: "ready", watts: Number(watts) } as const;
+}
