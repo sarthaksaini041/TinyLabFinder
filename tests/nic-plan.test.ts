@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { diagnoseNic, duration, planNic } from "../lib/nic-plan";
+import { copyDeadline, diagnoseNic, duration, planNic } from "../lib/nic-plan";
 test("unchanged peer, higher path and equal/unequal disk ceilings", () => {
   assert.deepEqual(planNic("100", 1, 2.5, 1, ""), { oldRate:125,newRate:125,oldSeconds:800,newSeconds:800,storageKnown:false });
   assert.equal(planNic("100",1,2.5,10,"")?.newSeconds,320);
@@ -46,4 +46,25 @@ test("diagnosis keeps all ties and selects the smallest sufficient listed port",
   assert.equal(diagnoseNic(1, 10, "125.001")?.minimumPort, 2.5);
   assert.equal(diagnoseNic(10, 10, "125")?.minimumPort, 1);
   assert.equal(diagnoseNic(1, 10, "1,000"), null);
+});
+
+test("deadline checks both external limits before recommending a port", () => {
+  assert.deepEqual(copyDeadline("100", "10", 1, "100"), {
+    required: 166.667, port: 2.5, limits: ["switch or peer", "slower drive"], unknown: false, tight: false,
+  });
+  assert.deepEqual(copyDeadline("100","10",2.5,"100")?.limits, ["slower drive"]);
+  assert.equal(copyDeadline("100", "10", 2.5, "")?.unknown, true);
+  assert.equal(copyDeadline("100000", "1", 10, "100000")?.port, null);
+  assert.equal(copyDeadline("100000","99999",10,"100000")?.port, 1);
+});
+test("deadline thresholds use exact amounts without rounding in a faster or slower port", () => {
+  assert.equal(copyDeadline("75","10",2.5,"200")?.tight, true);
+  assert.equal(copyDeadline("75","10",2.5,"200")?.port, 1);
+  assert.equal(copyDeadline("75.001","10",2.5,"200")?.port, 2.5);
+  assert.equal(copyDeadline("75.001","10",2.5,"200")?.required, 125.002);
+  assert.deepEqual(copyDeadline("75","10",2.5,"124.999")?.limits, ["slower drive"]);
+  assert.equal(copyDeadline("7.5","10",0.1,"12.5")?.port, 0.1);
+  for (const v of ["", "0", "1.5", "1,000", "-1", "100000"]) assert.equal(copyDeadline("100",v,1,""), null);
+  assert.equal(copyDeadline("1,000","1",1,""), null);
+  assert.equal(copyDeadline("100","1",1,"1,000"), null);
 });

@@ -39,3 +39,25 @@ export function diagnoseNic(port: number, path: number, disk: string) {
   const ceiling = Math.min(path * 125, storage);
   return { links, ceiling, minimumPort: speeds.find(speed => speed * 125 >= ceiling)! };
 }
+
+// Compare integer kB against the transfer window, not rounded display rates.
+// Input caps keep the largest product below Number.MAX_SAFE_INTEGER.
+export function copyDeadline(gb: string, minutes: string, path: number, disk: string) {
+  const size = positive(gb, 100000), storage = positive(disk, 100000);
+  if (!size || !speeds.includes(path) || (disk.trim() && !storage) ||
+      !/^[0-9]{1,5}$/.test(minutes.trim()) || !Number(minutes)) return null;
+  const seconds = Number(minutes) * 60;
+  const dataKB = Math.round(size * 1000) * 1000;
+  const atLink = (speed: number) => speed * 125000 * seconds;
+  const driveKB = storage === null ? null : Math.round(storage * 1000) * seconds;
+  const port = speeds.find(speed => atLink(speed) >= dataKB) ?? null;
+  const limits = [
+    ...(atLink(path) < dataKB ? ["switch or peer"] : []),
+    ...(driveKB !== null && driveKB < dataKB ? ["slower drive"] : []),
+  ];
+  return {
+    required: Math.ceil(dataKB / seconds) / 1000,
+    port, limits, unknown: driveKB === null,
+    tight: (port !== null && atLink(port) === dataKB) || atLink(path) === dataKB || driveKB === dataKB,
+  };
+}

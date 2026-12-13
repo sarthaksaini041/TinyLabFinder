@@ -342,6 +342,7 @@ export const NEW_GUIDES: Guide[] = [
         <BackupWindow />
         <h3>Which backup speed should I enter?</h3>
         <p>Use a comparable completed job. Divide the changed source data in decimal MB by the seconds from job start to finish. For example, 90 GB in 30 minutes is 90,000 ÷ 1,800 = <strong>50 MB/s</strong>, even if the transfer stage alone ran at 100 MB/s. At that whole-job rate, a 30-minute job window allows 90 GB. Don’t subtract setup time again. If you use the transfer-only rate instead, enter only the minutes available for copying. Use the same source-data basis for both planner inputs, not the smaller number of bytes sent after compression.</p>
+        <p>Considering a faster network card? <Link href="/guides/1gbe-vs-2-5gbe-vs-10gbe-home-server#nic-upgrade">Check the Ethernet speed needed for your copy deadline</Link>. Use the data that actually crosses the network and the time left for copying, not the whole backup job.</p>
         <p>Check how your software defines its numbers: <a href="https://helpcenter.veeam.com/docs/vbr/userguide/realtime_statistics_web.html">Veeam’s backup job statistics</a> use transfer time for processing rate but report whole-job duration separately.</p>
         <p>Storing camera footage on the mirror? <Link href="/guides/used-mini-pc-for-frigate#recording-storage">Estimate continuous recording space from your cameras’ bitrates</Link> before choosing your drives.</p>
         <p>
