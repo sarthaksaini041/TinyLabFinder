@@ -1,4 +1,4 @@
-import { assessHealth, EMPTY_HEALTH, type HealthInputs } from "./nvme-health";
+import { assessHealth, EMPTY_HEALTH, parseMediaErrorCount, type HealthInputs } from "./nvme-health";
 
 export const SMARTCTL_MAX_CHARS = 32768;
 const MAX_LINES = 400;
@@ -45,7 +45,11 @@ export function parseSmartctlText(text: string): { values: HealthInputs; count: 
     seen.add(key);
     let token = line.slice(colon + 1).trim();
     if (/^(?:n\/a|not reported|unknown|-)?$/i.test(token)) continue;
-    if (key === "errors" && /^[0-9]{1,3}(?:,[0-9]{3})+$/.test(token)) token = token.replaceAll(",", "");
+    if (key === "errors" && token.includes(",")) {
+      const count = parseMediaErrorCount(token);
+      if (count === null) return { error: invalid };
+      token = String(count);
+    }
     if (token.length > 39) return { error: invalid };
     values[key] = token;
     count++;

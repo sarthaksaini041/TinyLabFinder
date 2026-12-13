@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COST_FIELDS, EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, partsBreakEven, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
+import { COST_FIELDS, EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, partsBudget, partsBreakEven, readCost, summarizeListing, type ListingCosts } from "../lib/listing-cost";
 
 const label = {
   price: "Listing price",
@@ -15,6 +15,12 @@ const amount = (hundredths: number) => format.format(hundredths / 100);
 function BudgetResult({ budget, listing }: { budget: string; listing: ListingCosts }) {
   const cap = listingPriceCap(budget, listing);
   if (cap.kind === "blank" || cap.kind === "invalid") return null;
+  const allowance = partsBudget(budget, listing);
+  if (allowance !== null) return <div className="small" role="status">
+    <p><strong>Maximum for all missing parts: {amount(allowance)}.</strong>{" "}
+      {allowance === 0 ? "Any extra cost puts this PC over budget." :
+        "Include delivery and any extra taxes on the parts. Spending exactly this amount uses the full budget."}</p>
+  </div>;
   const delta = budgetDelta(budget, listing);
   const verdict = delta === null ? null :
     delta.incomplete ? `Known costs are already at least ${amount(-delta.remaining)} over budget.` :
@@ -60,7 +66,7 @@ export function ListingCostCalculator() {
           <input id="listing-budget" type="text" inputMode="decimal" autoComplete="off" value={budget} ref={input => { inputs.current.budget = input; }}
             aria-invalid={budgetInvalid} aria-describedby={budgetInvalid ? "listing-budget-help listing-budget-error" : "listing-budget-help"}
             onChange={(e) => setBudget(boundedCostInput(e.currentTarget.value))} />
-          <p className="small muted" id="listing-budget-help">Find the maximum item price left after shipping, parts and fees. You can leave the item price blank. If taxes or fees change with the price, update them before buying.</p>
+          <p className="small muted" id="listing-budget-help">For one listing, enter shipping and fees, then leave either the item price or the parts cost blank to find its limit. If fees change, update them before buying.</p>
           {budgetInvalid && <p className="field-error" id="listing-budget-error">Enter a nonnegative amount with up to 7 whole digits and 2 decimal places.</p>}
         </div>
       </details>

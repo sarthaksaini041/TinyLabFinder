@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assessHealth, boundNvmeInput, compareMediaErrors, describeCriticalWarning, EMPTY_HEALTH } from "../lib/nvme-health";
+import { assessHealth, boundNvmeInput, compareMediaErrors, describeCriticalWarning, EMPTY_HEALTH, MEDIA_COUNT_LENGTH } from "../lib/nvme-health";
 const noFlags = { warning: "0x00", used: "8%", spare: "100%", threshold: "10", errors: "0" };
 test("only complete valid NVMe readings can yield no flags", () => {
   assert.equal(assessHealth(noFlags).clear, true);
@@ -78,4 +78,25 @@ test("NVMe spare byte and numeric readings report one issue, preserving other fl
     assert.match(result.urgent[0], /Available Spare is below/);
     if (warning === "257") assert(result.invalid.includes("warning"));
   }
+});
+
+test("manual NVMe media error readings accept whole grouped counts without losing precision", () => {
+  assert.equal(assessHealth({ ...noFlags, errors: "1,000" }).review.length, 1);
+  assert.deepEqual(compareMediaErrors("1,000", "1002", true), { kind: "increase", count: "2" });
+  assert.deepEqual(compareMediaErrors("9,007,199,254,740,992", "9,007,199,254,740,993", true), { kind: "increase", count: "1" });
+  const max = (1n << 128n) - 1n;
+  assert.deepEqual(compareMediaErrors((max - 1n).toLocaleString("en-US"), max.toLocaleString("en-US"), true), { kind: "increase", count: "1" });
+  for (const v of ["1,00", "1,000.0", "0,015", "00,000", "1,000,00", "~1,000", "1 000", (max + 1n).toLocaleString("en-US")]) {
+    assert.deepEqual(compareMediaErrors("0", v, true), { kind: "invalid" });
+    assert.deepEqual(assessHealth({ ...noFlags, errors: v }).invalid, ["errors"]);
+  }
+});
+
+test("a maximum-length grouped media count followed by junk cannot become a valid prefix", () => {
+  const max = ((1n << 128n) - 1n).toLocaleString("en-US");
+  assert.equal(max.length, MEDIA_COUNT_LENGTH);
+  const clipped = boundNvmeInput(max + "x", MEDIA_COUNT_LENGTH);
+  assert.ok(clipped.endsWith("…"));
+  assert.deepEqual(compareMediaErrors("0", clipped, true), { kind: "invalid" });
+  assert.equal(boundNvmeInput(" " + max + " ", MEDIA_COUNT_LENGTH), max);
 });

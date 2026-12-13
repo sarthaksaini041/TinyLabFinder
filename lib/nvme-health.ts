@@ -24,11 +24,14 @@ export function describeCriticalWarning(warning: number): string[] {
   return flags;
 }
 
+// Up to 39 digits plus 12 grouping commas in an English smartctl count.
+export const MEDIA_COUNT_LENGTH = 51;
+
 // NVMe MediaErrors is a 16-byte unsigned counter.
 export function parseMediaErrorCount(text: string): bigint | null {
   const value = text.trim();
-  if (!/^\d{1,39}$/.test(value)) return null;
-  const count = BigInt(value);
+  if (!/^(?:\d{1,39}|[1-9]\d{0,2}(?:,\d{3}){1,12})$/.test(value)) return null;
+  const count = BigInt(value.replaceAll(",", ""));
   return count < (1n << 128n) ? count : null;
 }
 
