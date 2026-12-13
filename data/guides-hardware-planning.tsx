@@ -95,9 +95,9 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
     slug: "1gbe-vs-2-5gbe-vs-10gbe-home-server",
     category: "upgrades",
     title: "1 GbE vs 2.5 GbE vs 10 GbE for a mini PC home server",
-    description: "Compare Ethernet transfer times, find the bottleneck between your mini PC and NAS, and decide whether a faster port is worth buying.",
+    description: "Compare Ethernet transfer times, find the bottleneck between your mini PC and NAS, and check the minimum port speed for a copy deadline.",
     published,
-    updated: "2026-12-12",
+    updated: "2026-12-13",
     related: [
       { href: "/guides/mini-pc-10gbe-network-card", label: "Find used mini PCs that can take a 10GbE network card" },
       { href: "/best/mini-pcs-with-faster-than-gigabit-networking", label: "Browse models with a 2.5GbE or faster upgrade path" },
