@@ -1,6 +1,9 @@
 // A thousandth of decimal GB is one MB. Compare integer kB before formatting.
 function milli(value: string, max: number) {
-  const match = /^(\d{1,7})(?:\.(\d{1,3}))?$/.exec(value.trim());
+  const raw = value.trim();
+  if (/^\d+,\d{3}$/.test(raw)) return null; // could be a grouped integer
+  const decimal = raw.replace(",", ".").replace(/^\./, "0.");
+  const match = /^(\d{1,7})(?:\.(\d{1,3}))?$/.exec(decimal);
   if (!match) return null;
   const n = Number(match[1]) * 1000 + Number((match[2] ?? "").padEnd(3, "0"));
   return n <= max * 1000 && n > 0 ? n : null;
@@ -16,6 +19,14 @@ export function backupInputErrors(data: string, minutes: string, rate: string) {
     !!rate.trim() && milli(rate, 100_000) === null,
   ];
 }
+// Safe integer product even at 100000 MB/s for 10080 minutes.
+// Floor to the largest whole MB the forward data field can express.
+export function backupCapacityMB(minutes: string, measuredMBps: string) {
+  const mins = windowMinutes(minutes);
+  const rate = milli(measuredMBps, 100_000);
+  return mins === null || rate === null ? null : Math.floor(rate * mins * 60 / 1000);
+}
+
 export function backupWindow(dataGB: string, minutes: string, measuredMBps: string) {
   const mb = milli(dataGB, 1_000_000);
   const mins = windowMinutes(minutes);
