@@ -38,7 +38,7 @@ export function BackupWindow() {
 
 const drillFields = [
   ["size", "Full data to restore (decimal GB)", "Use 0.001 to 1000000 GB, up to three decimal places."],
-  ["rate", "Measured restore speed (MB/s)", "Use 0.001 to 100000 MB/s, up to three decimal places."],
+  ["rate", "Measured restore speed (MB/s, optional)", "Use 0.001 to 100000 MB/s, up to three decimal places, or leave this blank."],
   ["extra", "Other downtime (whole minutes)", "Use 0 to 10080 minutes, with 0 only for a known zero."],
   ["target", "Downtime target (whole minutes)", "Use 1 to 10080 minutes."],
 ] as const;
@@ -50,7 +50,7 @@ function RecoveryDrill() {
   const drill = recoveryDrill(values[0], values[1], values[2], values[3]);
   return <details id="restore-drill">
     <summary>Will a full restore meet my downtime target?</summary>
-    <p>Use the full amount you need back, not just changes from last night. Time a test restore to a separate location. Use its restore throughput, not the backup speed or network port rating.</p>
+    <p>Use the full amount you need back, not just changes from last night. Before buying, leave speed blank to find the minimum rate to test. Time a test restore to a separate location. Use its restore throughput, not the backup speed or network port rating.</p>
     <p className="small" id="restore-help">Count time for finding the backup, preparing storage, restarting services and verifying that files open. Don’t count steps already included in your measured rate. Enter 0 only for known zero extra time. Use a decimal point or comma. For three decimal places after a whole number, use a point (1,000 is ambiguous).</p>
     <div className="two-col">{drillFields.map(([key, label, hint], i) => {
       const id = "restore-" + key;
@@ -64,11 +64,13 @@ function RecoveryDrill() {
       </div>;
     })}</div>
     <div role="status" aria-label="Recovery drill result">
-      {drill.kind === "incomplete" ? <p>{drill.invalid.some(Boolean) ? "Correct the marked fields before comparing downtime." : "Enter all four values. Unknown time is not zero."}</p> : <>
-        <p>Restore: {format.format(drill.restoreSeconds)} s. <strong>Estimated total downtime: {format.format(drill.totalSeconds)} s</strong> including other steps, rounded up to whole seconds.</p>
-        <p><strong>{drill.spareSeconds === 0 ? "Exactly at the target, with no margin." :
-          drill.spareSeconds < 0 ? "Over the target by " + format.format(-drill.spareSeconds) + " s." :
-          format.format(drill.spareSeconds) + " s left before the target."}</strong></p>
+      {drill.kind === "incomplete" ? <p>{drill.invalid.some(Boolean) ? "Correct the marked fields before comparing downtime." : "Enter the data size, other downtime and target. Unknown time is not zero."}</p> : <>
+        {drill.kind === "size" ? drill.required !== null && <p>{format.format(drill.transferMinutes)} minutes available for the restore. Add a measured restore speed to estimate downtime.</p> : <>
+          <p>Restore: {format.format(drill.restoreSeconds)} s. <strong>Estimated total downtime: {format.format(drill.totalSeconds)} s</strong> including other steps, rounded up to whole seconds.</p>
+          <p><strong>{drill.spareSeconds === 0 ? (drill.fractional ? "Less than 1 s left before the target." : "Exactly at the target, with no margin.") :
+            drill.spareSeconds < 0 ? "Over the target by " + (drill.fractional ? "less than " : "") + format.format(-drill.spareSeconds) + " s." :
+            (drill.fractional ? "More than " : "") + format.format(drill.spareSeconds) + " s left before the target."}</strong></p>
+        </>}
         <p>{drill.required === null ? "Other steps use the entire window or more. A faster transfer alone cannot meet this target." :
           "Minimum average restore speed: " + format.format(drill.required) + " MB/s, rounded up to 0.001 MB/s."}</p>
       </>}

@@ -30,7 +30,7 @@ import { recoveryDrill } from "../lib/backup-window";
 test("recovery drill counts preparation and verification independently of transfer", () => {
   const exact = recoveryDrill("90", "50", "10", "40");
   assert.deepEqual(exact, { kind: "ready", invalid: [false, false, false, false],
-    restoreSeconds: 1800, totalSeconds: 2400, spareSeconds: 0, required: 50 });
+    restoreSeconds: 1800, totalSeconds: 2400, spareSeconds: 0, fractional: false, required: 50 });
   const late = recoveryDrill("90.001", "50", "10", "40");
   assert.equal(late.spareSeconds, -1);
   assert.equal(late.required, 50.001);
@@ -70,5 +70,27 @@ test("backup and restore accept leading decimals and reject grouping", () => {
   for(const v of ["1,000","1,234.5","1,2,3",".","0.0001","1 000"]) {
     assert.deepEqual(backupInputErrors(v,"1",v),[true,false,true]);
     assert.deepEqual(recoveryDrill(v,v,"0","1").invalid,[true,true,false,false]);
+  }
+});
+
+test("size a restore without inventing a measured speed or predicting downtime", () => {
+  assert.deepEqual(recoveryDrill("90", "", "10", "40"), {
+    kind: "size", invalid: [false, false, false, false], required: 50, transferMinutes: 30,
+  });
+  assert.equal(recoveryDrill("90.001", " ", "10", "40").required, 50.001);
+  assert.equal(recoveryDrill("90", "", "40", "40").required, null);
+  assert.equal(recoveryDrill("90", "", "41", "40").transferMinutes, 0);
+  for (const rate of ["0", "1,000", "-1", "1e3", "100000.001"])
+    assert.equal(recoveryDrill("90", rate, "10", "40").kind, "incomplete");
+  assert.equal(recoveryDrill("90", "", "", "40").kind, "incomplete");
+  assert.equal(recoveryDrill("90", "", "10081", "40").kind, "incomplete");
+});
+test("a rounded-up restore second is not an exact deadline tie", () => {
+  for (const [size, spare, fractional] of [["2.999", 0, true], ["3", 0, false], ["3.001", -1, true],
+      ["3.05", -1, false], ["2.94", 1, true]] as const) {
+    const result = recoveryDrill(size, "50", "2", "3");
+    assert.equal(result.kind, "ready");
+    assert.equal(result.spareSeconds, spare);
+    assert.equal(result.fractional, fractional);
   }
 });
