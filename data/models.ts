@@ -70,6 +70,8 @@ export interface Model {
     wifiM2?: string;
     /** On these configurations the documented internal NIC uses the 2.5-inch bay. */
     internalNicReplacesSataBay?: true;
+    /** Lenovo PSREF, Expansion Slots: a fitted PCIe card rules out the 2.5-inch drive. */
+    pcieCardReplacesSataBay?: true;
     sataAssembly?: { note: string; guideUrl: string };
     /** Selected configurations do not include the 2.5-inch bay or its fittings. */
     sataConfigNote?: string;
@@ -126,7 +128,7 @@ export const MODELS: Model[] = [
     released: 2018, chipset: "B360", pageUpdated: "2026-12-12",
     cpus: ["i3-8100t", "i5-8500t", "i5-9500t", "i7-8700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666, speedByCpu: "up to 2400 MT/s on the i3-8100T or 2666 MT/s on the i5-8500T, i5-9500T and i7-8700T" },
-    storage: { internalNicReplacesSataBay: true, m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280], wifiM2: "Separate WLAN M.2 slot; not a second SSD slot" }, pcieSlot: "riser-x8",
+    storage: { pcieCardReplacesSataBay: true, internalNicReplacesSataBay: true, m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280], wifiM2: "Separate WLAN M.2 slot; not a second SSD slot" }, pcieSlot: "riser-x8",
     nic: "Intel I219-V", extraNicOption: "Optional Intel I350-T4 with four 1GbE ports (PCIe x4 card in x8 riser; uses the 2.5-inch bay space)", vpro: "no", psuW: [65, 90, 135],
     adapterNote: { note: "Lenovo lists 65 W, 90 W and 135 W adapters, and a no-adapter configuration. Check which adapter the exact machine requires and whether one comes with the listing; these are not idle power figures.", sourceUrl: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html" },
     idleW: null, confidence: "high", searchAliases: ["m720q", "m720 tiny", "thinkcentre tiny"],
@@ -150,7 +152,7 @@ export const MODELS: Model[] = [
     released: 2018, chipset: "Q370",
     cpus: ["i5-8500t", "i5-9500t", "i7-8700t", "i7-9700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
-    storage: { internalNicReplacesSataBay: true, m2Nvme: 1, sata25: 1 }, pcieSlot: "riser-x8",
+    storage: { pcieCardReplacesSataBay: true, internalNicReplacesSataBay: true, m2Nvme: 1, sata25: 1 }, pcieSlot: "riser-x8",
     nic: "Intel I219-LM", extraNicOption: "PCIe x8 card via Lenovo riser (replaces the 2.5\" bay)", vpro: "some-skus", psuW: [65, 90],
     idleW: null, confidence: "high", searchAliases: ["m920q", "m920 tiny"],
     notes: [
@@ -162,19 +164,23 @@ export const MODELS: Model[] = [
   }),
   m({
     slug: "lenovo-thinkcentre-m920x",
+    pageUpdated: "2026-12-13",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M920x Tiny", shortName: "M920x",
     released: 2018, chipset: "Q370",
     cpus: ["i5-8500t", "i5-9500t", "i7-8700t", "i7-9700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 32, speedMTs: 2666 },
-    storage: { internalNicReplacesSataBay: true, m2Nvme: 2, sata25: 1 }, pcieSlot: "gpu-option",
+    storage: { pcieCardReplacesSataBay: true, internalNicReplacesSataBay: true, m2Nvme: 2, sata25: 1,
+      sataConfigNote: "A PCIe card such as the Radeon RX 560 or Intel I350-T4 takes the space for the 2.5-inch drive and optional rear port modules. For three drives, check that the card is absent and the SATA caddy and cable are included.",
+    }, pcieSlot: "gpu-option",
     nic: "Intel I219-LM", extraNicOption: "PCIe 3.0 x8 low-profile slot (Lenovo lists an Intel I350-T4 NIC option; uses the 2.5\" bay space)", vpro: "some-skus", psuW: [135],
     idleW: null, confidence: "high", searchAliases: ["m920x"],
     notes: [
+      "Connecting four monitors? Lenovo lists four Mini DisplayPort outputs on the optional Radeon RX 560, up to 4096 × 2160 at 60 Hz on all four. Check a rear photo for the four small sockets and budget for matching cables or adapters. The onboard HDMI and DisplayPort alone do not prove the card is installed.",
       "Two M.2 NVMe slots, which makes it a good pick for ZFS mirrors or a boot + data split.",
       "Usually costs more than the M920q on the used market because it is rarer.",
     ],
     lanUpgrades: [{ speed: "10GbE", via: "Low-profile PCIe network card in the riser slot (riser and bracket bought separately)", basis: "community" }],
-    sources: [{ label: "Lenovo PSREF spec sheet", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920x_Tiny/ThinkCentre_M920x_Tiny_Spec.pdf" }],
+    sources: [{ label: "Lenovo PSREF: graphics, monitor support, storage and expansion slots", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M920x_Tiny/ThinkCentre_M920x_Tiny_Spec.html" }],
   }),
   m({
     slug: "lenovo-thinkcentre-m75q-gen-1",
@@ -225,7 +231,7 @@ export const MODELS: Model[] = [
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
     ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
-    storage: { internalNicReplacesSataBay: true, m2Nvme: 2, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "riser-x8",
+    storage: { pcieCardReplacesSataBay: true, internalNicReplacesSataBay: true, m2Nvme: 2, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "riser-x8",
     nic: "Intel I219-LM", extraNicOption: "Optional Intel I350-T4 in the low-profile PCIe x8 slot (uses the 2.5-inch bay and optional port space). Lenovo did not offer this factory option in EMEA; verify the installed card on a used unit", vpro: "some-skus", psuW: [65, 90, 135, 230],
     idleW: null, confidence: "high", searchAliases: ["m90q", "m90q gen 1"],
     notes: ["Need a 4K monitor at 60 Hz? Use the built-in DisplayPort. Lenovo lists up to 4096 × 2304 at 60 Hz there, versus 4096 × 2160 at 24 Hz on the onboard HDMI.", "For three independent displays, check a rear photo for an optional video output alongside HDMI and DisplayPort. The front USB-C socket is not proof of video support. Lenovo lists USB-C with DisplayPort as a rear option, and a PCIe card takes the space needed for optional ports.", "Lenovo lists both 2242 and 2280 NVMe drive options, and two SSD slots. Before buying a shorter drive, check its mounting point; the third M.2 connector is for WLAN.", "Two M.2 slots plus 10th-gen CPUs with Hyper-Threading: a strong Proxmox node if priced near an M920q."],
