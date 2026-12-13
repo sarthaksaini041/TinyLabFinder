@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { estimateMirror, minimumMirrorGB } from "../lib/nas-mirror";
+import { estimateMirror, minimumMirrorGB, mirrorUpgrade } from "../lib/nas-mirror";
 
 test("mirror uses the smaller drive in either order and converts decimal TB to TiB", () => {
   const result = estimateMirror("4", "2", "1.5");
@@ -74,4 +74,23 @@ test("TiB input preserves binary size through the reserve before decimal GB ceil
   assert.equal(minimumMirrorGB("100.001", "0", "TiB"), null);
   assert.equal(minimumMirrorGB("0", "0", "TiB"), null);
   assert.equal(minimumMirrorGB("1", "100", "TiB"), null);
+});
+
+test("a matching pair needs two upgrades to gain capacity; a larger existing member can be kept", () => {
+  assert.deepEqual(mirrorUpgrade("2", "2", "4"), { current: 2, afterOne: 2, afterBoth: 4, gainAfterOne: 0 });
+  for (const [a, b] of [["1", "4"], ["4", "1"]]) {
+    assert.deepEqual(mirrorUpgrade(a, b, "3"), { current: 1, afterOne: 3, afterBoth: 3, gainAfterOne: 2 });
+    assert.deepEqual(mirrorUpgrade(a, b, "6"), { current: 1, afterOne: 4, afterBoth: 6, gainAfterOne: 3 });
+  }
+  assert.deepEqual(mirrorUpgrade("1.001", "1.002", "1,5"), { current: 1.001, afterOne: 1.002, afterBoth: 1.5, gainAfterOne: 0.001 });
+});
+
+test("guard incomplete, ambiguous, smaller and same-size upgrades", () => {
+  for (const v of ["", ".000", "1,000", "100.001", "4.0000", "-1"]) {
+    assert.equal(mirrorUpgrade("1", "2", v), null);
+    assert.equal(mirrorUpgrade(v, "2", "4"), null);
+    assert.equal(mirrorUpgrade("1", v, "4"), null);
+  }
+  assert.equal(mirrorUpgrade("1", "2", ".5"), "no-growth");
+  assert.equal(mirrorUpgrade("2", "1", "1"), "no-growth");
 });
