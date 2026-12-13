@@ -26,3 +26,20 @@ export function additionalWrites(earlier: string, later: string, sameScope: bool
   const lower = b.lower > a.upper ? b.lower - a.upper : 0n;
   return { lower, upper: b.upper - a.lower };
 }
+
+// Compare bytes before display rounding. A rounded-up counter may only
+// *appear* to reach a whole decimal TB threshold (1 TB = 1,953,125 counts).
+export function compareTbw(range: { lower: bigint; upper: bigint }, input: string) {
+  const value = input.trim();
+  if (!value) return null;
+  if (!/^[1-9]\d{0,8}$/.test(value)) return "invalid";
+  const rating = BigInt(value) * 1_000_000_000_000n;
+  const relation = range.upper < rating ? "below" : range.lower > rating ? "above" : "boundary";
+  // Round the percentage interval outwards to avoid overstating precision.
+  const format = (n: bigint) => n / 100n + "." + String(n % 100n).padStart(2, "0");
+  return {
+    relation,
+    low: format(range.lower * 10_000n / rating),
+    high: format((range.upper * 10_000n + rating - 1n) / rating),
+  };
+}
