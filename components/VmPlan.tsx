@@ -17,8 +17,8 @@ export function VmPlan() {
   const plan = planMemory(values);
   return (
     <section id="vm-plan" className="panel" aria-labelledby="vm-title">
-      <h3 id="vm-title">How many more guests fit in RAM?</h3>
-      <p className="small">Budget for one node without overcommitting memory. Count each guest at its planned maximum. One GiB is 1,024 MiB.</p>
+      <h3 id="vm-title">How much RAM do I need for Proxmox guests?</h3>
+      <p className="small">Leave installed RAM blank to size a purchase, or enter it to check how many more guests fit on one node without overcommitting memory. Count each guest at its planned maximum. One GiB is 1,024 MiB.</p>
       <p className="small"><a href="https://www.proxmox.com/en/products/proxmox-virtual-environment/requirements">Proxmox recommends</a> at least 2 GB for the OS and services alone, plus guest memory. The check reads 2 GB literally (1,908 MiB rounded up). This floor does not guarantee enough working memory. Allow extra for ZFS or Ceph (roughly 1 GB per TB used). Include that allowance and your own safety margin in the reserve.</p>
       <div ref={form} className="two-col">
         {memoryKeys.map(key => {
@@ -33,8 +33,14 @@ export function VmPlan() {
       </div>
       <p role="status" id="vm-result" className="small">
         {plan.kind === "invalid" ? "Use positive whole numbers up to 7 digits without separators. Only other guests can be zero." :
-          plan.kind === "incomplete" ? "Complete all fields to see your RAM budget." :
-          plan.belowMinimum ? "Your reserve is below the 2 GB host minimum. Increase it before planning guests." :
+          plan.kind === "incomplete" ? "Enter the reserve, existing guest total, memory per new guest and guest count." :
+          plan.belowMinimum ? "Your reserve is below the recommended 2 GB host floor. Increase it before planning guests." :
+          plan.kind === "size" ?
+            <><strong>Budget: {format(plan.required)} MiB. Round up to {format(plan.minGiB)} GiB for whole-GiB comparisons.</strong><br />
+              {plan.example ?
+                <>Of 8, 16, 32 and 64 GiB, the smallest example that covers this budget is {plan.example} GiB ({format(plan.example * 1024 - plan.required)} MiB left).</> :
+                "None of the 8, 16, 32 or 64 GiB examples covers this budget."}
+              {" "}Check installed memory and the exact model’s supported capacity before buying.</> :
           <><strong>{format(Math.abs(plan.remaining))} MiB {plan.remaining < 0 ? "short" : "left"} after the planned allocation.</strong><br />
             Total including reserve: {format(plan.required)} MiB. Maximum new guests of this size by RAM alone: {format(plan.capacity)}.</>}
       </p>

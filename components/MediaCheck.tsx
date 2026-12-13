@@ -19,6 +19,8 @@ export function MediaCheck({ models }: { models: Choice[] }) {
   const [playback, setPlayback] = useState<PlaybackMode | "">("");
   const syncedModel = useRef<string | null>(null);
   const modelControl = useRef<HTMLSelectElement>(null);
+  const sourceControl = useRef<HTMLSelectElement>(null);
+  const sessionControl = useRef<HTMLSelectElement>(null);
   const [slug, setSlug] = useState("");
   const [cpuId, setCpuId] = useState("");
   const [codec, setCodec] = useState<SourceCodec>("hevc10");
@@ -46,7 +48,24 @@ export function MediaCheck({ models }: { models: Choice[] }) {
       setCpuId(requested?.cpus.length === 1 ? requested.cpus[0] : "");
       setCodec("hevc10");
     };
-    sync();
+    // Native selects are usable before the client bundle arrives. A real
+    // selection takes precedence over a deep link on first load only.
+    if (syncedModel.current === null) {
+      const early = models.find(item => item.slug === modelControl.current?.value);
+      if (early) {
+        updateModelParam(early.slug);
+        setSlug(early.slug);
+        setCpuId(early.cpus.length === 1 ? early.cpus[0] : "");
+      } else {
+        sync();
+      }
+      const source = SOURCE_CODECS.find(item => item.value === sourceControl.current?.value);
+      if (source) setCodec(source.value);
+      const method = sessionControl.current?.value;
+      if (method && Object.hasOwn(PLAYBACK, method)) setPlayback(method as PlaybackMode);
+    } else {
+      sync();
+    }
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, [models]);
@@ -60,7 +79,7 @@ export function MediaCheck({ models }: { models: Choice[] }) {
         <p className="small">Play the file on the client you care about, then look at that session in the Jellyfin dashboard. Use the playback method shown there, not the file extension.</p>
         <div className="field">
           <label htmlFor="media-session-method">Jellyfin playback method</label>
-          <select id="media-session-method" value={playback} onChange={e => setPlayback(e.currentTarget.value as PlaybackMode | "")}>
+          <select id="media-session-method" ref={sessionControl} value={playback} onChange={e => setPlayback(e.currentTarget.value as PlaybackMode | "")}>
             <option value="">Unknown or not checked</option>
             {Object.entries(PLAYBACK).map(([value, choice]) => <option key={value} value={value}>{choice[0]}</option>)}
           </select>
@@ -91,7 +110,7 @@ export function MediaCheck({ models }: { models: Choice[] }) {
       </div>
       <div className="field">
         <label htmlFor="media-source">Source video codec</label>
-        <select id="media-source" value={codec} onChange={(event) => setCodec(event.currentTarget.value as SourceCodec)}>
+        <select id="media-source" ref={sourceControl} value={codec} onChange={(event) => setCodec(event.currentTarget.value as SourceCodec)}>
           {SOURCE_CODECS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
