@@ -58,3 +58,17 @@ test("compact Intel SKU is exact, CPU-scoped and compatible with a model term", 
   for (const bad of ["i58500", "i58500tx", "xi58500t", "i58500t i57500t"]) assert.deepEqual(hits(bad), []);
   assert.deepEqual(hits("i56500t", "hevc10"), []);
 });
+
+test("generation numbers match chassis names and aliases, not digits in model or CPU codes", () => {
+  const find = (input: string) => CATALOG.filter(m =>
+    matchingFinderCpus(finderCpuIndex(m), finderWords(input), "any").length
+  ).map(m => m.shortName);
+  assert.deepEqual(find("M70q Gen 3"), []);
+  assert.deepEqual(find("M75q Gen 5"), []);
+  assert.deepEqual(find("M70q Gen 10"), []);
+  assert.deepEqual(find("M70q Gen1 i510500T"), ["M70q Gen 1"]);
+  assert.deepEqual(find("M70q Gen1 i510500Tx"), []);
+  assert.deepEqual(find("M75q Gen  1"), ["M75q-1"]);
+  assert.deepEqual(find("M75q GEN2"), ["M75q Gen 2"]);
+  assert.equal(find("m75q gen").length, 2);
+});
