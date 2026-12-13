@@ -83,7 +83,7 @@ export const GUIDES: Guide[] = [
     category: "buying",
     title: "How to check a used mini PC listing before you buy",
     description: "A practical checklist for buying an ex-office ThinkCentre Tiny, OptiPlex Micro or EliteDesk Mini: CPU, RAM, power adapter, drive caddies, BIOS locks and fair prices.",
-    updated: "2026-12-12",
+    updated: "2026-12-13",
     models: () => true,
     related: [
       { href: "/which-mini-pc", label: "Which mini PC is right for me? (quiz)" },
@@ -119,6 +119,8 @@ export const GUIDES: Guide[] = [
         <p>If internet-connected Windows setup names an unfamiliar organization and requires its work account, stop before entering credentials. Ask the seller to arrange deregistration with the previous owner or return the PC within the return window. A generic Microsoft sign-in prompt alone is not the same warning, and a fresh Windows installation is not proof of deregistration. See Microsoft’s <a href="https://learn.microsoft.com/en-us/autopilot/user-driven">organization sign-in example</a> and <a href="https://learn.microsoft.com/en-us/autopilot/registration-overview#deregister-a-device">device deregistration guidance</a>.</p>
         <h2>6. Expansion parts are sold separately</h2>
         <p>PCIe risers for Lenovo Tiny models and HP Flex IO network modules are almost never included. If you need a second NIC, price the part before choosing the model.</p>
+        <h3 id="m720q-wifi">Does a used ThinkCentre M720q Tiny include Wi-Fi and Bluetooth?</h3>
+        <p>Not always. Lenovo sold the <Link href="/models/lenovo-thinkcentre-m720q">M720q Tiny</Link> with an internal Wi-Fi and Bluetooth card or with neither. A hole on the back isn’t proof: the rear antenna connector is optional. Ask which wireless card is installed, whether the rear antenna is included and whether Wi-Fi and Bluetooth both work without a USB dongle. If the seller can’t confirm, leave the upgrade cost unknown rather than entering zero. See <a href="https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M720_Tiny/ThinkCentre_M720_Tiny_Spec.html">Lenovo’s wireless options</a> and <a href="https://download.lenovo.com/pccbbs/pubs/m720q/html_en/en/Rear_view_%28topic%29_T0000668391.html">rear-panel diagram</a>.</p>
         <h2>7. Judge the price by configuration</h2>
         <p>Compare listings with the same CPU, RAM and storage, and include shipping. Asking prices vary a lot between countries. eBay shows <a href="https://www.ebay.com/help/buying/getting-item/selecting-shipment-method?id=4026">shipping separately from the item price</a>; <a href="https://www.ebay.com/help/buying/shipping-delivery/international-shipping-ebay?id=4057">import charges</a> can change at checkout and may be due on delivery. A <Link href="/alerts">price alert</Link> for your target price saves checking every day.</p>
         <ListingCostCalculator />
