@@ -123,7 +123,8 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     setF(fromQuery(query, brands));
-    setSearchText((query.get("q") ?? "").slice(0, 80));
+    // Keep a search typed into the server-rendered field before the scripts loaded.
+    setSearchText((searchInput.current?.value || query.get("q") || "").slice(0, 80));
     setHydrated(true);
   }, [brands]);
   useEffect(() => {

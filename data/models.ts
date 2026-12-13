@@ -192,7 +192,7 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m75q-gen-2",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M75q Gen 2 Tiny", shortName: "M75q Gen 2",
-    pageUpdated: "2026-12-11",
+    pageUpdated: "2026-12-13",
     released: 2020, chipset: "AMD PRO 500",
     cpus: ["r5-4650ge", "r7-4750ge"],
     additionalCpuOptions: [
@@ -203,7 +203,7 @@ export const MODELS: Model[] = [
     storage: { m2Nvme: 1, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "none",
     nic: "Realtek RTL8111FP or RTL8111HN", extraNicOption: null, vpro: null, psuW: [65, 90],
     idleW: null, confidence: "high", searchAliases: ["m75q gen 2", "m75q-2"],
-    notes: ["Lenovo lists 2242 and 2280 NVMe formats for the single SSD slot; the other M.2 connector is for WLAN. Check the mounting point on a used unit before ordering a shorter drive.", "Lenovo lists other Athlon and Ryzen options as well. Check the seller’s exact CPU model rather than assuming every M75q Gen 2 uses a Ryzen PRO 4000 chip.", "Connecting a USB-C monitor directly? Lenovo lists the front USB-C port for data only. A rear USB-C port with DisplayPort is optional; check the seller’s rear photo for the fitted option before counting on it."],
+    notes: ["Lenovo lists 2242 and 2280 NVMe formats for the single SSD slot; the other M.2 connector is for WLAN. Check the mounting point on a used unit before ordering a shorter drive.", "A DDR4-3200 label on the RAM doesn’t tell you its running speed. Check the CPU in the listing: Lenovo lists 2666 MT/s for the Athlon Silver 3050GE, 2933 MT/s for the Ryzen 5 PRO 3350GE and 3200 MT/s for the Ryzen PRO 4650GE, 4750GE, 5650GE and 5750GE. A faster kit won’t raise the processor’s limit.", "Connecting a USB-C monitor directly? Lenovo lists the front USB-C port for data only. A rear USB-C port with DisplayPort is optional; check the seller’s rear photo for the fitted option before counting on it."],
     sources: [{ label: "Lenovo PSREF specifications and processor list", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M75q_Gen_2/ThinkCentre_M75q_Gen_2_Spec.html" }],
   }),
   m({
