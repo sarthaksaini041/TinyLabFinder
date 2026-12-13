@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { boundedCostInput, readCost } from "../lib/listing-cost";
-import { dailyModeCost, electricityPayback, ownershipEstimate, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
+import { alwaysOnBudget, dailyModeCost, electricityPayback, ownershipEstimate, POWER_INPUT_LIMITS, powerCost, readPowerInput, readPowerMeter } from "../lib/power-cost";
 
-type Schedule = { mode: "watts" | "meter" | "split"; activeWatts: string; standbyWatts: string; watts: string; hours: string; meterKwh: string; measuredHours: string };
-const initial: Schedule = { mode: "watts", activeWatts: "", standbyWatts: "", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
+type Schedule = { mode: "watts" | "meter" | "split"; activeHours: string; activeWatts: string; standbyWatts: string; watts: string; hours: string; meterKwh: string; measuredHours: string };
+const initial: Schedule = { mode: "watts", activeHours: "24", activeWatts: "", standbyWatts: "", watts: "", hours: "24", meterKwh: "", measuredHours: "" };
 const labels = { activeWatts: "Active wall power (W)", standbyWatts: "Standby wall power (W)", watts: "Average wall power (W)", hours: "Hours running per day", meterKwh: "Energy used during measurement (kWh)", measuredHours: "Measurement duration (hours)" } as const;
 const energy = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const money = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -16,7 +16,7 @@ function readMeter(schedule: Schedule) {
 }
 
 function readSchedule(schedule: Schedule, tariff: number | null) {
-  if (schedule.mode === "split") return dailyModeCost(schedule.activeWatts, schedule.standbyWatts, schedule.hours, tariff);
+  if (schedule.mode === "split") return dailyModeCost(schedule.activeWatts, schedule.standbyWatts, schedule.activeHours, tariff);
   const watts = schedule.mode === "meter" ? readMeter(schedule).watts : readPowerInput(schedule.watts, POWER_INPUT_LIMITS.watts);
   const hours = readPowerInput(schedule.hours, POWER_INPUT_LIMITS.hours);
   return watts !== null && hours !== null ? powerCost(watts, hours, tariff) : null;
@@ -27,6 +27,8 @@ export function PowerCostCalculator() {
   const [a, setA] = useState(initial);
   const [b, setB] = useState(initial);
   const [rate, setRate] = useState("");
+  const [monthly, setMonthly] = useState("");
+  const budget = alwaysOnBudget(monthly, rate);
   const [years, setYears] = useState("");
   const [prices, setPrices] = useState(["", ""]);
   // Native controls can be edited before the calculator becomes interactive.
@@ -43,6 +45,7 @@ export function PowerCostCalculator() {
         set((current) => ({ ...current, mode, watts, hours }));
       }
     }
+    setMonthly(boundedCostInput(root.querySelector<HTMLInputElement>("#power-budget-value")?.value ?? ""));
     setYears(root.querySelector<HTMLInputElement>("#power-years")?.value ?? "");
     const rawRate = root.querySelector<HTMLInputElement>("#power-tariff")?.value;
     if (rawRate) setRate(rawRate);
@@ -78,15 +81,17 @@ export function PowerCostCalculator() {
             </div>
             {(state.mode === "meter" ? (["meterKwh", "measuredHours", "hours"] as const) : state.mode === "split" ? (["activeWatts", "standbyWatts", "hours"] as const) : (["watts", "hours"] as const)).map((key) => {
               const id = `power-${name}-${key}`;
+              // Active time in a full-day split is not the running time in the other modes.
+              const field = key === "hours" && state.mode === "split" ? "activeHours" : key;
               const limit = key === "activeWatts" || key === "standbyWatts" ? POWER_INPUT_LIMITS.watts : POWER_INPUT_LIMITS[key];
-              const input = readPowerInput(state[key], limit);
-              const invalid = state[key].trim() !== "" && (input === null || (key === "measuredHours" && input === 0));
+              const input = readPowerInput(state[field], limit);
+              const invalid = state[field].trim() !== "" && (input === null || (key === "measuredHours" && input === 0));
               return (
-                <div className="field" key={key}>
+                <div className="field" key={field}>
                   <label htmlFor={id}>{state.mode === "split" && key === "hours" ? "Active hours per day" : labels[key]}</label>
-                  <input id={id} type="text" inputMode="decimal" defaultValue={state[key]}
+                  <input id={id} type="text" inputMode="decimal" defaultValue={state[field]}
                     aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined}
-                    onChange={(e) => { const value = e.currentTarget.value; set((prev) => ({ ...prev, [key]: value })); }} />
+                    onChange={(e) => { const value = e.currentTarget.value; set((prev) => ({ ...prev, [field]: value })); }} />
                   {invalid && <span className="small" id={`${id}-error`}>{key === "measuredHours" ? "Enter hours greater than 0, up to 8760, without thousands separators (32 characters max)." : `Enter a number from 0 to ${limit}, without thousands separators (32 characters max).`}</span>}
                 </div>
               );
@@ -127,6 +132,24 @@ export function PowerCostCalculator() {
           </>
         )}
       </div>
+      <details id="power-budget">
+        <summary>How many watts fit my monthly budget for a 24/7 server?</summary>
+        <div className="field">
+          <label htmlFor="power-budget-value">Monthly electricity budget for this PC</label>
+          <input id="power-budget-value" type="text" inputMode="decimal" autoComplete="off"
+            value={monthly} onChange={e => setMonthly(boundedCostInput(e.currentTarget.value))}
+            aria-invalid={budget.kind === "invalid"} aria-describedby="power-budget-result power-budget-note" />
+        </div>
+        <p className="small" role="status" id="power-budget-result">
+          {budget.kind === "blank" ? "Enter your budget in the same currency as the rate above." :
+            budget.kind === "invalid" ? "Use up to 7 whole digits and 2 decimal places, without thousands separators." :
+            budget.kind === "rate" ? "Enter a valid electricity rate above." :
+            budget.kind === "free" ? "At a zero rate there is no finite watt limit from energy charges." :
+            budget.kind === "above" ? "The budget allows more than this calculator’s 10,000 W range." :
+            <><strong>{energy.format(budget.watts)} W</strong> is the highest whole-watt average within budget.</>}
+        </p>
+        <p className="small muted" id="power-budget-note">Compare with average wall power, not the adapter rating. This uses the rate above and 730 hours per month (365 days ÷ 12 × 24 hours), independent of setups A and B. Longer months can cost more. Fixed charges are excluded.</p>
+      </details>
       <details id="power-payback">
         <summary>Compare upfront and electricity costs over time</summary>
         <p className="small" id="power-price-help">Use the same currency as your electricity rate. Include shipping, taxes and missing parts in each price. Enter 0 only for a known zero, or leave unknown prices blank.</p>

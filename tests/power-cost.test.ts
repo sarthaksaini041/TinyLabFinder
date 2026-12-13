@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readPowerInput, powerCost, electricityPayback } from "../lib/power-cost";
+import { alwaysOnBudget, readPowerInput, powerCost, electricityPayback } from "../lib/power-cost";
 
 test("a constant watt is 8.76 kWh in a 365-day year", () => {
   assert.equal(powerCost(1, 24, null).yearlyKwh, 8.76);
@@ -120,4 +120,21 @@ test("the lower-cost PC can change with the ownership period", () => {
 test("shared listing parser keeps fractional purchase prices exact and rejects grouped digits", () => {
   assert.deepEqual(ownershipEstimate("1", ".50", ",75", 1, 0), { kind: "ready", totalA: 150, totalB: 75, years: 1 });
   assert.equal(ownershipEstimate("1", "1,000", "0", 0, 0).kind, "incomplete");
+});
+
+test("24/7 budget floors exact watts, using a 365-day year", () => {
+  assert.deepEqual(alwaysOnBudget("7.30", ".2"), { kind: "ready", watts: 50 });
+  assert.deepEqual(alwaysOnBudget("7,29", ",20"), { kind: "ready", watts: 49 });
+  assert.deepEqual(alwaysOnBudget("7.30", "0.20000000000000000001"), { kind: "ready", watts: 49 });
+  assert.deepEqual(alwaysOnBudget("0", "0.12"), { kind: "ready", watts: 0 });
+  assert.deepEqual(alwaysOnBudget("7300", "1"), { kind: "ready", watts: 10000 });
+  assert.equal(alwaysOnBudget("7301", "1").kind, "above");
+});
+
+test("24/7 budget distinguishes missing, invalid and free inputs", () => {
+  assert.equal(alwaysOnBudget("", ".2").kind, "blank");
+  assert.equal(alwaysOnBudget("1,000", ".2").kind, "invalid");
+  assert.equal(alwaysOnBudget("5", "").kind, "rate");
+  assert.equal(alwaysOnBudget("5", "1,000").kind, "rate");
+  assert.equal(alwaysOnBudget("5", "0").kind, "free");
 });
