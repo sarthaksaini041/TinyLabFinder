@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { additionalWrites, writtenRange } from "../lib/nvme-written";
+import { additionalWrites, compareTbw, writtenRange } from "../lib/nvme-written";
 
 test("reported host writes cover a rounded interval, not a precise total", () => {
   assert.deepEqual(writtenRange("1"), { lower: 512n, upper: 512000n, gb: "0.000512", tb: "0.000000512" });
@@ -35,4 +35,19 @@ test("do not infer writes for unreliable or missing readings", () => {
   assert.equal(additionalWrites("1", "0", true), "unreported");
   assert.equal(additionalWrites("1", "1,00", true), "invalid");
   assert.equal(additionalWrites("1", String(1n << 128n), true), "invalid");
+});
+
+test("TBW comparison preserves uncertainty at the rating and distinguishes missing ratings", () => {
+  const check = (count: string, tbw: string) => {
+    const range = writtenRange(count);
+    assert.ok(range && typeof range === "object");
+    return compareTbw(range, tbw);
+  };
+  assert.deepEqual(check("1,000,000", "600"), { relation: "below", low: "0.08", high: "0.09" });
+  assert.deepEqual(check("1,171,874,999", "600"), { relation: "below", low: "99.99", high: "100.00" });
+  assert.deepEqual(check("1,171,875,000", "600"), { relation: "boundary", low: "99.99", high: "100.00" });
+  assert.deepEqual(check("1,171,875,001", "600"), { relation: "above", low: "100.00", high: "100.01" });
+  assert.deepEqual(check("1", "1"), { relation: "below", low: "0.00", high: "0.01" });
+  assert.equal(check("1", " "), null);
+  for (const raw of ["0", "1.5", "-1", "1,000", "1e3", "2 TB", "1000000000"]) assert.equal(check("1", raw), "invalid");
 });

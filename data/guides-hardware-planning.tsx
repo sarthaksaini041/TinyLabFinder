@@ -81,6 +81,7 @@ export const HARDWARE_PLANNING_GUIDES: Guide[] = [
         <h2>How much has the SSD actually written?</h2>
         <p>Find <strong>Data Units Written</strong> in the NVMe log. The raw count measures host writes, not writes inside the flash chips. The controller counts in groups of 1,000 × 512-byte units and rounds up. For example, 1,000,000 counts means approximately 512 GB written (decimal), not 512 GB of space currently occupied. If the tool already displays GB or TB beside the count, read that figure directly.</p>
         <p>A raw zero means this counter is not reported; it does not prove the SSD is unused. Compare a nonzero reading with the endurance rating for the exact model and capacity, alongside the other health fields. It cannot tell you how long the drive will last. See the <a href="https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf#page=239">NVMe specification’s Data Units Written definition</a>.</p>
+        <p>For example, the <a href="https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0_10129514049640.pdf#page=3">Samsung 990 PRO datasheet</a> lists 600 TBW for 1 TB and 1,200 TBW for 2 TB. The same 300 TB of host writes represents half of the first rating but only a quarter of the second. Neither fraction tells you the drive’s remaining life or warranty status.</p>
         <NvmeWritten />
         <NvmeWriteChange />
         <NvmeMediaErrorsCompare />
