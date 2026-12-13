@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, partsBreakEven, readCost, summarizeListing } from "../lib/listing-cost";
+import { EMPTY_COSTS, boundedCostInput, budgetDelta, listingPriceCap, partsBudget, partsBreakEven, readCost, summarizeListing } from "../lib/listing-cost";
 
 test("listing amounts distinguish unknown costs, explicit zero and invalid formats", () => {
   assert.deepEqual(readCost(" "), { status: "blank" });
@@ -87,4 +87,19 @@ test("parts break-even uses landed costs in either order, including zero and neg
       { parts: "0", shipping: "" }, { price: "bad" }]) {
     assert.equal(partsBreakEven(summarizeListing({ ...bare, ...change }), complete("150")), null);
   }
+});
+
+test("a single barebones listing gives an inclusive parts allowance without treating unknown costs as free", () => {
+  const bare = { price: "100", shipping: "8,25", parts: "", fees: ".50" };
+  assert.equal(partsBudget("150", bare), 4125);
+  assert.equal(partsBudget("108.75", bare), 0);
+  assert.equal(partsBudget("108.74", bare), null);
+  assert.equal(partsBudget("0", { price: "0", shipping: "0", parts: "", fees: "0" }), 0);
+  for (const budget of ["", "1,000", "-1"]) assert.equal(partsBudget(budget, bare), null);
+  for (const change of [{ price: "" }, { fees: "" }, { shipping: "" }, { shipping: "oops" },
+      { price: "100.001" }, { parts: "0" }, { parts: "bad" }]) {
+    assert.equal(partsBudget("150", { ...bare, ...change }), null);
+  }
+  assert.deepEqual(budgetDelta("150", { ...bare, parts: "41.25" }), { remaining: 0, incomplete: false });
+  assert.deepEqual(budgetDelta("150", { ...bare, parts: "41.26" }), { remaining: -1, incomplete: false });
 });

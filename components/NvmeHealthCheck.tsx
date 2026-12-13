@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { assessHealth, boundNvmeInput, EMPTY_HEALTH, type HealthInputs } from "../lib/nvme-health";
+import { assessHealth, boundNvmeInput, EMPTY_HEALTH, MEDIA_COUNT_LENGTH, type HealthInputs } from "../lib/nvme-health";
 import { parseSmartctlText, SMARTCTL_MAX_CHARS } from "../lib/smartctl-text";
 
 const fields: { key: keyof HealthInputs; label: string; hint: string; max: number }[] = [
@@ -9,7 +9,7 @@ const fields: { key: keyof HealthInputs; label: string; hint: string; max: numbe
   { key: "used", label: "Percentage Used", hint: "Whole percent, 0 to 255.", max: 4 },
   { key: "spare", label: "Available Spare", hint: "Whole percent, 0 to 100.", max: 4 },
   { key: "threshold", label: "Available Spare Threshold", hint: "The threshold from this drive, 0 to 100%.", max: 4 },
-  { key: "errors", label: "Media and Data Integrity Errors", hint: "Plain digits, without separators. Not the Error Log Entries field.", max: 40 },
+  { key: "errors", label: "Media and Data Integrity Errors", hint: "Whole counts such as 1000 or 1,000. Not Error Log Entries.", max: MEDIA_COUNT_LENGTH },
 ];
 
 export function NvmeHealthCheck() {

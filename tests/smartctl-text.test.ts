@@ -43,3 +43,13 @@ test("a separated conflicting reading must not leave the first block looking cle
   error(read("Critical Warning: 0", "", "Available Spare: 1%"));
   assert.deepEqual(read(...clean, "", "Error Information (NVMe Log 0x01)", "No Errors Logged"), read(...clean));
 });
+
+test("grouped logs and manual readings reject the same malformed and overflowing counters", () => {
+  for (const v of ["0,000", "00,005", "1,00", (1n << 128n).toLocaleString("en-US")]) {
+    error(read("Media and Data Integrity Errors: " + v));
+  }
+  const max = (1n << 128n) - 1n;
+  const result = read("Media and Data Integrity Errors: " + max.toLocaleString("en-US"));
+  assert.ok("values" in result);
+  assert.equal(result.values.errors, String(max));
+});

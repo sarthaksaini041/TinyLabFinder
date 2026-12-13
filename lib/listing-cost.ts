@@ -54,6 +54,16 @@ export function budgetDelta(budgetText: string, listing: ListingCosts) {
   return total !== null || remaining < 0 ? { remaining, incomplete: total === null } : null;
 }
 
+// Only the parts bill can be missing. This is a spending limit for the whole
+// upgrade, not an estimate of whether suitable parts are available.
+export function partsBudget(budgetText: string, listing: ListingCosts): number | null {
+  const budget = readCost(budgetText);
+  const { subtotal, unknown } = summarizeListing(listing);
+  if (budget.status !== "valid" || subtotal === null || subtotal > budget.units ||
+      unknown.length !== 1 || unknown[0] !== "parts") return null;
+  return budget.units - subtotal;
+}
+
 // A signed difference in hundredths, not a budget or an estimated parts price.
 // Only compare when exactly one parts bill is the sole missing amount.
 export function partsBreakEven(a: ReturnType<typeof summarizeListing>, b: ReturnType<typeof summarizeListing>) {
