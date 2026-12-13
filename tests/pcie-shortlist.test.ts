@@ -24,3 +24,11 @@ test("7080 Micro distinguishes its two NVMe slots, radio slot and expansion/powe
   assert.match(model.adapterNote!.note, /90 W or 130 W.*180 W/);
   assert.match(model.storage.sataAssembly!.guideUrl, /optiplex-7080-micro/);
 });
+
+test("buyers can reduce an early oversized selection without replacing models", () => {
+  const early = ["a", "b", "c", "d"];
+  assert.deepEqual(toggleShortlist(early, "e"), early);
+  const reduced = toggleShortlist(early, "b");
+  assert.equal(comparisonHref(reduced), "/compare?m=a,c,d");
+  assert.deepEqual(early, ["a", "b", "c", "d"]);
+});
