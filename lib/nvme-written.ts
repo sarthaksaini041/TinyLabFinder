@@ -13,3 +13,16 @@ export function writtenRange(raw: string) {
   };
   return { lower: upper - 999n * 512n, upper, gb: decimal(9), tb: decimal(12) };
 }
+
+// Both snapshots are rounded up independently. An unchanged count can
+// conceal up to 999 more 512-byte units without entering a new bucket.
+export function additionalWrites(earlier: string, later: string, sameScope: boolean) {
+  if (!sameScope) return "unconfirmed";
+  const a = writtenRange(earlier), b = writtenRange(later);
+  if (!a || !b) return "missing";
+  if (a === "invalid" || b === "invalid") return "invalid";
+  if (a === "unreported" || b === "unreported") return "unreported";
+  if (b.upper < a.upper) return "decreased";
+  const lower = b.lower > a.upper ? b.lower - a.upper : 0n;
+  return { lower, upper: b.upper - a.lower };
+}
