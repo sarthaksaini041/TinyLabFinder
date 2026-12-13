@@ -39,3 +39,13 @@ test("Finder filters by drives usable together, including a second NIC when requ
   assert.ok(names("2", true).includes("M920x"));
   assert.ok(!names("2", true).includes("M720q"));
 });
+
+test("Finder keeps only drives that fit alongside a requested PCIe card", () => {
+  const names = (drives: "any" | "2" | "3", secondNic = false) =>
+    applyFilters(CATALOG, { ...filters, brands: [], drives, pcie: true, secondNic }).map(m => m.shortName);
+  assert.deepEqual(names("3"), []);
+  assert.deepEqual(names("2").sort(), ["M90q Gen 1", "M920x", "OptiPlex 7080 Micro"]);
+  assert.deepEqual(names("any").slice(0, 3), names("2"));
+  assert.deepEqual(names("any").slice(3).sort(), ["M720q", "M920q"]);
+  assert.deepEqual(names("2", true), names("2"));
+});

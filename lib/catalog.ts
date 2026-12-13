@@ -114,9 +114,10 @@ export function newestCpu(m: ModelView) {
 }
 
 // Count storage positions that can coexist, not the sum of mutually exclusive connectors.
-export function driveCount(model: ModelView, secondNic: boolean) {
+export function driveCount(model: ModelView, secondNic: boolean, pcieCard = false) {
   return Math.min(
     model.storage.documentedSimultaneousDriveLimit ?? model.totalDrives,
+    pcieCard && model.storage.pcieCardReplacesSataBay ? model.storage.m2Nvme : model.totalDrives,
     secondNic && model.storage.internalNicReplacesSataBay ? model.storage.m2Nvme : model.totalDrives,
   );
 }

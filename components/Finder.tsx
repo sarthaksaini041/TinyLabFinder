@@ -68,7 +68,7 @@ export function applyFilters(items: ModelView[], f: Filters, matchingThreads: Re
   const out = items.filter(
     (m) =>
       (!f.brands.length || f.brands.includes(m.brand)) &&
-      (!f.drives || f.drives === "any" || driveCount(m, f.secondNic) >= Number(f.drives)) &&
+      (!f.drives || f.drives === "any" || driveCount(m, f.secondNic, f.pcie) >= Number(f.drives)) &&
       (!f.twoNvme || m.storage.m2Nvme >= 2) &&
       (!f.pcie || m.pcieSlot !== "none") &&
       (!f.secondNic || hasInternalSecondEthernet(m)) &&
@@ -80,7 +80,7 @@ export function applyFilters(items: ModelView[], f: Filters, matchingThreads: Re
     newest: (a, b) => b.released - a.released || b.maxGen - a.maxGen,
     oldest: (a, b) => a.released - b.released,
     threads: (a, b) => (matchingThreads.get(b.slug) ?? b.maxThreads) - (matchingThreads.get(a.slug) ?? a.maxThreads),
-    drives: (a, b) => driveCount(b, f.secondNic) - driveCount(a, f.secondNic) || b.storage.m2Nvme - a.storage.m2Nvme,
+    drives: (a, b) => driveCount(b, f.secondNic, f.pcie) - driveCount(a, f.secondNic, f.pcie) || b.storage.m2Nvme - a.storage.m2Nvme,
   };
   return out.sort(by[f.sort]);
 }
@@ -162,6 +162,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
     (next ?? searchInput.current)?.focus();
     update({ ...DEFAULTS, sort: f.sort }, "reset");
   };
+  const driveContext = f.secondNic ? " with the second network port installed" : f.pcie ? " with a PCIe card installed" : "";
   const driveFilter = f.drives === "2" || f.drives === "3";
   const activeCount =
     f.brands.length + [driveFilter, f.twoNvme, f.pcie, f.secondNic, f.ram64, f.media !== "any", f.vendor !== "any"].filter(Boolean).length;
@@ -227,6 +228,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
             />
             <label className="check"><input type="checkbox" checked={f.twoNvme} onChange={(e) => update({ twoNvme: e.target.checked }, "nvme2")} />2+ M.2 NVMe slots</label>
             <label className="check"><input type="checkbox" checked={f.pcie} onChange={(e) => update({ pcie: e.target.checked }, "pcie")} />PCIe / riser expansion</label>
+            {f.pcie && <p className="small muted">Drive counts assume a PCIe card is fitted. Check the specific card and riser before buying.</p>}
             <label className="check"><input type="checkbox" checked={f.secondNic} onChange={(e) => update({ secondNic: e.target.checked }, "nic2")} />Second NIC option (no USB)</label>
             <label className="check"><input type="checkbox" checked={f.ram64} onChange={(e) => update({ ram64: e.target.checked }, "ram64")} />64 GB RAM officially</label>
           </fieldset>
@@ -276,8 +278,8 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
 
         {driveFilter && (
           <p className="small muted">
-            {f.drives}+ internal drives together{f.secondNic ? " with the second network port installed" : ""}.{" "}
-            {f.secondNic && "A network card can take the place of a SATA bay. "}
+            {f.drives}+ internal drives together{driveContext}.{" "}
+            {f.pcie ? "On some ThinkCentre Tiny models the card replaces the SATA bay. " : f.secondNic && "A network card can take the place of a SATA bay. "}
             <Link href="/guides/mini-pc-nvme-ssd-upgrade#three-drive-configurations">Check shared bays and drive combinations</Link> before buying.
           </p>
         )}
@@ -289,7 +291,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
           </div>
         ) : (
           <>
-          {!driveFilter && f.sort === "drives" && <p className="small muted">Sorted by internal drives that can fit together, accounting for known shared bays{f.secondNic ? " with the second network port installed" : ""}. Check the actual configuration, caddies and cables before buying.</p>}
+          {!driveFilter && f.sort === "drives" && <p className="small muted">Sorted by internal drives that can fit together, accounting for known shared bays{driveContext}. Check the actual configuration, caddies and cables before buying.</p>}
           <ul className="cards finder-cards">
             {results.map((m) => {
               const inCompare = compare.list.includes(m.slug);
@@ -315,7 +317,7 @@ export function Finder({ items, initialPrices = {}, initialImages = {} }: { item
                   )}
                   <dl className="kv">
                     <div><dt>{scoped ? "Matching CPUs" : "CPUs"}</dt><dd>{cpus.map((c) => c.name.replace(/^(Core|Ryzen \d PRO) /, "")).join(", ")}</dd></div>
-                    {(driveFilter || f.sort === "drives") && <div><dt>{f.secondNic ? "Drives with second NIC" : "Drives together"}</dt><dd>Up to {driveCount(m, f.secondNic)}</dd></div>}
+                    {(driveFilter || f.sort === "drives") && <div><dt>{f.secondNic ? "Drives with second NIC" : f.pcie ? "Drives with card" : "Drives together"}</dt><dd>Up to {driveCount(m, f.secondNic, f.pcie)}</dd></div>}
                     <div><dt>NVMe / 2.5&quot;</dt><dd>{m.storage.m2Nvme} / {m.storage.sata25}</dd></div>
                     <div><dt>Max RAM</dt><dd>{m.ram.capacityDisagreement ? `${m.ram.maxOfficialGB}–${m.ram.capacityDisagreement.otherGB} GB (verify)` : `${m.ram.maxOfficialGB} GB official`}</dd></div>
                     <div><dt>Expansion</dt><dd>{m.pcieSlot === "none" ? (m.extraNicOption ? "Flex IO" : "None") : "PCIe"}</dd></div>
