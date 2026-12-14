@@ -234,16 +234,16 @@ export const MODELS: Model[] = [
   m({
     slug: "lenovo-thinkcentre-m90q-gen-1",
     brand: "Lenovo", family: "ThinkCentre Tiny", name: "Lenovo ThinkCentre M90q Gen 1 Tiny", shortName: "M90q Gen 1",
-    pageUpdated: "2026-12-12",
+    pageUpdated: "2026-12-14",
     released: 2020, chipset: "Q470",
     cpus: ["i5-10500t", "i7-10700t"],
-    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933 },
+    ram: { slots: 2, type: "DDR4", maxOfficialGB: 64, speedMTs: 2933, speedByCpu: "up to 2666 MT/s on the i5-10500T or 2933 MT/s on the i7-10700T" },
     storage: { pcieCardReplacesSataBay: true, internalNicReplacesSataBay: true, m2Nvme: 2, sata25: 1, m2FormFactors: [2242, 2280] }, pcieSlot: "riser-x8",
     nic: "Intel I219-LM", extraNicOption: "Optional Intel I350-T4 in the low-profile PCIe x8 slot (uses the 2.5-inch bay and optional port space). Lenovo did not offer this factory option in EMEA; verify the installed card on a used unit", vpro: "some-skus", psuW: [65, 90, 135, 230],
     idleW: null, confidence: "high", searchAliases: ["m90q", "m90q gen 1"],
-    notes: ["Need a 4K monitor at 60 Hz? Use the built-in DisplayPort. Lenovo lists up to 4096 × 2304 at 60 Hz there, versus 4096 × 2160 at 24 Hz on the onboard HDMI.", "For three independent displays, check a rear photo for an optional video output alongside HDMI and DisplayPort. The front USB-C socket is not proof of video support. Lenovo lists USB-C with DisplayPort as a rear option, and a PCIe card takes the space needed for optional ports.", "Lenovo lists both 2242 and 2280 NVMe drive options, and two SSD slots. Before buying a shorter drive, check its mounting point; the third M.2 connector is for WLAN.", "Two M.2 slots plus 10th-gen CPUs with Hyper-Threading: a strong Proxmox node if priced near an M920q."],
+    notes: ["Need a 4K monitor at 60 Hz? Use the built-in DisplayPort. Lenovo lists up to 4096 × 2304 at 60 Hz there, versus 4096 × 2160 at 24 Hz on the onboard HDMI.", "For three independent displays, check a rear photo for an optional video output alongside HDMI and DisplayPort. The front USB-C socket is not proof of video support. Lenovo lists USB-C with DisplayPort as a rear option, and a PCIe card takes the space needed for optional ports.", "Buying a second NVMe SSD? Two M.2 slots take SSDs. The third is for WLAN. Check the mounting point and the drive model: Lenovo lists 2242 drives in both PCIe 3.0 x2 and x4 versions, and 2280 drives at x4. Length alone does not tell you the lane count.", "Does a dual NVMe listing mean RAID 1 is set up? No. Lenovo supports RAID 0 and 1 for M.2 SSDs but offered factory RAID presets only on special-bid models. If the seller promises a mirror, ask for a storage screen showing RAID 1, both member drives and the array status.", "Two M.2 slots plus 10th-gen CPUs with Hyper-Threading: a strong Proxmox node if priced near an M920q."],
     lanUpgrades: [{ speed: "10GbE", via: "Low-profile PCIe network card in the riser slot (riser and bracket bought separately)", basis: "community" }],
-    sources: [{ label: "Lenovo PSREF: graphics, ports and Ethernet options", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.html" }],
+    sources: [{ label: "Lenovo PSREF: memory, storage, RAID, graphics, ports and Ethernet options", url: "https://psref.lenovo.com/syspool/Sys/PDF/ThinkCentre/ThinkCentre_M90q/ThinkCentre_M90q_Spec.html" }],
   }),
 
   // ---------------- Dell OptiPlex Micro ----------------
